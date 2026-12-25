@@ -91,7 +91,7 @@ export function Timeline({ note, reading, failed }: Props) {
 function Aside({ title, help = false, children }: { title: string; help?: boolean; children: ReactNode }) {
   return (
     <div className="mt-10 px-side">
-      <div className={`grid gap-y-3 border-t-[3px] pt-5 split:grid-cols-[var(--inner)] ${help ? "border-blocked" : "border-foreground"}`}>
+      <div className={`grid grid-cols-1 gap-y-3 border-t-[3px] pt-5 split:grid-cols-[var(--inner)] ${help ? "border-blocked" : "border-foreground"}`}>
         <h3 className={`text-2xl leading-[1.3] font-bold ${help ? "text-blocked" : ""}`}>{title}</h3>
         <div className="space-y-4 split:col-start-3 split:pl-8">{children}</div>
       </div>
@@ -131,10 +131,11 @@ function Step({ entry }: { entry: Entry }) {
   return (
     <div className="border-l-[12px] border-blocked pl-4">
       <p className="font-bold text-blocked">
-        {entry.planted ? "Planted mistake blocked." : "Blocked."}{" "}
-        {entry.source ? "The note's own words:" : "Check the original note."}
+        {entry.planted ? "A planted mistake was blocked here." : "The AI's sentence was blocked."}{" "}
+        {!entry.source && "Its quote isn't in the note. Check the original note."}
       </p>
-      {entry.source && <p className="mt-1 max-w-[46ch] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>}
+      {entry.source && <p className="mt-1">The note's own words:</p>}
+      {entry.source && <p className="max-w-[46ch] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>}
     </div>
   )
 }

@@ -65,10 +65,10 @@ export default function App() {
             <a className="underline underline-offset-4" href="#limits">Limits</a>
           </nav>
         </div>
-        <h1 className="mt-2 px-side text-headline font-bold tracking-[-0.015em] text-balance">
+        <h1 className="mt-2 px-side split:mt-3 text-headline font-bold tracking-[-0.015em] text-balance">
           Hospital discharge notes in plain language
         </h1>
-        <div className="mt-4 min-[84rem]:flex">
+        <div className="mt-4 split:mt-5 min-[84rem]:flex">
           <Opening />
           <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
             AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
@@ -107,14 +107,15 @@ export default function App() {
 
         <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
         {(note || !error) && <Demo note={note} reading={reading} waiting={<Waiting failed={Boolean(error)} />} />}
-        <div className="copy border-t-2 border-foreground py-6 text-soft">
+        <div className={`copy border-t-2 border-foreground py-6 text-soft ${error ? "split:hidden" : ""}`}>
           <div className="px-side split:col-start-3 split:pl-8">
             {reading && note && <p>Plain language written by {reading.model}.</p>}
-            <p className="max-w-[60ch] text-pretty">
+            {!error && <p className="split:hidden">Code made the marks beside each line, not the AI.</p>}
+            {!error && <p className="max-w-[60ch] text-pretty max-split:mt-2">
               "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through,
               so read the original line too.
-            </p>
-            <Button variant="plain" className="mt-4 text-foreground split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
+            </p>}
+            <Button variant="plain" className="text-foreground not-first:mt-4 split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
               Ask the AI again
             </Button>
           </div>

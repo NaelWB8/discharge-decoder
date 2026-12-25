@@ -58,7 +58,7 @@ export function Impact() {
       <h2 className={H2}>Why this matters</h2>
       <ul className="mt-10 split:mt-12">
         {STUDIES.map((s) => (
-          <li key={s.href} className="grid gap-y-6 border-t py-8 split:grid-cols-[var(--inner)] split:py-10">
+          <li key={s.href} className="grid grid-cols-1 gap-y-6 border-t py-8 split:grid-cols-[var(--inner)] split:py-10">
             <div>
               <h3 className="max-w-[18ch] text-plain font-bold text-balance">{s.claim}</h3>
               <p className="mt-3 max-w-[34ch] text-pretty">{s.who}</p>
@@ -100,12 +100,12 @@ export function Mistakes() {
         blocked live.
       </p>
 
-      <ol className="mt-10 grid gap-x-16 gap-y-14 split:mt-12 split:grid-cols-2">
+      <ol className="mt-10 grid grid-cols-1 gap-x-16 gap-y-14 split:mt-12 split:grid-cols-2">
         {PLANTED.map((p) => {
           const { inNote, inSentence } = explainProblems(p.problems)
           return (
             // Subgrid keeps the red bars of a pair level, however long the note lines are.
-            <li key={p.name} className="grid split:row-span-4 split:grid-rows-subgrid split:gap-y-0">
+            <li key={p.name} className="grid grid-cols-1 split:row-span-4 split:grid-rows-subgrid split:gap-y-0">
               <h3 className="mb-3 text-plain font-bold">{p.name}</h3>
               <div className="bg-note px-5 pt-3 pb-5">
                 <p className="text-soft">The note says</p>
@@ -144,10 +144,13 @@ export function Mistakes() {
 export function RealMistake() {
   return (
     <section className="bg-foreground px-side py-14 text-paper split:py-24">
-      <h2 className="text-headline font-bold tracking-[-0.015em] text-balance">A mistake the AI made by itself</h2>
-      <div className="mt-8 grid gap-x-16 gap-y-8 split:mt-12 split:grid-cols-2">
+      <h2 className={H2}>A mistake the AI made by itself</h2>
+      <div className="mt-8 grid grid-cols-1 gap-y-8 split:mt-12 split:grid-cols-[var(--inner)]">
         <div>
-          <p className="bg-note px-5 py-4 font-mono text-plain text-foreground">Amoxicillin 500 mg PO TID x 5 days.</p>
+          <div className="bg-note px-5 pt-3 pb-5 text-foreground">
+            <p className="text-soft">The note says</p>
+            <p className="mt-1 font-mono text-[1.375rem] leading-[1.45]">Amoxicillin 500 mg PO TID x 5 days.</p>
+          </div>
           <div aria-hidden className="ml-8 h-7 w-[3px] bg-paper" />
           <div className="border-t-[12px] border-blocked bg-blocked-bg px-5 py-4 text-foreground">
             <p className="text-[1.375rem] leading-tight font-extrabold text-blocked">Blocked</p>
@@ -158,7 +161,7 @@ export function RealMistake() {
             </p>
           </div>
         </div>
-        <div className="max-w-[48ch] space-y-4 text-plain text-pretty">
+        <div className="max-w-[48ch] space-y-4 text-plain split:col-start-3 split:pl-8 text-pretty">
           <p>Gemini 3.5 Flash-Lite wrote the blocked sentence during testing.</p>
           <p>The note never says how many pills to take, so the checker blocked the sentence. It's now one of the tests.</p>
         </div>
@@ -172,7 +175,7 @@ export function Dates() {
   const days = daysBetween(DISCHARGED, FOLLOW_UP_DAYS)
   const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "short" })
   return (
-    <section id="dates" className={`${SECTION} grid gap-y-8 px-side split:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] split:gap-x-16`}>
+    <section id="dates" className={`${SECTION} grid grid-cols-1 gap-y-8 px-side split:grid-cols-[var(--inner)]`}>
       <div>
         <h2 className={H2}>Dates come from code</h2>
         <p className="mt-4 max-w-[48ch] text-lg text-pretty">
@@ -188,7 +191,7 @@ export function Dates() {
         </p>
       </div>
 
-      <div>
+      <div className="split:col-start-3 split:pl-8">
         <div aria-hidden className="mb-1 grid grid-cols-7 text-center text-soft">
           {[..."SMTWTFS"].map((d, n) => <span key={n}>{d}</span>)}
         </div>
@@ -230,7 +233,7 @@ export function Limits() {
       <h2 className={H2}>What it can't do</h2>
       <dl className="mt-10 split:mt-12">
         {limits.map(([what, why]) => (
-          <div key={what} className="grid gap-y-2 border-t py-6 split:grid-cols-[var(--inner)] split:py-8">
+          <div key={what} className="grid grid-cols-1 gap-y-2 border-t py-6 split:grid-cols-[var(--inner)] split:py-8">
             <dt className="max-w-[22ch] text-plain font-bold text-balance">{what}</dt>
             <dd className="max-w-[44ch] text-plain text-pretty split:col-start-3 split:pl-8">{why}</dd>
           </div>

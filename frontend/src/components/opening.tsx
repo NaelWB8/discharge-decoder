@@ -18,7 +18,7 @@ export function Opening() {
           </dt>
           <dd className={`${i === 1 ? "" : "max-split:pl-(--side)"} ${i === 0 ? "split:pl-(--side)" : ""}`}>
             <span aria-hidden className="join" style={{ "--turn": i } as React.CSSProperties} />
-            <span className="block pt-1 pb-3 pr-3 text-plain font-semibold whitespace-nowrap split:pb-0">{means}</span>
+            <span className="block pt-1 pb-3 pr-3 text-plain font-semibold min-[20rem]:whitespace-nowrap split:pb-0">{means}</span>
           </dd>
         </div>
       ))}

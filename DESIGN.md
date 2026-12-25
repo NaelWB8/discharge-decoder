@@ -32,7 +32,8 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - The demo follows straight after the opening.
 - Wide screens, from 900px: note, margin and plain language, about 4:1:6. The margin is never under 8rem, so "Blocked"
   and "Skipped" fit. No cards or shadows.
-- The note is one continuous green field. Our own words, such as "Now", go on the plain side.
+- The note is one continuous green field. The only words of ours on it are a label naming it, such as "Original note".
+  Everything else, including "Now" and any message about the line, goes on the plain side.
 - One list, grouped as Now, Follow-up, Get help if. Blocked lines stay in this list, not in a
   separate panel. Medicines to stop come first.
 - Lines the AI skipped come before everything it explained. A skipped "STOP" is the worst thing to miss.
@@ -116,7 +117,8 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 
 ## Words
 - Short, plain sentences. Say who wrote what: the note, the AI, or code.
-- Planted mistakes are always labelled as planted. A blocked or skipped line still shows the note's own wording.
+- Planted mistakes are always labelled as planted. The label goes with the wrong sentence, never directly above the
+  note's own words, where it could seem to describe them. A blocked or skipped line still shows the note's own wording.
 - "Passed" means quotes, numbers and key words matched. Never write "correct", "safe" or "verified".
 
 ## Avoid

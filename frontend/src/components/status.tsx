@@ -40,7 +40,7 @@ export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
       {error && (
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 py-2">
           <p aria-hidden className="text-lg font-bold text-destructive">{error}</p>
-          <Button onClick={onRetry}>Try again</Button>
+          <Button variant="plain" onClick={onRetry}>Try again</Button>
           {!hasNote && <p>Nothing could be loaded, so there is no note to show.</p>}
         </div>
       )}
@@ -64,7 +64,7 @@ export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
                   The AI skipped {n.skipped} {n.skipped === 1 ? "line" : "lines"}. {n.skipped === 1 ? "It comes" : "They come"} first below, in the note's own words.
                 </p>
               )}
-              <p className="text-soft">Code made the marks beside each line, not the AI.</p>
+              <p className="text-soft max-split:hidden">Code made the marks beside each line, not the AI.</p>
             </div>
           </div>
         </div>

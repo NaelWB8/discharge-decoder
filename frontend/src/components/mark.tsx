@@ -7,20 +7,24 @@ type Props = {
   /** False when the app can't point to a line in the note. Then nothing is joined. */
   joined: boolean
   lit: boolean
+  /** The small-screen copy of a pass, directly under its sentence. The one in the margin is hidden there. */
+  inline?: boolean
 }
 
 /**
  * What code found, drawn in the margin between the note and the plain version: a line that arrives, one that
  * stops at a red bar, or one with a red gap in it. The word is always there too, so the drawing is only decoration.
  */
-export function Mark({ status, joined, lit }: Props) {
+export function Mark({ status, joined, lit, inline = false }: Props) {
   const passed = status === "passed"
   return (
     <div
-      className={`relative flex items-center gap-3 px-side split:block split:h-full split:px-2 split:pt-12 split:text-center ${
-        // On small screens a problem says so before anything else. A pass comes after its sentence.
-        passed ? "pb-5 max-split:order-last split:pb-4" : "pt-4 split:pb-4"
-      }`}
+      className={
+        inline
+          ? "mt-2 flex items-center gap-3 split:hidden"
+          : // On small screens a problem says so before anything else.
+            `relative px-side pt-4 max-split:items-center max-split:gap-3 split:h-full split:px-2 split:pt-12 split:pb-4 split:text-center ${passed ? "max-split:hidden" : "max-split:flex"}`
+      }
     >
       {joined && (
         <svg

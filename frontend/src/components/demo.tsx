@@ -49,7 +49,7 @@ export function Demo({ note, reading, waiting }: Props) {
             <div className="max-split:hidden" />
             <h2
               id={`group-${g}`}
-              className={`border-t-2 border-foreground px-side py-3 text-2xl leading-[1.3] font-bold split:mr-(--side) split:ml-8 split:px-0 split:pb-0 ${g === 0 ? "split:border-t-0" : ""} ${group.help ? "text-blocked" : ""}`}
+              className={`border-t-2 border-foreground px-side py-3 text-2xl leading-[1.3] font-bold split:mr-(--side) split:ml-8 split:px-0 split:pb-2 ${g === 0 ? "split:border-t-0" : ""} ${group.help ? "text-blocked" : ""}`}
             >
               {group.title}
             </h2>
@@ -142,7 +142,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
         tone={tone}
         mark={<Mark status={entry.status} joined={Boolean(entry.source)} lit={lit} />}
         note={
-          entry.source ? (
+          entry.source && (
             <p className="font-mono leading-[1.6]">
               <span className={lit ? "mark-line" : ""}>
                 {shorthand ? (
@@ -152,12 +152,10 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                 )}
               </span>
             </p>
-          ) : (
-            <p>{noSource(entry)}</p>
           )
         }
         plain={
-          <div className="grid gap-x-6 min-[72rem]:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="grid grid-cols-1 gap-x-6 min-[72rem]:grid-cols-[minmax(0,1fr)_auto]">
             {/* The sentence opens the panel too. "Details" does the same for the keyboard, so the text stays plain text. */}
             <div id={`line-${entry.key}`} onClick={onSelect} className="cursor-pointer">
               {passed ? (
@@ -168,10 +166,9 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
               ) : (
                 <>
                   <p className="font-bold">
-                    {entry.status === "skipped"
-                      ? "The AI wrote nothing for this line."
-                      : entry.planted ? "Planted mistake." : "The sentence was blocked."}{" "}
-                    {entry.source ? "The note's own words:" : "Check the original note."}
+                    {entry.status === "skipped" && "The AI wrote nothing for this line. "}
+                    {/* The planted label stays with the wrong sentence, so it can't be read as describing these words. */}
+                    {entry.source ? "The note's own words:" : `${noSource(entry)} Check the original note.`}
                   </p>
                   <p className="mt-1 max-w-[46ch] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>
                 </>
@@ -190,6 +187,8 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
             </button>
 
             <div className="min-[72rem]:col-span-2">
+              {passed && <Mark status="passed" joined={Boolean(entry.source)} lit={lit} inline />}
+              {passed && !entry.source && <p className="mt-2 max-w-[58ch]">{noSource(entry)}</p>}
             {entry.date && (
               <p className="mt-2">
                 <span className="mark font-bold">{formatDay(entry.date)}</span>
