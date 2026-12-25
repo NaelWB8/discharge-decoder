@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Demo } from "@/components/demo"
-import { Dates, Footer, Limits, Mistakes, RealMistake } from "@/components/sections"
+import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -119,6 +119,7 @@ export default function App() {
           </p>
         </div>
 
+        <Impact />
         <Mistakes />
         <RealMistake />
         <Dates />

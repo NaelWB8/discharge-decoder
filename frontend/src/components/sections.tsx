@@ -4,6 +4,56 @@ import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples
 
 const H2 = "text-section font-[630] text-balance"
 
+// Every figure was checked against the published paper. Keep the study details beside the numbers.
+const STUDIES = [
+  {
+    claim: "Patients can leave without understanding.",
+    found:
+      "In a US study of 395 patients aged 65 and over, about 96% said they understood why they had been in hospital. About 60% could accurately describe their diagnosis.",
+    source: "Horwitz et al., 2013",
+    href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3836871/",
+  },
+  {
+    claim: "Shorthand gets in the way.",
+    found:
+      "In a US trial of 60 heart failure patients, those shown 10 common abbreviations understood 62% of them. Those shown the full words understood 95%. For \"ED\", it was 67% against 100% for \"emergency department\".",
+    source: "Trial in JAMA Network Open, 2022",
+    href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107024/",
+  },
+  {
+    claim: "AI rewriting needs checking.",
+    found:
+      "Doctors reviewed 50 discharge summaries rewritten by AI. Of their 100 reviews, 18 raised safety concerns, mostly about things left out.",
+    source: "Zaretsky et al., 2024",
+    href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10928500/",
+  },
+]
+
+/** Shape: a large statement on the left, its evidence on the right. */
+export function Impact() {
+  return (
+    <section id="why" className="scroll-mt-0 bg-paper px-side py-14 split:py-20">
+      <h2 className={H2}>Why this matters</h2>
+      <ul className="mt-8 space-y-10 split:mt-10 split:space-y-12">
+        {STUDIES.map((s) => (
+          <li key={s.href} className="grid gap-x-16 gap-y-3 split:grid-cols-[2fr_3fr]">
+            <h3 className="max-w-[18ch] text-plain font-[600] wrap-anywhere text-balance">{s.claim}</h3>
+            <div className="max-w-[62ch]">
+              <p className="text-lg text-pretty">{s.found}</p>
+              <p className="mt-2">
+                <a className="text-primary underline underline-offset-4" href={s.href}>
+                  {s.source}
+                </a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-10 text-soft">These studies didn't test Discharge Decoder.</p>
+    </section>
+  )
+}
+
 /** Shape: a wide table, one mistake per row. */
 export function Mistakes() {
   return (

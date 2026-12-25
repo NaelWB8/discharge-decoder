@@ -16,7 +16,7 @@ on that line: its plain version, its date, what is missing, and why it was block
 - Under 760px each note line sits directly above its plain version.
 - On phones the passed and blocked count comes before the note, so picking a note shows a change straight away.
 - Sections below the demo must each have a different shape.
-  Now: a table of planted mistakes, one large quote on a dark band, a calendar, then plain statements on white.
+  Now: large statements with their evidence beside them on white, a table of planted mistakes, one large quote on a dark band, a calendar, then plain statements on white.
 
 ## Details panel
 - Selecting a sentence opens a shadcn/ui Sheet: from the right on wide screens, from the bottom on phones.

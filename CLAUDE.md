@@ -44,7 +44,8 @@ Chosen by Nael on 25 Dec 2026. Redesign is on branch `react-frontend`, built in 
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `src/lib/examples.ts` holds the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
-- Done: the demo, and the sections below it (planted mistakes, real AI mistake, dates, limits, footer with licences). Next: Nael's feedback, final test and polish, then README.
+- The figures in `STUDIES` (`sections.tsx`) were checked against the papers on 25 Dec. Reuse them in the README with the same study details, and never suggest those studies tested this app.
+- Done: the demo, and the sections below it (why it matters, planted mistakes, real AI mistake, dates, limits, footer with licences). Next: Nael's feedback, final test and polish, then README.
 
 ## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)
 - Free tier inputs may be used by Google and read by reviewers: synthetic notes only. Public demo offers samples only, no paste box.
