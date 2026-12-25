@@ -43,7 +43,8 @@ Chosen by Nael on 25 Dec 2026. Redesign is on branch `react-frontend`, built in 
 - `app.py` serves the build at `/` and the old page (`index.html`) at `/classic`. The old page also takes over at `/` if the build is missing. If the new demo isn't better by Sat 26 Dec 18:00 Jakarta time, keep the old page.
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
-- Done: the demo, with linked highlighting and the details Sheet. Next: Nael's feedback, then the sections below the demo.
+- `src/lib/examples.ts` holds the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
+- Done: the demo, and the sections below it (planted mistakes, real AI mistake, dates, limits, footer with licences). Next: Nael's feedback, final test and polish, then README.
 
 ## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)
 - Free tier inputs may be used by Google and read by reviewers: synthetic notes only. Public demo offers samples only, no paste box.

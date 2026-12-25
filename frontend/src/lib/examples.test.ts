@@ -1,0 +1,26 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import test from "node:test"
+
+import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "./examples.ts"
+
+const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8"))
+
+test("the examples are the planted mistakes in test_notes.json", () => {
+  const bad = file.bad_outputs_the_checker_must_reject as { note_id: string; bad_output: string }[]
+  assert.deepEqual(PLANTED.map((p) => p.wrong), bad.map((b) => b.bad_output))
+  PLANTED.forEach((p, n) => {
+    const note = file.notes.find((x: { id: string }) => x.id === bad[n].note_id)
+    assert.ok(note.text.includes(p.note), p.note)
+  })
+})
+
+test("the calendar ends on the follow-up date in test_notes.json", () => {
+  const [note] = file.notes
+  const [follow] = note.expected.follow_ups
+  assert.equal(note.discharge_date, DISCHARGED)
+  assert.equal(follow.offset_days, FOLLOW_UP_DAYS)
+  const last = daysBetween(DISCHARGED, FOLLOW_UP_DAYS).at(-1)!
+  const [y, m, d] = follow.calculated_date.split("-").map(Number)
+  assert.deepEqual([last.getFullYear(), last.getMonth() + 1, last.getDate()], [y, m, d])
+})

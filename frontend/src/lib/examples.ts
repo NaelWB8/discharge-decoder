@@ -1,0 +1,42 @@
+// The four planted mistakes from test_notes.json, with the reasons checker.py gives for blocking them.
+// examples.test.ts fails if the sentences here stop matching that file.
+export const PLANTED = [
+  {
+    name: "Dose changed",
+    note: "Amlodipine 5 mg tablet. Take 1 pill in the morning.",
+    wrong: "Take 50 mg of amlodipine in the morning.",
+    problems: ["Numbers not in the note: 50 mg", "Numbers left out: 1 pill, 5 mg"],
+    rule: "Every number and unit must match on both sides.",
+  },
+  {
+    name: "Limit dropped",
+    note: "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.",
+    wrong: "Take paracetamol 500 mg every 6 hours.",
+    problems: ["Numbers left out: 24 hour, 4 dose", "Left out 'a maximum'.", "Left out 'only if needed'."],
+    rule: "Words such as \"only if needed\" and \"no more than\" can't be dropped.",
+  },
+  {
+    name: "Stop turned into take",
+    note: "STOP ibuprofen.",
+    wrong: "Take ibuprofen for stomach pain.",
+    problems: ["Left out 'stop'."],
+    rule: "If the note says \"stop\", the sentence must too.",
+  },
+  {
+    name: "Date made up",
+    note: "F/u with GP.",
+    wrong: "See your GP on 5 January 2027.",
+    problems: ["Numbers not in the note: 2027, 5"],
+    rule: "The AI can't add a number the note doesn't have.",
+  },
+]
+
+// note-1-clear: discharged on this day, "See your GP in 2 weeks".
+export const DISCHARGED = "2026-12-20"
+export const FOLLOW_UP_DAYS = 14
+
+/** Every day from the start to the follow-up, both included. */
+export function daysBetween(start: string, days: number) {
+  const [y, m, d] = start.split("-").map(Number)
+  return Array.from({ length: days + 1 }, (_, n) => new Date(y, m - 1, d + n))
+}

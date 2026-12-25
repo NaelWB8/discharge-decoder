@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Demo } from "@/components/demo"
+import { Dates, Footer, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -51,7 +52,14 @@ export default function App() {
       </p>
 
       <header className="px-side pt-6 pb-7">
-        <p className="text-lg font-[680]">Discharge Decoder</p>
+        <div className="flex items-baseline justify-between gap-8">
+          <p className="text-lg font-[680]">Discharge Decoder</p>
+          <nav aria-label="Page" className="flex gap-6 font-[550] max-split:hidden">
+            <a className="text-primary underline-offset-4 hover:underline" href="#mistakes">Mistakes</a>
+            <a className="text-primary underline-offset-4 hover:underline" href="#dates">Dates</a>
+            <a className="text-primary underline-offset-4 hover:underline" href="#limits">Limits</a>
+          </nav>
+        </div>
         <h1 className="mt-6 text-headline font-[630] text-balance">Hospital discharge notes in plain language</h1>
         <p className="mt-3 max-w-[72ch] text-lg text-pretty">
           AI rewrites each line. Code checks it against the note, and blocks sentences that don't match.
@@ -103,15 +111,21 @@ export default function App() {
             </>
           }
         />
+        <div className="border-t px-side py-6 text-soft">
+          {reading && <p>Plain language written by {reading.model}.</p>}
+          <p className="max-w-[65ch]">
+            "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through, so
+            read the original line too.
+          </p>
+        </div>
+
+        <Mistakes />
+        <RealMistake />
+        <Dates />
+        <Limits />
       </main>
 
-      <footer className="px-side py-8 text-soft">
-        {reading && <p>Plain language written by {reading.model}.</p>}
-        <p className="max-w-[65ch]">
-          "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through, so
-          read the original line too.
-        </p>
-      </footer>
+      <Footer />
     </>
   )
 }
