@@ -11,10 +11,13 @@ on that line: its plain version, its date, what is missing, and why it was block
 ## Layout
 - The demo is the top of the page, straight after the headline.
 - Two flat, full-width fields, 3:5, meeting on one seam. No cards or shadows around the demo.
-- One list, grouped as Now, Follow-up, Get help if. It replaces the separate Next steps and Rejected panels, so no
-  sentence appears twice. Medicines to stop come first.
+- One list, grouped as Now, Follow-up, Get help if. Blocked lines stay in this list, not in a
+  separate panel. Medicines to stop come first.
 - Under 760px each note line sits directly above its plain version.
 - On phones the passed and blocked count comes before the note, so picking a note shows a change straight away.
+- Next steps comes straight after the demo: one line running through time, not a second comparison. It goes across on
+  wide screens and down on phones. A solid line leads to a date worked out by code. A dashed line and a hollow dot mean
+  the note gives no clear date. "Get help if" runs under the whole line. Skipped lines are listed as not placed.
 - Sections below the demo must each have a different shape.
   Now: large statements with their evidence beside them on white, a table of planted mistakes, one large quote on a dark band, a calendar, then plain statements on white.
 
@@ -24,6 +27,11 @@ on that line: its plain version, its date, what is missing, and why it was block
 - "What matched" appears only for sentences the API lists as accepted. For blocked sentences the panel says the app
   doesn't report whether the other checks passed. Skipped lines say nothing was checked.
 - A blocked or skipped line shows the note's own words on the plain side too, in monospace.
+
+## Waiting and errors
+- While waiting, show the real note and still, empty bars, and say the bars don't show how many sentences there will be.
+  No shimmer, progress bar or percentage, because nothing is measured. Bars appear only after 250ms.
+- Old counts are hidden while waiting. An error replaces them, says what is still on screen, and offers "Try again".
 
 ## Colour
 | Name | Value | Use |
@@ -66,7 +74,9 @@ A blocked sentence is never the largest text on its line. Someone skimming must 
 
 ## Motion
 - The details panel fades in over 150ms. With reduced motion it appears at once.
-- Highlights appear at once. Doses, counts and dates never animate.
+- Highlights appear at once. Doses and dates never animate.
+- Only the passed and blocked counts roll (NumberFlow, 300ms), when a new answer arrives. Screen readers get the final
+  numbers only. With reduced motion they change at once.
 
 ## Words
 - Short, plain sentences. Say who wrote what: the note, the AI, or code.

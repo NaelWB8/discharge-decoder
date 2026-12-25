@@ -144,6 +144,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
             >
               {passed ? (
                 <span className="max-w-[34ch] text-plain font-medium text-pretty">
+                  {entry.planted && <span className="block text-base">Planted mistake, not written by the AI:</span>}
                   <Marked text={entry.plain ?? ""} find={shorthand?.inSentence ?? []} className="same" />
                 </span>
               ) : (
@@ -151,9 +152,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                   <span className="block font-[650] text-blocked">
                     {entry.status === "skipped"
                       ? "Skipped by the AI. The note's own words:"
-                      : entry.source
-                        ? "Blocked. The note's own words:"
-                        : "Blocked. Check the original note."}
+                      : `${entry.planted ? "Planted mistake blocked." : "Blocked."} ${entry.source ? "The note's own words:" : "Check the original note."}`}
                   </span>
                   <span className="mt-1 block font-mono text-lg">{entry.source}</span>
                 </span>

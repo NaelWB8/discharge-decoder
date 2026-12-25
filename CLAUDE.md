@@ -36,8 +36,8 @@ Skip: database, logins, photo upload, handwriting, voice, real patient notes.
 ## UI stack
 Chosen by Nael on 25 Dec 2026. Redesign is on branch `react-frontend`, built in stages with Nael's approval after each.
 - Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. Approved sample: `design/sample.html` (saved output, not live).
-- Base: shadcn/ui on Base UI, only button, checkbox, toggle group and sheet, restyled. Add a part only when a screen needs it.
-- No other UI libraries. NumberFlow was dropped because rolling digits would briefly show wrong doses. Magic UI was dropped because CSS already does the highlight.
+- Base: shadcn/ui on Base UI, only button, switch, toggle group and sheet, restyled (`checkbox.tsx` is no longer used). Add a part only when a screen needs it.
+- No other UI libraries. Except NumberFlow, for the passed and blocked counts only (Nael, 25 Dec). Never use it for doses or dates, because rolling digits would briefly show wrong ones. Magic UI was dropped because CSS already does the highlight.
 - Text sizes under 18px are removed from the theme. `cn()` drops `text-plain` or `text-headline` when a text colour is passed with it, so don't merge those.
 - Develop: run `app.py`, then `npm run dev` in `frontend/`. Before committing: `npm test`, `npm run lint` and `npm run build`. `frontend/dist` is committed so judges need only Python.
 - `app.py` serves the build at `/` and the old page (`index.html`) at `/classic`. The old page also takes over at `/` if the build is missing. If the new demo isn't better by Sat 26 Dec 18:00 Jakarta time, keep the old page.
@@ -45,7 +45,8 @@ Chosen by Nael on 25 Dec 2026. Redesign is on branch `react-frontend`, built in 
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `src/lib/examples.ts` holds the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers on 25 Dec. Reuse them in the README with the same study details, and never suggest those studies tested this app.
-- Done: the demo, and the sections below it (why it matters, planted mistakes, real AI mistake, dates, limits, footer with licences). Next: Nael's feedback, final test and polish, then README.
+- `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.
+- Done: the demo with loading and error states, next steps, README draft, and the sections below it (why it matters, planted mistakes, real AI mistake, dates, limits, footer with licences). Next: Nael's feedback, final test and polish, then submission.
 
 ## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)
 - Free tier inputs may be used by Google and read by reviewers: synthetic notes only. Public demo offers samples only, no paste box.

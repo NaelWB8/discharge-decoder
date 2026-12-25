@@ -86,3 +86,30 @@ export function toDemo(note: Note, reading: Reading) {
   const rest = note.lines.filter((line, n) => !used.has(n) && line.trim() && !/^(meds|medicines):$/i.test(line.trim()))
   return { groups, rest }
 }
+
+/** The same lines in time order. Dates and gaps come from timeline.py, not from the AI. */
+export function toTimeline({ groups }: ReturnType<typeof toDemo>, reading: Reading) {
+  const of = (kind: Kind | null) => groups.flatMap((g) => g.entries).filter((e) => e.kind === kind)
+  return {
+    now: of("medicines"),
+    dated: of("follow_ups").sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999")),
+    help: of("warnings"),
+    skipped: of(null),
+    missing: [...new Set(reading.timeline.missing.map((m) => m.text))],
+  }
+}
+
+export function count({ accepted, rejected, skipped }: Reading) {
+  const passed = Object.values(accepted).flat()
+  const planted = [...passed, ...rejected.map((r) => r.item)].filter((i) => i.planted).length
+  return { passed: passed.length, blocked: rejected.length, skipped: skipped.length, planted }
+}
+
+/** The counts as one sentence, for screen readers. */
+export function summary(reading: Reading) {
+  const n = count(reading)
+  let text = `${n.passed} ${n.passed === 1 ? "sentence" : "sentences"} passed the check, ${n.blocked || "none"} blocked.`
+  if (n.planted) text += ` ${n.planted} ${n.planted === 1 ? "is a planted mistake" : "are planted mistakes"}, not written by the AI.`
+  if (n.skipped) text += ` The AI skipped ${n.skipped} ${n.skipped === 1 ? "line" : "lines"}.`
+  return text
+}

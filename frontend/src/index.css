@@ -129,6 +129,16 @@
   text-underline-offset: 0.22em;
 }
 
+/* Appears only if the wait is noticeable, so a quick answer doesn't flash. No shimmer: nothing is measured. */
+@utility placeholder {
+  animation: placeholder-in 1ms 250ms both;
+}
+@keyframes placeholder-in {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* Shorthand, and the plain words that replace it. */
 @utility same {
   text-decoration: underline 2px #7f95ba;

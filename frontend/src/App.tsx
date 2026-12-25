@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Demo } from "@/components/demo"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
+import { Status } from "@/components/status"
+import { Timeline } from "@/components/timeline"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { getNotes, getReading, type Note, type Reading } from "@/lib/api"
 
@@ -11,13 +13,6 @@ const FIRST_NOTE = "note-2-jargon" // the one with the most shorthand
 
 type Request = { noteId: string; plant: boolean; fresh: boolean }
 type Answer = { request: Request; reading?: Reading; error?: string }
-
-function summary({ accepted, rejected, skipped }: Reading) {
-  const passed = Object.values(accepted).flat().length
-  let text = `${passed} ${passed === 1 ? "sentence" : "sentences"} passed the check, ${rejected.length || "none"}\u00a0blocked.`
-  if (skipped.length) text += ` The AI skipped ${skipped.length} ${skipped.length === 1 ? "line" : "lines"}.`
-  return text
-}
 
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([])
@@ -45,6 +40,14 @@ export default function App() {
   const error = notesError || (!loading && answer?.error) || ""
   const note = notes.find((n) => n.id === request.noteId)
 
+  const again = useRef<HTMLButtonElement>(null)
+  const askAgain = () => setRequest({ ...request, fresh: true })
+  function retry() {
+    if (notesError) return location.reload()
+    again.current?.focus() // "Try again" is about to disappear
+    askAgain()
+  }
+
   return (
     <>
       <p className="bg-foreground px-side py-3 text-paper">
@@ -55,6 +58,7 @@ export default function App() {
         <div className="flex items-baseline justify-between gap-8">
           <p className="text-lg font-[680]">Discharge Decoder</p>
           <nav aria-label="Page" className="flex gap-6 font-[550] max-split:hidden">
+            <a className="text-primary underline-offset-4 hover:underline" href="#next">Next steps</a>
             <a className="text-primary underline-offset-4 hover:underline" href="#mistakes">Mistakes</a>
             <a className="text-primary underline-offset-4 hover:underline" href="#dates">Dates</a>
             <a className="text-primary underline-offset-4 hover:underline" href="#limits">Limits</a>
@@ -77,8 +81,8 @@ export default function App() {
               <ToggleGroupItem key={n.id} value={n.id}>{n.title}</ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 font-[550]">
-            <Checkbox
+          <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 font-[550]">
+            <Switch
               checked={request.plant}
               onCheckedChange={(plant) => setRequest({ ...request, plant, fresh: false })}
             />
@@ -86,12 +90,13 @@ export default function App() {
           </label>
           <Button
             variant="plain"
-            className="split:ml-auto"
+            className="min-[1280px]:ml-auto"
             disabled={loading}
             focusableWhenDisabled
-            onClick={() => (notesError ? location.reload() : setRequest({ ...request, fresh: true }))}
+            ref={again}
+            onClick={notesError ? retry : askAgain}
           >
-            {error ? "Try again" : "Ask the AI again"}
+            Ask the AI again
           </Button>
         </div>
 
@@ -99,16 +104,7 @@ export default function App() {
           note={note}
           reading={reading}
           status={
-            <>
-              <p role="status" className={`text-lg font-[630] ${error ? "text-destructive" : ""}`}>
-                {error || (reading ? summary(reading) : "Reading the note. This can take up to a minute when the AI is busy.")}
-              </p>
-              <p className="mt-1 max-w-[58ch] text-soft">
-                {reading
-                  ? "The AI explains medicines, follow-ups and warning signs. The other lines stay as written."
-                  : error ? "There is no plain version yet. The note is shown as written." : "Until then, the note is shown as written."}
-              </p>
-            </>
+            <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} />
           }
         />
         <div className="border-t px-side py-6 text-soft">
@@ -119,6 +115,7 @@ export default function App() {
           </p>
         </div>
 
+        <Timeline note={note} reading={reading} failed={Boolean(error)} />
         <Impact />
         <Mistakes />
         <RealMistake />

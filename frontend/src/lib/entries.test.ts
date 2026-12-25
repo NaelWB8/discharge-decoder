@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import test from "node:test"
 
 import type { Item, Note, Reading } from "./api.ts"
-import { tidy, toDemo } from "./entries.ts"
+import { count, summary, tidy, toDemo, toTimeline } from "./entries.ts"
 
 type TestNote = { id: string; text: string }
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8")) as { notes: TestNote[] }
@@ -55,4 +55,34 @@ test("a blocked follow-up keeps the date worked out by code", () => {
     timeline: { dated: [{ text: "F/u GP in 1 week.", blocked: true, date: "2026-12-28", timing: "date" }], missing: [] },
   })
   assert.equal(toDemo(note(1), r).groups[1].entries[0].date, "2026-12-28")
+})
+
+test("the timeline keeps every line, sorts dates and puts undated follow-ups last", () => {
+  const n = note(2)
+  const r = reading({
+    accepted: { medicines: [item([6], "Take omeprazole.")], warnings: [item([9], "Return if.")],
+      follow_ups: [item([8], "See your GP.", { timing: "none" }), item([7], "Scan.", { date: "2026-12-30", timing: "date" })] },
+    rejected: [{ kind: "medicines", item: item([5], "Take ibuprofen.", { action: "stop", planted: true }), problems: ["Left out 'stop'."] }],
+    skipped: ["Return to ED if black stools or vomiting blood."],
+    timeline: { dated: [], missing: [{ code: "a", text: "No date." }, { code: "a", text: "No date." }] },
+  })
+  const demo = toDemo(n, r)
+  const t = toTimeline(demo, r)
+  assert.deepEqual(t.now.map((e) => e.source)[0], "STOP ibuprofen.")
+  assert.deepEqual(t.dated.map((e) => e.plain), ["Scan.", "See your GP."])
+  assert.deepEqual(t.missing, ["No date."])
+  const placed = [...t.now, ...t.dated, ...t.help, ...t.skipped]
+  assert.equal(placed.length, demo.groups.flatMap((g) => g.entries).length)
+})
+
+test("counts say how many mistakes were planted", () => {
+  const r = reading({
+    accepted: { medicines: [item([6], "a")], follow_ups: [], warnings: [] },
+    rejected: [
+      { kind: "medicines", item: item([5], "b", { planted: true }), problems: ["x"] },
+      { kind: "medicines", item: item([7], "c"), problems: ["x"] },
+    ],
+  })
+  assert.deepEqual(count(r), { passed: 1, blocked: 2, skipped: 0, planted: 1 })
+  assert.equal(summary(r), "1 sentence passed the check, 2 blocked. 1 is a planted mistake, not written by the AI.")
 })

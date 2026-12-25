@@ -60,7 +60,7 @@ export function Mistakes() {
     <section id="mistakes" className="scroll-mt-8 px-side pt-16 split:pt-24">
       <h2 className={H2}>Four planted mistakes, all blocked</h2>
       <p className="mt-3 max-w-[62ch] text-lg text-pretty">
-        These wrong sentences are part of the project's tests. Tick "Plant known mistakes" above the demo to see them
+        These wrong sentences are part of the project's tests. Switch on "Plant known mistakes" above the demo to see them
         blocked live.
       </p>
 
