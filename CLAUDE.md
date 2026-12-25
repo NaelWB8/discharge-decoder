@@ -1,0 +1,43 @@
+# Discharge Decoder
+
+Handoff from a planning chat on Fri 25 Dec 2026.
+
+## Hackathon
+- ForgeHacks December 2026: https://forgehacks-december-2026.devpost.com/ (rules at /rules). Track: AI for Social Good.
+- Deadline: 27 Dec 12:00 PM ET = Mon 28 Dec 00:00 Jakarta time.
+- Judged equally on: real-world impact; technical implementation and AI use (not just a wrapper); innovation; execution and completeness; presentation (video, README, write-up).
+- AI coding tools are allowed. Project must be mainly built during the event. Code must be viewable by judges.
+- Solo (don't rely on a teammate). About 10 hours of work with AI.
+
+## What it does
+Turns a typed (not handwritten) hospital discharge note into plain language a patient can follow.
+1. Extract medicines (take/stop), follow-ups and warning signs, each with an exact source quote.
+2. Check in code: quote exists in the note, numbers match, take/stop matches. Failures go to a visible "Rejected" panel.
+3. Show plain version beside the original. (First demoable version.)
+4. Next-steps timeline: now / on a date (code computes it from discharge date) / get help if / missing. Never invent advice.
+5. Last, if time: Spanish, using only vetted phrases from https://pharmacy.ca.gov/publications/translations.shtml. No match means keep English and say to ask a pharmacist. No Indonesian (no vetted set found).
+
+Idea credit for README: the code-supplies-numbers filtering pattern is from Prakira, https://devpost.com/software/prakira
+
+## Plan by hour
+0-1 first API call; 1-4 extraction and checker; 4-6 side-by-side screen and Rejected panel; 6-7 timeline; 7-8.5 README, video, submit a first version; 8.5-10 Spanish and fixes, then update the submission.
+Skip: database, logins, photo upload, handwriting, voice, real patient notes.
+
+## Test data
+`test_notes.json`: 3 synthetic notes with expected extraction and 4 bad outputs the checker must reject. Not reviewed by a clinician; say so in the README. Matching numbers alone will not catch omissions (see note-2).
+
+## Setup
+- Python, venv in `.venv`. Installed: google-genai, python-dotenv.
+- The shell's `python` and `pip` point to a missing /opt/homebrew Python 3.11. Use `.venv/bin/python` and `.venv/bin/python -m pip`.
+- Model: Gemini `gemini-3.8-flash` (free tier). Key goes in `.env` as GEMINI_API_KEY. `.env` is gitignored. Never print or commit it.
+- Keep the model call in one function so the provider can be swapped.
+- Status: key works. `extract.py`, `checker.py`, `run.py` run live on the 3 notes. On 25 Dec `gemini-3.8-flash` was overloaded (503/504), so `extract.py` falls back to `gemini-3.1-flash-lite`, then `gemini-3.5-flash-lite`. Side-by-side screen with Rejected panel done: `.venv/bin/python app.py`, http://localhost:8765 (`app.py`, `index.html`). Timeline done (`timeline.py`, no AI; `test_timeline.py`). `index.html` restyled: each note line shares a row with its plain sentence; Public Sans embedded (licence in `OFL.txt`, credit it in the README). Next: README, video, first submission.
+
+## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)
+- Free tier inputs may be used by Google and read by reviewers: synthetic notes only. Public demo offers samples only, no paste box.
+- No clinical use or medical advice: label it a reading demo.
+- Users in EEA/UK/Switzerland require the paid tier: enable billing or keep the demo to video and repo.
+- Developer must be 18+, app not aimed at under-18s.
+
+## How to work with me
+Direct answer first, plain words. Ask when something is unclear instead of assuming. Recommend one default. Ask before deleting, sending or publishing anything.

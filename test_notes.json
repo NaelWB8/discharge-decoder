@@ -1,0 +1,173 @@
+{
+  "about": "SYNTHETIC discharge notes for testing Discharge Decoder. All patients and details are invented. Not medical advice. Not reviewed by a clinician.",
+  "rules": {
+    "quote": "Every extracted item must include a quote copied exactly from the note.",
+    "missing": "Use null when the note does not say. Never guess.",
+    "action": "One of: take, stop.",
+    "translation": "Look up a vetted translation only when vetted_phrase is not null. Otherwise keep English."
+  },
+  "notes": [
+    {
+      "id": "note-1-clear",
+      "purpose": "Easy case. Clear wording, a follow-up date to calculate, one vetted phrase.",
+      "discharge_date": "2026-12-20",
+      "text": "DISCHARGE SUMMARY (SYNTHETIC)\nPatient: Sample Patient A\nDischarge date: 2026-12-20\nReason for stay: High blood pressure.\nMedicines: Amlodipine 5 mg tablet. Take 1 pill in the morning.\nFollow-up: See your GP in 2 weeks for a blood pressure check.\nReturn to the emergency department if you have chest pain or a sudden severe headache.",
+      "expected": {
+        "medicines": [
+          {
+            "name": "Amlodipine",
+            "action": "take",
+            "strength": "5 mg",
+            "directions": "1 pill in the morning",
+            "duration": null,
+            "vetted_phrase": "Take 1 pill in the morning",
+            "quote": "Amlodipine 5 mg tablet. Take 1 pill in the morning."
+          }
+        ],
+        "follow_ups": [
+          {
+            "who": "GP",
+            "reason": "blood pressure check",
+            "offset_days": 14,
+            "calculated_date": "2027-01-03",
+            "quote": "See your GP in 2 weeks for a blood pressure check."
+          }
+        ],
+        "warnings": [
+          {
+            "signs": ["chest pain", "sudden severe headache"],
+            "quote": "Return to the emergency department if you have chest pain or a sudden severe headache."
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "note-2-jargon",
+      "purpose": "Abbreviations, two medicines, an as-needed medicine with a daily limit, no vetted phrase.",
+      "discharge_date": "2026-12-21",
+      "text": "DISCHARGE SUMMARY (SYNTHETIC)\nPatient: Sample Patient B\nDischarge date: 2026-12-21\nDx: CAP, improving.\nMeds:\n- Amoxicillin 500 mg PO TID x 5 days.\n- Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.\nF/u GP in 1 week.\nReturn to ED if SOB worsens or temp above 39 C.",
+      "expected": {
+        "medicines": [
+          {
+            "name": "Amoxicillin",
+            "action": "take",
+            "strength": "500 mg",
+            "directions": "by mouth, three times a day",
+            "duration": "5 days",
+            "vetted_phrase": null,
+            "quote": "Amoxicillin 500 mg PO TID x 5 days."
+          },
+          {
+            "name": "Paracetamol",
+            "action": "take",
+            "strength": "500 mg",
+            "directions": "by mouth, every 6 hours only if needed for fever, no more than 4 doses in 24 hours",
+            "duration": null,
+            "vetted_phrase": null,
+            "quote": "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours."
+          }
+        ],
+        "follow_ups": [
+          {
+            "who": "GP",
+            "reason": null,
+            "offset_days": 7,
+            "calculated_date": "2026-12-28",
+            "quote": "F/u GP in 1 week."
+          }
+        ],
+        "warnings": [
+          {
+            "signs": ["shortness of breath gets worse", "temperature above 39 C"],
+            "quote": "Return to ED if SOB worsens or temp above 39 C."
+          }
+        ],
+        "missing": ["follow_up_reason"]
+      }
+    },
+    {
+      "id": "note-3-gaps",
+      "purpose": "Hard case. A medicine to STOP, and a follow-up with no date. The app must not invent one.",
+      "discharge_date": "2026-12-22",
+      "text": "DISCHARGE SUMMARY (SYNTHETIC)\nPatient: Sample Patient C\nDischarge date: 2026-12-22\nDx: Gastritis, likely NSAID related.\nMeds:\n- STOP ibuprofen.\n- Omeprazole 20 mg PO once daily before breakfast x 14 days.\n- Atorvastatin 20 mg tablet. Take 1 pill at bedtime.\nF/u with GP.\nReturn to ED if black stools or vomiting blood.",
+      "expected": {
+        "medicines": [
+          {
+            "name": "Ibuprofen",
+            "action": "stop",
+            "strength": null,
+            "directions": null,
+            "duration": null,
+            "vetted_phrase": null,
+            "quote": "STOP ibuprofen."
+          },
+          {
+            "name": "Omeprazole",
+            "action": "take",
+            "strength": "20 mg",
+            "directions": "by mouth, once a day before breakfast",
+            "duration": "14 days",
+            "vetted_phrase": null,
+            "quote": "Omeprazole 20 mg PO once daily before breakfast x 14 days."
+          },
+          {
+            "name": "Atorvastatin",
+            "action": "take",
+            "strength": "20 mg",
+            "directions": "1 pill at bedtime",
+            "duration": null,
+            "vetted_phrase": "Take 1 pill at bedtime",
+            "quote": "Atorvastatin 20 mg tablet. Take 1 pill at bedtime."
+          }
+        ],
+        "follow_ups": [
+          {
+            "who": "GP",
+            "reason": null,
+            "offset_days": null,
+            "calculated_date": null,
+            "quote": "F/u with GP."
+          }
+        ],
+        "warnings": [
+          {
+            "signs": ["black stools", "vomiting blood"],
+            "quote": "Return to ED if black stools or vomiting blood."
+          }
+        ],
+        "missing": ["follow_up_date", "follow_up_reason"]
+      }
+    }
+  ],
+  "bad_outputs_the_checker_must_reject": [
+    {
+      "note_id": "note-1-clear",
+      "kind": "medicines",
+      "index": 0,
+      "bad_output": "Take 50 mg of amlodipine in the morning.",
+      "why": "The note says 5 mg."
+    },
+    {
+      "note_id": "note-2-jargon",
+      "kind": "medicines",
+      "index": 1,
+      "bad_output": "Take paracetamol 500 mg every 6 hours.",
+      "why": "Drops 'only if needed' and the limit of 4 doses in 24 hours. Matching numbers alone will miss part of this."
+    },
+    {
+      "note_id": "note-3-gaps",
+      "kind": "medicines",
+      "index": 0,
+      "bad_output": "Take ibuprofen for stomach pain.",
+      "why": "The note says STOP. There is no wrong number here, so the action must be checked separately."
+    },
+    {
+      "note_id": "note-3-gaps",
+      "kind": "follow_ups",
+      "index": 0,
+      "bad_output": "See your GP on 5 January 2027.",
+      "why": "The note gives no follow-up date."
+    }
+  ]
+}
