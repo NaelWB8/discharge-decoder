@@ -32,7 +32,7 @@ export function Demo({ note, reading, status }: Props) {
         left={
           note && (
             <>
-              <h2 className="mb-1 font-[650]">Original note</h2>
+              <h2 className="mb-1 font-bold">Original note</h2>
               {(demo?.rest ?? note.lines).map((line, i) => (
                 <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>
               ))}
@@ -47,12 +47,12 @@ export function Demo({ note, reading, status }: Props) {
           <div className="grid grid-cols-1 split:grid-cols-[var(--seam)_minmax(0,1fr)]">
             <h2
               id={`group-${g}`}
-              className={`bg-note px-side pt-4 text-lg font-[680] split:pt-5 split:pr-8 ${group.help ? "text-blocked" : ""}`}
+              className={`bg-note px-side pt-4 text-lg font-bold split:pt-5 split:pr-8 ${group.help ? "text-blocked" : ""}`}
             >
               {group.title}
             </h2>
             <div className="bg-paper max-split:hidden split:pt-5 split:pl-8">
-              {g === 0 && <p className="font-[650]">In plain language</p>}
+              {g === 0 && <p className="font-bold">In plain language</p>}
             </div>
           </div>
 
@@ -79,7 +79,7 @@ export function Demo({ note, reading, status }: Props) {
 
       {demo && (
         <div className="border-t bg-note px-side py-4 split:hidden">
-          <h2 className="font-[650]">The rest of the note</h2>
+          <h2 className="font-bold">The rest of the note</h2>
           <p className="mb-2 text-soft">The AI doesn't explain these lines.</p>
           {demo.rest.map((line, i) => <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>)}
         </div>
@@ -158,7 +158,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                 </span>
               ) : (
                 <span className="max-w-[46ch]">
-                  <span className="block font-[650] text-blocked">
+                  <span className="block font-bold text-blocked">
                     {entry.status === "skipped"
                       ? "Skipped by the AI. The note's own words:"
                       : `${entry.planted ? "Planted mistake blocked." : "Blocked."} ${entry.source ? "The note's own words:" : "Check the original note."}`}
@@ -167,7 +167,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                 </span>
               )}{" "}
               <span
-                className={`flex min-h-11 shrink-0 items-center rounded-md border border-primary px-3 font-[550] group-hover:bg-primary group-hover:text-paper ${lit ? "bg-primary text-paper" : "bg-paper text-primary"}`}
+                className={`flex min-h-11 shrink-0 items-center rounded-md border border-primary px-3 font-semibold group-hover:bg-primary group-hover:text-paper ${lit ? "bg-primary text-paper" : "bg-paper text-primary"}`}
               >
                 Details
               </span>
@@ -175,7 +175,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
 
             {entry.date && (
               <p className="mt-4 split:mt-2">
-                <span className="mark font-[650]">{formatDay(entry.date)}</span>
+                <span className="mark font-bold">{formatDay(entry.date)}</span>
                 <span className="mt-1 block max-w-[58ch] text-soft">
                   Counted by code from the discharge date. Confirm the day with your clinic.
                 </span>

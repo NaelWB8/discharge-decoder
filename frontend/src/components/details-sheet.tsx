@@ -19,7 +19,7 @@ export function DetailsSheet({ entry, model, open, onClose }: Props) {
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       {entry && (
         <SheetContent>
-          <SheetTitle className={`pr-24 text-section font-[630] ${entry.status === "passed" ? "" : "text-blocked"}`}>
+          <SheetTitle className={`pr-24 text-section font-bold ${entry.status === "passed" ? "" : "text-blocked"}`}>
             {STATUS[entry.status].title}
           </SheetTitle>
           <SheetDescription className="mt-2">{STATUS[entry.status].text}</SheetDescription>
@@ -101,7 +101,7 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-7">
-      <h3 className="mb-1.5 font-[650]">{title}</h3>
+      <h3 className="mb-1.5 font-bold">{title}</h3>
       {children}
     </section>
   )

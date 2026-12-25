@@ -2,7 +2,7 @@ import { Marked } from "@/components/marked"
 import { explainProblems } from "@/lib/evidence"
 import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples"
 
-const H2 = "text-section font-[630] text-balance"
+const H2 = "text-section font-bold text-balance"
 
 // Every figure was checked against the published paper. Keep the study details beside the numbers.
 const STUDIES = [
@@ -37,11 +37,11 @@ export function Impact() {
       <ul className="mt-8 space-y-10 split:mt-10 split:space-y-12">
         {STUDIES.map((s) => (
           <li key={s.href} className="grid gap-x-16 gap-y-3 split:grid-cols-[2fr_3fr]">
-            <h3 className="max-w-[18ch] text-plain font-[600] wrap-anywhere text-balance">{s.claim}</h3>
+            <h3 className="max-w-[18ch] text-plain font-semibold wrap-anywhere text-balance">{s.claim}</h3>
             <div className="max-w-[62ch]">
               <p className="text-lg text-pretty">{s.found}</p>
               <p className="mt-2">
-                <a className="text-primary underline underline-offset-4" href={s.href}>
+                <a className="underline underline-offset-4" href={s.href}>
                   {s.source}
                 </a>
               </p>
@@ -69,7 +69,7 @@ export function Mistakes() {
           const { inNote, inSentence } = explainProblems(p.problems)
           return (
             <li key={p.name} className="grid gap-x-8 gap-y-3 border-t py-6 split:grid-cols-[4fr_4fr_3fr]">
-              <h3 className="text-lg font-[680] split:col-span-3">{p.name}</h3>
+              <h3 className="text-lg font-bold split:col-span-3">{p.name}</h3>
               <div>
                 <p className="text-soft">The note says</p>
                 <p className="mt-1 font-mono leading-[1.6]">
@@ -86,7 +86,7 @@ export function Mistakes() {
               </div>
               <div>
                 <p className="text-soft">The rule it breaks</p>
-                <p className="mt-1 font-[550]">{p.rule}</p>
+                <p className="mt-1 font-semibold">{p.rule}</p>
               </div>
             </li>
           )
@@ -107,12 +107,12 @@ export function Mistakes() {
 export function RealMistake() {
   return (
     <section className="mt-16 bg-foreground px-side py-14 text-paper split:mt-24 split:py-24">
-      <h2 className="text-headline font-[630] text-balance">A mistake the AI made by itself</h2>
+      <h2 className="text-headline font-bold text-balance">A mistake the AI made by itself</h2>
       <div className="mt-6 grid gap-x-16 gap-y-8 split:mt-10 split:grid-cols-2">
         <p className="max-w-[36ch] text-plain text-pretty">
-          <span className="font-[650]">Blocked: </span>
+          <span className="font-bold">Blocked: </span>
           <s>
-            Take <strong className="font-[750]">1 pill</strong> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.
+            Take <strong className="font-extrabold">1 pill</strong> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.
           </s>
         </p>
         <div className="max-w-[62ch] space-y-4 text-lg text-pretty">
@@ -162,7 +162,7 @@ export function Dates() {
             const look = first ? "bg-foreground text-paper" : last ? "bg-marker" : "bg-paper"
             return (
               <li key={n} className={`flex min-h-16 flex-col items-center justify-center split:min-h-20 ${look}`}>
-                <span className={first || last ? "text-lg font-[680]" : ""}>{d.getDate()}</span>
+                <span className={first || last ? "text-lg font-bold" : ""}>{d.getDate()}</span>
                 {(first || d.getDate() === 1 || last) && <span className="leading-none">{month(d)}</span>}
               </li>
             )
@@ -170,9 +170,9 @@ export function Dates() {
         </ol>
         <dl className="mt-4 grid gap-x-4 gap-y-1 split:grid-cols-[auto_1fr] max-split:[&>dd+dt]:mt-2">
           <dt className="text-soft">Discharged</dt>
-          <dd className="font-[550]">Sunday, 20 December 2026</dd>
+          <dd className="font-semibold">Sunday, 20 December 2026</dd>
           <dt className="text-soft">See your GP</dt>
-          <dd><span className="mark font-[650]">Sunday, 3 January 2027</span></dd>
+          <dd><span className="mark font-bold">Sunday, 3 January 2027</span></dd>
         </dl>
       </div>
     </section>
@@ -193,7 +193,7 @@ export function Limits() {
       <ul className="mt-8 grid gap-x-16 gap-y-8 split:grid-cols-2">
         {limits.map(([what, why]) => (
           <li key={what} className="max-w-[48ch]">
-            <p className="text-lg font-[650]">{what}</p>
+            <p className="text-lg font-bold">{what}</p>
             <p className="mt-1">{why}</p>
           </li>
         ))}
@@ -211,11 +211,12 @@ export function Footer() {
       <p>Made for ForgeHacks December 2026. Plain language by Google Gemini.</p>
       <p className="mt-2 max-w-[65ch] text-soft">
         The idea of letting code supply the figures comes from{" "}
-        <a className="text-primary underline underline-offset-4" href="https://devpost.com/software/prakira">Prakira</a>.
-        Built with React, shadcn/ui and Magic UI, and set in Public Sans.{" "}
-        <a className="text-primary underline underline-offset-4" href="/LICENSES.txt">Library licences</a>{" "}
+        <a className="underline underline-offset-4" href="https://devpost.com/software/prakira">Prakira</a>.
+        Built with React, shadcn/ui and Magic UI, and set in{" "}
+        <a className="underline underline-offset-4" href="/OFL.txt">Atkinson Hyperlegible</a>.{" "}
+        <a className="underline underline-offset-4" href="/LICENSES.txt">Library licences</a>{" "}
         and{" "}
-        <a className="text-primary underline underline-offset-4" href="/UI-LICENSES.txt">interface code licences</a>
+        <a className="underline underline-offset-4" href="/UI-LICENSES.txt">interface code licences</a>
       </p>
     </footer>
   )

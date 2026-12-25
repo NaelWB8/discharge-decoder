@@ -3,12 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-base font-[550] transition-colors data-disabled:cursor-default data-disabled:text-soft",
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-primary px-4 py-2 text-base font-semibold transition-colors data-disabled:cursor-default data-disabled:text-soft",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-foreground",
-        plain: "bg-paper text-primary hover:border-primary",
+        plain: "bg-paper text-primary hover:bg-linked",
       },
     },
     defaultVariants: { variant: "default" },

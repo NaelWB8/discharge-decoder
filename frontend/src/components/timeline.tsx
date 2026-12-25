@@ -12,7 +12,7 @@ export function Timeline({ note, reading, failed }: Props) {
 
   return (
     <section id="next" aria-labelledby="next-title" className="scroll-mt-0 border-t px-side py-14 split:py-20">
-      <h2 id="next-title" className="text-section font-[630] text-balance">Next steps, in order</h2>
+      <h2 id="next-title" className="text-section font-bold text-balance">Next steps, in order</h2>
       <p className="mt-3 max-w-[62ch] text-lg text-pretty">
         {steps
           ? "Code sorts the lines above and works out the dates. It adds no advice of its own."
@@ -25,7 +25,7 @@ export function Timeline({ note, reading, failed }: Props) {
         <>
           {steps.skipped.length > 0 && (
             <div className="mt-8 bg-blocked-bg px-5 py-4">
-              <h3 className="text-lg font-[680] text-blocked">Skipped by the AI</h3>
+              <h3 className="text-lg font-bold text-blocked">Skipped by the AI</h3>
               <p className="mt-1">These aren't in the steps below. The note's own words:</p>
               <ul className="mt-2 space-y-1 font-mono text-lg">
                 {steps.skipped.map((e) => <li key={e.key}>{e.source}</li>)}
@@ -67,7 +67,7 @@ export function Timeline({ note, reading, failed }: Props) {
           </ol>
 
           <div className="mt-4 border-t-[3px] border-blocked pt-5 split:mt-8">
-            <h3 className="text-lg font-[680] text-blocked">Get help if</h3>
+            <h3 className="text-lg font-bold text-blocked">Get help if</h3>
             <div className="mt-3 max-w-[62ch] space-y-4">
               {steps.help.length ? steps.help.map((e) => <Step key={e.key} entry={e} />) : (
                 <p className="text-soft">No warning signs found.</p>
@@ -77,7 +77,7 @@ export function Timeline({ note, reading, failed }: Props) {
 
           {steps.missing.length > 0 && (
             <div className="mt-10">
-              <h3 className="text-lg font-[680]">Missing</h3>
+              <h3 className="text-lg font-bold">Missing</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 {steps.missing.map((m) => <li key={m}>{m}</li>)}
               </ul>
@@ -102,7 +102,7 @@ function Stop({ title, next, solid, children }: StopProps) {
         aria-hidden
         className={`absolute top-0 -left-[11.5px] size-5 rounded-full border-[3px] border-foreground split:-top-[11.5px] split:left-0 ${solid ? "bg-foreground" : "bg-background"}`}
       />
-      <h3 className="text-lg leading-5 font-[680] split:leading-[1.4]">{title}</h3>
+      <h3 className="text-lg leading-5 font-bold split:leading-[1.4]">{title}</h3>
       <div className="mt-3 max-w-[44ch]">{children}</div>
     </li>
   )
@@ -112,7 +112,7 @@ function Stop({ title, next, solid, children }: StopProps) {
 function Step({ entry }: { entry: Entry }) {
   if (entry.status === "passed") {
     return (
-      <p className="font-[550] text-pretty">
+      <p className="font-semibold text-pretty">
         {entry.planted && "Planted mistake, not written by the AI: "}
         {entry.plain}
       </p>
@@ -120,7 +120,7 @@ function Step({ entry }: { entry: Entry }) {
   }
   return (
     <div>
-      <p className="font-[650] text-blocked">
+      <p className="font-bold text-blocked">
         {entry.planted ? "Planted mistake blocked." : "Blocked."}{" "}
         {entry.source ? "The note's own words:" : "Check the original note."}
       </p>

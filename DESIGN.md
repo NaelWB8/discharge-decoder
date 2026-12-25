@@ -4,24 +4,51 @@ For a stressed or older patient, and whoever is helping them, reading a hospital
 trustworthy and easy to read. In 10 seconds a visitor should see a hard note line, its plain version, and a wrong
 sentence being blocked.
 
-## One idea
-The page is split like a translation: the note on the left, plain language on the right. Everything about a line stays
-on that line: its plain version, its date, what is missing, and why it was blocked.
+## One idea: checked copy
+The page is a document that code has checked line by line, and the marks are visible. The note is on the left, plain
+language is on the right, and the marks sit in the margin between them. Everything about a line stays on that line: its
+plain version, its date, what is missing, and why it was blocked.
+
+## The marks
+Code makes every mark, and the page says so in plain words. Marks are CSS and hand-written SVG.
+
+| Status | Mark | Plain side |
+|---|---|---|
+| Passed | A thin, quiet line joins the two sides, with "Passed" | The plain sentence |
+| Blocked | The line stops at a solid red bar as tall as the row, with "Blocked" | The note's own words, the reason, then the wrong sentence, 18px and struck through |
+| Skipped | A red gap in the line, with "Skipped" | The note's own words |
+| No source line | No join. The word stays | The message saying which line can't be found |
+
+- The margin holds a mark and one word, nothing else.
+- Passed marks stay quiet so that problems stand out.
+- Marks never look like a person made them: no signatures, initials, handwriting, stamps or ticks.
+
+## Opening
+- PO, TID and x 5 days, each with its meaning directly underneath. This is the largest text on the page, larger than the
+  headline. The words are fixed in `examples.ts` and never come from the AI.
+- At 1440 x 900 the first blocked line shows without scrolling.
 
 ## Layout
-- The demo is the top of the page, straight after the headline.
-- Two flat, full-width fields, 3:5, meeting on one seam. No cards or shadows around the demo.
+- The demo follows straight after the opening.
+- Wide screens, from 900px: note, margin and plain language, about 4:1:6. The margin is never under 8rem, so "Blocked"
+  and "Skipped" fit. No cards or shadows.
+- The note is one continuous green field. Our own words, such as "Now", go on the plain side.
 - One list, grouped as Now, Follow-up, Get help if. Blocked lines stay in this list, not in a
   separate panel. Medicines to stop come first.
-- Under 760px each note line sits directly above its plain version.
-- On phones the passed and blocked count comes first, then the lines. The patient's details move to the end of the note.
-  "Ask the AI again" sits below the note there, and pressing it moves back up to the result.
 - Lines the AI skipped come before everything it explained. A skipped "STOP" is the worst thing to miss.
-- Next steps comes straight after the demo: one line running through time, not a second comparison. It goes across on
-  wide screens and down on phones. A solid line leads to a date worked out by code. A dashed line and a hollow dot mean
-  the note gives no clear date. "Get help if" runs under the whole line. Skipped lines come before the line, in red.
-- Sections below the demo must each have a different shape.
-  Now: large statements with their evidence beside them on white, a table of planted mistakes, a dark band with the wrong sentence struck through, a calendar, then plain statements on white.
+- The counts come first, then the lines. The patient's details move to the end of the note.
+- Under 900px each entry is one stack that starts with the note line. Passed: plain sentence, then mark. Blocked or
+  skipped: the status word comes first. A reason is never hidden behind a tap.
+- On small screens "Ask the AI again" sits below the note, and pressing it moves back up to the result.
+- Lower sections use the same columns but each has its own shape:
+  - Next steps: one line running down the margin through time, with the day on the left and the step on the right. Solid
+    leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
+    before the line, in red.
+  - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
+  - Planted mistakes: two by two. Each note line runs down into a red bar, with the wrong sentence struck through below.
+  - The AI's own mistake: a dark band.
+  - Dates: a calendar.
+  - Limits: each limit on the left, what it means on the right.
 
 ## Details panel
 - Selecting a sentence opens a shadcn/ui Sheet: from the right on wide screens, from the bottom on phones.
@@ -38,32 +65,37 @@ on that line: its plain version, its date, what is missing, and why it was block
 ## Colour
 | Name | Value | Use |
 |---|---|---|
-| Ink | `#16202e` | Text, top notice |
-| Soft | `#435063` | Secondary text |
-| Page | `#e9edf3` | Page background |
-| Note | `#d5dce7` | Behind the hospital's words only |
-| Paper | `#ffffff` | Behind plain language |
-| Blue | `#1c4a94` | Things you can press, and keyboard focus |
+| Ink | `#17211d` | Text, top notice, buttons and links |
+| Soft | `#45524c` | Secondary text |
+| Page | `#ffffff` | Page background |
+| Note | `#cfddd3` | Behind the hospital's words only |
+| Join | `#5f7a6c` | Lines that join the note to plain language |
+| Linked | `#eef3f0` | The plain side while a line is hovered, tapped or focused |
+| Focus | `#1c4a94` | Keyboard focus. Nothing else |
 | Yellow | `#ffe680` | Source highlights and dates worked out by code. Nothing else |
-| Red | `#a3271c`, `#fcefed` behind it | Blocked items, warnings and errors. Nothing else |
+| Red | `#a3271c`, `#fcefed` behind it | Blocked or skipped items, warnings and errors. Nothing else |
 
+- Things you can press have a 2px ink outline or an underline. The chosen one is filled with ink.
 - A source highlight marks words in the note that a blocked sentence got wrong or left out.
-- While a sentence is hovered, tapped or focused, its whole source line turns yellow and its row turns `#edf3fc`.
-  Words behind a block are then bold and underlined, so they still stand out.
-- Shorthand and the plain words replacing it share a thin grey-blue underline. It is a quiet cue, never yellow.
+- While a sentence is hovered, tapped or focused, its whole source line turns yellow and is underlined. Words behind a
+  block are then bold with a thicker underline, so they still stand out.
+- Yellow is never the only cue. Highlighted words are also bold or underlined.
+- Shorthand and the plain words replacing it share a thin grey-green underline. It is a quiet cue, never yellow.
 - Never rely on colour alone. Blocked lines say "Blocked", and warning signs sit under "Get help if".
 - Text contrast is at least 4.5:1.
 
 ## Type
-Public Sans for everything the site says. System monospace only for the hospital's words.
+Atkinson Hyperlegible Next for everything the site says. It was drawn for readers with low vision. Atkinson Hyperlegible
+Mono only for the hospital's words.
 
 | Role | Size | Weight, line height |
 |---|---|---|
-| Headline | 34 to 56px | 630, 1.08 |
-| Section heading | 28 to 40px | 630, 1.2 |
-| Plain sentence | 22 to 28px | 500, 1.35 |
-| Group heading | 20px | 680, 1.3 |
-| Body, notes, labels, buttons | 18px | 400 to 600, 1.55 |
+| Opening shorthand | 18% of the width on phones, up to 120px | 600, 1 |
+| Headline | 40 to 72px | 700, 1.05 |
+| Section heading | 32 to 48px | 700, 1.1 |
+| Plain sentence | 24 to 28px | 500, 1.3 |
+| Group heading | 24px | 700, 1.3 |
+| Body, notes, labels, buttons | 18 to 20px | 400 to 600, 1.55 |
 
 Nothing is smaller than 18px. Sizes use `rem`, so browser text settings work. Lines stay under about 65 characters.
 
@@ -72,11 +104,11 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 ## Space and corners
 - Steps: 4, 8, 12, 16, 24, 32, 48, 96px.
 - Rows have 24px above and below, 16px on phones. Sections are 96px apart, 64px on phones.
-- Buttons have 6px corners and are at least 48px tall. Fields and rows are square.
+- Everything is square, except the switch. Buttons are at least 48px tall.
 
 ## Motion
-- One effect, in the opening only: a dark stretch runs once along the line joining `PO TID x 5 days` to its plain
-  version. The line itself is always there, so reduced motion loses nothing. It never repeats.
+- One effect, in the opening only: a dark stretch runs once down the short lines joining the shorthand to its meaning.
+  The lines are always there, so reduced motion loses nothing. It never repeats.
 - The details panel fades in over 150ms. With reduced motion it appears at once.
 - Highlights appear at once. Doses and dates never animate.
 - Only the passed and blocked counts roll (NumberFlow, 300ms), when a new answer arrives. Screen readers get the final
@@ -88,10 +120,6 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 - "Passed" means quotes, numbers and key words matched. Never write "correct", "safe" or "verified".
 
 ## Avoid
-Default shadcn/ui look, text under 18px, pale grey text, cards inside cards, rows of three cards, shadows, gradients,
-glow, glass, badges, emoji, stock medical icons, uppercase labels, auto-playing motion, and red or yellow as decoration.
-
-## References
-Relationships only, from the awesome-design-md library. No brand colours, fonts or layouts are used.
-- IBM: flat layers separated by background colour, and one fixed set of spacing steps.
-- NerdWallet: a clear jump from heading to 18px body with 1.5 line height, for people making a stressful decision.
+Default shadcn/ui look, text under 18px, pale grey text, rounded cards, cards inside cards, shadows, gradients, glow,
+glass, paper texture, badges, emoji, medical icons, uppercase labels, numbered sections, one coloured word in a headline,
+fading in on scroll, auto-playing motion, and red or yellow as decoration.

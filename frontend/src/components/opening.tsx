@@ -16,7 +16,7 @@ export function Opening() {
     >
       <span ref={note} className="bg-note px-3 py-1.5 font-mono">{OPENING.note}</span>
       <span className="sr-only"> means </span>
-      <span ref={plain} className="font-[650]">{OPENING.plain}</span>
+      <span ref={plain} className="font-bold">{OPENING.plain}</span>
       <Beam containerRef={box} fromRef={note} toRef={plain} />
     </p>
   )

@@ -5,38 +5,45 @@
 
 /* Licence: public/OFL.txt */
 @font-face {
-  font-family: "Public Sans";
-  font-weight: 100 900;
+  font-family: "Atkinson Hyperlegible Next";
+  font-weight: 200 800;
   font-display: swap;
-  src: url("./assets/public-sans.woff2") format("woff2");
+  src: url("./assets/atkinson-next.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/atkinson-mono.woff2") format("woff2");
 }
 
 /* Every value here comes from DESIGN.md. */
 :root {
   color-scheme: light;
-  --ink: #16202e;
-  --soft: #435063;
-  --page: #e9edf3;
-  --note: #d5dce7;
+  --ink: #17211d;
+  --soft: #45524c;
+  --page: #ffffff;
+  --note: #cfddd3;
   --paper: #ffffff;
-  --blue: #1c4a94;
+  --focus: #1c4a94;
   --marker: #ffe680;
   --blocked: #a3271c;
   --blocked-bg: #fcefed;
-  --line: #c0cad7;
-  --linked: #edf3fc;
+  --line: #b4c2ba;
+  --join: #5f7a6c;
+  --linked: #eef3f0;
 
   /* Names shadcn/ui parts expect. */
   --background: var(--page);
   --foreground: var(--ink);
-  --primary: var(--blue);
+  --primary: var(--ink);
   --primary-foreground: var(--paper);
   --muted: var(--note);
   --muted-foreground: var(--soft);
   --destructive: var(--blocked);
   --border: var(--line);
   --input: var(--soft);
-  --ring: var(--blue);
+  --ring: var(--focus);
 
   /* Page edge, and the 3:5 seam between the note and the plain version. */
   --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
@@ -44,14 +51,15 @@
 }
 
 @theme inline {
-  --font-sans: "Public Sans", system-ui, sans-serif;
-  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --color-soft: var(--soft);
   --color-note: var(--note);
   --color-paper: var(--paper);
   --color-marker: var(--marker);
   --color-linked: var(--linked);
+  --color-join: var(--join);
   --color-blocked: var(--blocked);
   --color-blocked-bg: var(--blocked-bg);
   --color-background: var(--background);
@@ -72,15 +80,16 @@
   --text-base--line-height: 1.55;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.4;
-  --text-plain: clamp(1.375rem, 2vw, 1.75rem);
-  --text-plain--line-height: 1.35;
-  --text-section: clamp(1.75rem, 3vw, 2.5rem);
-  --text-section--line-height: 1.2;
-  --text-headline: clamp(2.125rem, 4vw, 3.5rem);
-  --text-headline--line-height: 1.08;
+  --text-plain: clamp(1.5rem, 1.9vw, 1.75rem);
+  --text-plain--line-height: 1.3;
+  --text-section: clamp(2rem, 3.4vw, 3rem);
+  --text-section--line-height: 1.1;
+  --text-headline: min(14vw, clamp(2.5rem, 4.2vw, 4.5rem));
+  --text-headline--line-height: 1.05;
 
-  --radius-md: 6px;
-  --breakpoint-split: 760px;
+  --radius-md: 0px;
+  /* In rem, so larger browser text gets the stacked layout too. 56.25rem is 900px. */
+  --breakpoint-split: 56.25rem;
 }
 
 @layer base {
@@ -101,12 +110,12 @@
   padding-inline: var(--side);
 }
 
-/* Source highlights and dates worked out by code. Yellow is used for nothing else. */
+/* Source highlights and dates worked out by code. Yellow is used for nothing else, and is always bold or underlined. */
 @utility mark {
   color: var(--ink);
   padding: 0.08em 0.2em;
   margin-inline: -0.2em;
-  border-radius: 0.12em;
+  font-weight: 700;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: var(--marker);
@@ -120,12 +129,14 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: var(--marker);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.22em;
 }
 
 /* Words behind a block, when the line around them is already yellow. */
 @utility mark-key {
   font-weight: 700;
-  text-decoration: underline 2px;
+  text-decoration: underline 3px;
   text-underline-offset: 0.22em;
 }
 
@@ -141,7 +152,7 @@
 
 /* Shorthand, and the plain words that replace it. */
 @utility same {
-  text-decoration: underline 2px #7f95ba;
+  text-decoration: underline 2px var(--join);
   text-underline-offset: 0.22em;
 }
 

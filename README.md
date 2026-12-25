@@ -98,5 +98,5 @@ Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadc
 ## Credits
 
 - The idea of letting code supply the figures comes from [Prakira](https://devpost.com/software/prakira).
-- The typeface is Public Sans, under the [SIL Open Font License](OFL.txt).
+- The typefaces are Atkinson Hyperlegible Next and Mono, under the [SIL Open Font License](frontend/public/OFL.txt). The older page at `/classic` uses Public Sans, under the [same licence](OFL.txt).
 - Licences for the bundled libraries are in [`LICENSES.txt`](frontend/dist/LICENSES.txt). Those for code adapted from shadcn/ui and Magic UI are in [`UI-LICENSES.txt`](frontend/public/UI-LICENSES.txt).

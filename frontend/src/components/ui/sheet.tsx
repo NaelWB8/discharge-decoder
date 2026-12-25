@@ -27,7 +27,7 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
         {...props}
       >
         {children}
-        <SheetPrimitive.Close render={<Button variant="plain" className="absolute top-4 right-5 border-primary split:top-6 split:right-8" />}>Close</SheetPrimitive.Close>
+        <SheetPrimitive.Close render={<Button variant="plain" className="absolute top-4 right-5 split:top-6 split:right-8" />}>Close</SheetPrimitive.Close>
       </SheetPrimitive.Popup>
     </SheetPrimitive.Portal>
   )

@@ -57,15 +57,15 @@ export default function App() {
 
       <header className="px-side pt-5 pb-6 split:pt-6 split:pb-7">
         <div className="flex items-baseline justify-between gap-8">
-          <p className="text-lg font-[680]">Discharge Decoder</p>
-          <nav aria-label="Page" className="flex gap-6 font-[550] max-split:hidden">
-            <a className="text-primary underline-offset-4 hover:underline" href="#next">Next steps</a>
-            <a className="text-primary underline-offset-4 hover:underline" href="#mistakes">Mistakes</a>
-            <a className="text-primary underline-offset-4 hover:underline" href="#dates">Dates</a>
-            <a className="text-primary underline-offset-4 hover:underline" href="#limits">Limits</a>
+          <p className="text-lg font-bold">Discharge Decoder</p>
+          <nav aria-label="Page" className="flex gap-6 font-semibold max-split:hidden">
+            <a className="underline underline-offset-4" href="#next">Next steps</a>
+            <a className="underline underline-offset-4" href="#mistakes">Mistakes</a>
+            <a className="underline underline-offset-4" href="#dates">Dates</a>
+            <a className="underline underline-offset-4" href="#limits">Limits</a>
           </nav>
         </div>
-        <h1 className="mt-3 split:mt-6 text-headline font-[630] text-balance">Hospital discharge notes in plain language</h1>
+        <h1 className="mt-3 split:mt-6 text-headline font-bold text-balance">Hospital discharge notes in plain language</h1>
         <p className="mt-3 max-w-[72ch] text-lg text-pretty">
           AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
         </p>
@@ -83,7 +83,7 @@ export default function App() {
               <ToggleGroupItem key={n.id} value={n.id}>{n.title}</ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 font-[550]">
+          <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 font-semibold">
             <Switch
               checked={request.plant}
               onCheckedChange={(plant) => setRequest({ ...request, plant, fresh: false })}
