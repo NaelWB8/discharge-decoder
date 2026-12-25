@@ -6,40 +6,43 @@ import { formatDay } from "@/lib/format"
 
 type Props = { note: Note | undefined; reading: Reading | null; failed: boolean }
 
-/** Shape: one line running through time. Solid leads to a date, dashed means the note gives none. */
+/** Shape: one line running down the margin through time. Solid leads to a date, dashed means the note gives none. */
 export function Timeline({ note, reading, failed }: Props) {
   const steps = note && reading ? toTimeline(toDemo(note, reading), reading) : null
 
   return (
-    <section id="next" aria-labelledby="next-title" className="scroll-mt-0 border-t px-side py-14 split:py-20">
-      <h2 id="next-title" className="text-section font-bold text-balance">Next steps, in order</h2>
-      <p className="mt-3 max-w-[62ch] text-lg text-pretty">
-        {steps
-          ? "Code sorts the lines above and works out the dates. It adds no advice of its own."
-          : failed
-            ? "There are no steps to show, because the note couldn't be read. Go by the original note."
-            : "The steps appear here once the note has been read."}
-      </p>
+    <section id="next" aria-labelledby="next-title" className="scroll-mt-0 border-t-2 border-foreground py-14 split:py-20">
+      <div className="px-side">
+        <h2 id="next-title" className="text-section font-bold text-balance">Next steps, in order</h2>
+        <p className="mt-3 max-w-[62ch] text-lg text-pretty">
+          {steps
+            ? "Code sorts the lines above and works out the dates. It adds no advice of its own."
+            : failed
+              ? "There are no steps to show, because the note couldn't be read. Go by the original note."
+              : "The steps appear here once the note has been read."}
+        </p>
+      </div>
 
       {steps && (
         <>
           {steps.skipped.length > 0 && (
-            <div className="mt-8 bg-blocked-bg px-5 py-4">
-              <h3 className="text-lg font-bold text-blocked">Skipped by the AI</h3>
-              <p className="mt-1">These aren't in the steps below. The note's own words:</p>
-              <ul className="mt-2 space-y-1 font-mono text-lg">
-                {steps.skipped.map((e) => <li key={e.key}>{e.source}</li>)}
-              </ul>
+            <div className="copy mt-10 bg-blocked-bg py-6">
+              <div className="px-side split:pr-8">
+                <h3 className="text-2xl leading-[1.3] font-bold text-blocked">Skipped by the AI</h3>
+              </div>
+              <div className="px-side pt-2 split:col-start-3 split:pt-0 split:pl-8">
+                <p>These aren't in the steps below. The note's own words:</p>
+                <ul className="mt-2 space-y-1 font-mono text-[1.375rem] leading-[1.45]">
+                  {steps.skipped.map((e) => <li key={e.key}>{e.source}</li>)}
+                </ul>
+              </div>
             </div>
           )}
-          <ol className="mt-10 grid grid-cols-1 split:auto-cols-fr split:grid-flow-col split:grid-cols-none">
-            <Stop
-              title="Now"
-              next={steps.dated.length ? (steps.dated[0].date ? "solid" : "dashed") : "none"}
-              solid
-            >
+
+          <ol className="mt-10 split:mt-12">
+            <Stop title="Now" next={steps.dated.length ? (steps.dated[0].date ? "solid" : "dashed") : "none"} solid>
               {steps.now.length ? (
-                <ul className="space-y-4">
+                <ul className="space-y-5">
                   {steps.now.map((e) => <li key={e.key}><Step entry={e} /></li>)}
                 </ul>
               ) : (
@@ -66,26 +69,33 @@ export function Timeline({ note, reading, failed }: Props) {
             })}
           </ol>
 
-          <div className="mt-4 border-t-[3px] border-blocked pt-5 split:mt-8">
-            <h3 className="text-lg font-bold text-blocked">Get help if</h3>
-            <div className="mt-3 max-w-[62ch] space-y-4">
-              {steps.help.length ? steps.help.map((e) => <Step key={e.key} entry={e} />) : (
-                <p className="text-soft">No warning signs found.</p>
-              )}
-            </div>
-          </div>
-
+          {/* These have no place in time, so they sit off the line. */}
+          <Aside title="Get help if" help>
+            {steps.help.length ? steps.help.map((e) => <Step key={e.key} entry={e} />) : (
+              <p className="text-soft">No warning signs found.</p>
+            )}
+          </Aside>
           {steps.missing.length > 0 && (
-            <div className="mt-10">
-              <h3 className="text-lg font-bold">Missing</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
+            <Aside title="Missing">
+              <ul className="space-y-1 text-lg">
                 {steps.missing.map((m) => <li key={m}>{m}</li>)}
               </ul>
-            </div>
+            </Aside>
           )}
         </>
       )}
     </section>
+  )
+}
+
+function Aside({ title, help = false, children }: { title: string; help?: boolean; children: ReactNode }) {
+  return (
+    <div className="mt-10 px-side">
+      <div className={`grid gap-y-3 border-t-[3px] pt-5 split:grid-cols-[var(--inner)] ${help ? "border-blocked" : "border-foreground"}`}>
+        <h3 className={`text-2xl leading-[1.3] font-bold ${help ? "text-blocked" : ""}`}>{title}</h3>
+        <div className="space-y-4 split:col-start-3 split:pl-8">{children}</div>
+      </div>
+    </div>
   )
 }
 
@@ -95,15 +105,15 @@ type StopProps = { title: ReactNode; next: keyof typeof RAIL; solid: boolean; ch
 
 function Stop({ title, next, solid, children }: StopProps) {
   return (
-    <li
-      className={`relative ml-2 border-l-[3px] pb-8 pl-7 split:ml-0 split:border-t-[3px] split:border-l-0 split:pt-7 split:pr-10 split:pb-0 split:pl-0 ${RAIL[next]}`}
-    >
-      <span
-        aria-hidden
-        className={`absolute top-0 -left-[11.5px] size-5 rounded-full border-[3px] border-foreground split:-top-[11.5px] split:left-0 ${solid ? "bg-foreground" : "bg-background"}`}
-      />
-      <h3 className="text-lg leading-5 font-bold split:leading-[1.4]">{title}</h3>
-      <div className="mt-3 max-w-[44ch]">{children}</div>
+    <li className="copy relative max-split:pl-10">
+      <h3 className="px-side text-2xl leading-[1.3] font-bold split:pr-8 split:text-plain">{title}</h3>
+      <div aria-hidden className="max-split:absolute max-split:inset-y-0 max-split:left-(--side) split:relative">
+        <span className={`absolute top-4 -bottom-4 left-[8.5px] border-l-[3px] split:left-1/2 split:-translate-x-1/2 ${RAIL[next]}`} />
+        <span
+          className={`absolute top-1.5 left-0 size-5 rounded-full border-[3px] border-foreground split:left-1/2 split:-translate-x-1/2 ${solid ? "bg-foreground" : "bg-paper"}`}
+        />
+      </div>
+      <div className="px-side pt-3 pb-12 split:pt-0 split:pl-8">{children}</div>
     </li>
   )
 }
@@ -112,19 +122,19 @@ function Stop({ title, next, solid, children }: StopProps) {
 function Step({ entry }: { entry: Entry }) {
   if (entry.status === "passed") {
     return (
-      <p className="font-semibold text-pretty">
-        {entry.planted && "Planted mistake, not written by the AI: "}
+      <p className="max-w-[44ch] text-plain font-medium text-pretty">
+        {entry.planted && <span className="block text-base">Planted mistake, not written by the AI:</span>}
         {entry.plain}
       </p>
     )
   }
   return (
-    <div>
+    <div className="border-l-[12px] border-blocked pl-4">
       <p className="font-bold text-blocked">
         {entry.planted ? "Planted mistake blocked." : "Blocked."}{" "}
         {entry.source ? "The note's own words:" : "Check the original note."}
       </p>
-      {entry.source && <p className="mt-1 font-mono">{entry.source}</p>}
+      {entry.source && <p className="mt-1 max-w-[46ch] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>}
     </div>
   )
 }

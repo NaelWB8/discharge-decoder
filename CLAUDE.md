@@ -18,15 +18,16 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 
 ## UI stack
-- Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. Approved sample: `design/sample.html` (saved output, not live).
+- Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. `design/sample.html` is the sample for the earlier look, kept for the record.
 - Base: shadcn/ui on Base UI, only button, switch, toggle group and sheet, restyled (`checkbox.tsx` is no longer used). Add a part only when a screen needs it.
-- No other UI libraries except NumberFlow, for the passed and blocked counts only. Never use it for doses or dates, because rolling digits would briefly show wrong ones. The opening uses Magic UI's Animated Beam (`ui/beam.tsx`), rewritten to play once in CSS: the original adds at least 36 KB compressed, mostly the `motion` library, and this one under 1 KB. Don't add `motion`.
+- No other UI libraries except NumberFlow, for the passed and blocked counts only. Never use it for doses or dates, because rolling digits would briefly show wrong ones. The opening's one effect and all the marks are CSS and hand-written SVG. Don't add `motion`.
 - Text sizes under 18px are removed from the theme. `cn()` drops `text-plain` or `text-headline` when a text colour is passed with it, so don't merge those.
 - Develop: run `app.py`, then `npm run dev` in `frontend/`. Before committing: `npm test`, `npm run lint` and `npm run build`. `frontend/dist` is committed so judges need only Python.
 - `app.py` serves the build at `/` and the old page (`index.html`) at `/classic`. The old page also takes over at `/` if the build is missing.
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
-- `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui and Magic UI. The build writes `LICENSES.txt` for npm packages.
+- `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
+- `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with.
 - `src/lib/examples.ts` holds the opening phrase and the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers. The README uses the same ones, so keep the study details in both, and never suggest those studies tested this app.
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.

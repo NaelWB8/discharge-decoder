@@ -41,5 +41,15 @@ export function daysBetween(start: string, days: number) {
   return Array.from({ length: days + 1 }, (_, n) => new Date(y, m - 1, d + n))
 }
 
-// Shown at the top of the page. The phrase is from note-2-jargon.
-export const OPENING = { note: "PO TID x 5 days", plain: "by mouth 3 times a day for 5 days" }
+// Shown at the top of the page: each piece of shorthand with its meaning. The phrase is from note-2-jargon.
+const PARTS = [
+  { short: "PO", means: "by mouth" },
+  { short: "TID", means: "3 times a day" },
+  { short: "x 5 days", means: "for 5 days" },
+]
+
+export const OPENING = {
+  parts: PARTS,
+  note: PARTS.map((p) => p.short).join(" "),
+  plain: PARTS.map((p) => p.means).join(" "),
+}

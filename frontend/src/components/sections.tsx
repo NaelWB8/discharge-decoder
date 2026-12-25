@@ -3,102 +3,139 @@ import { explainProblems } from "@/lib/evidence"
 import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples"
 
 const H2 = "text-section font-bold text-balance"
+const LINK = "underline underline-offset-4"
+const SECTION = "scroll-mt-0 py-14 split:py-20"
 
 // Every figure was checked against the published paper. Keep the study details beside the numbers.
-const STUDIES = [
+// Each bar is drawn to its own percentage. "of" is what 100 stands for when it isn't a percentage.
+type Study = {
+  claim: string
+  who: string
+  /** The paper gives a figure that rounds to this one. */
+  rounded?: boolean
+  bars: { value: number; label: string; of?: string }[]
+  more?: string
+  source: string
+  href: string
+}
+
+const STUDIES: Study[] = [
   {
     claim: "Patients can leave without understanding.",
-    found:
-      "In a US study of 395 patients aged 65 and over, about 96% said they understood why they had been in hospital. About 60% could accurately describe their diagnosis.",
+    who: "A US study of 395 patients aged 65 and over.",
+    bars: [
+      { value: 96, label: "said they understood why they had been in hospital" },
+      { value: 60, label: "could accurately describe their diagnosis" },
+    ],
+    rounded: true,
     source: "Horwitz et al., 2013",
     href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3836871/",
   },
   {
     claim: "Shorthand gets in the way.",
-    found:
-      "In a US trial of 60 heart failure patients, those shown 10 common abbreviations understood 62% of them. Those shown the full words understood 95%. For \"ED\", it was 67% against 100% for \"emergency department\".",
+    who: "A US trial of 60 heart failure patients and 10 common abbreviations.",
+    bars: [
+      { value: 62, label: "of the abbreviations were understood by those shown only the shorthand" },
+      { value: 95, label: "were understood by those shown the full words" },
+    ],
+    more: "For \"ED\", it was 67% against 100% for \"emergency department\".",
     source: "Trial in JAMA Network Open, 2022",
     href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107024/",
   },
   {
     claim: "AI rewriting needs checking.",
-    found:
-      "Doctors reviewed 50 discharge summaries rewritten by AI. Of their 100 reviews, 18 raised safety concerns, mostly about things left out.",
+    who: "Doctors reviewed 50 discharge summaries rewritten by AI, in 100 reviews.",
+    bars: [{ value: 18, of: "100", label: "reviews raised safety concerns, mostly about things left out" }],
     source: "Zaretsky et al., 2024",
     href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10928500/",
   },
 ]
 
-/** Shape: a large statement on the left, its evidence on the right. */
+/** Shape: the claim and who was studied on the left, the figures drawn to scale on the right. */
 export function Impact() {
   return (
-    <section id="why" className="scroll-mt-0 bg-paper px-side py-14 split:py-20">
+    <section id="why" className={`${SECTION} border-t-2 border-foreground px-side`}>
       <h2 className={H2}>Why this matters</h2>
-      <ul className="mt-8 space-y-10 split:mt-10 split:space-y-12">
+      <ul className="mt-10 split:mt-12">
         {STUDIES.map((s) => (
-          <li key={s.href} className="grid gap-x-16 gap-y-3 split:grid-cols-[2fr_3fr]">
-            <h3 className="max-w-[18ch] text-plain font-semibold wrap-anywhere text-balance">{s.claim}</h3>
-            <div className="max-w-[62ch]">
-              <p className="text-lg text-pretty">{s.found}</p>
-              <p className="mt-2">
-                <a className="underline underline-offset-4" href={s.href}>
-                  {s.source}
-                </a>
-              </p>
+          <li key={s.href} className="grid gap-y-6 border-t py-8 split:grid-cols-[var(--inner)] split:py-10">
+            <div>
+              <h3 className="max-w-[18ch] text-plain font-bold text-balance">{s.claim}</h3>
+              <p className="mt-3 max-w-[34ch] text-pretty">{s.who}</p>
+              <p className="mt-2"><a className={LINK} href={s.href}>{s.source}</a></p>
+            </div>
+            <div className="split:col-start-3 split:pl-8">
+              <ul className="space-y-5">
+                {s.bars.map((b) => (
+                  <li key={b.label}>
+                    <p>
+                      <span className="block text-section font-extrabold">
+                        {b.of ? `${b.value} of ${b.of}` : `${s.rounded ? "About " : ""}${b.value}%`}
+                      </span>
+                      <span className="text-lg">{b.label}</span>
+                    </p>
+                    <div aria-hidden className="mt-2 h-5 border-2 border-foreground">
+                      <div className="h-full bg-foreground" style={{ width: `${b.value}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {s.more && <p className="mt-4 text-lg">{s.more}</p>}
             </div>
           </li>
         ))}
       </ul>
-      <p className="mt-10 text-soft">These studies didn't test Discharge Decoder.</p>
+      <p className="border-t pt-6 text-lg font-semibold">These studies didn't test Discharge Decoder.</p>
     </section>
   )
 }
 
-/** Shape: a wide table, one mistake per row. */
+/** Shape: two by two. Each note line runs down into a red bar, with the wrong sentence stopped below it. */
 export function Mistakes() {
   return (
-    <section id="mistakes" className="scroll-mt-8 px-side pt-16 split:pt-24">
+    <section id="mistakes" className={`${SECTION} border-t-2 border-foreground px-side`}>
       <h2 className={H2}>Four planted mistakes, all blocked</h2>
       <p className="mt-3 max-w-[62ch] text-lg text-pretty">
         These wrong sentences are part of the project's tests. Switch on "Plant known mistakes" above the demo to see them
         blocked live.
       </p>
 
-      <ol className="mt-8 split:mt-10">
+      <ol className="mt-10 grid gap-x-16 gap-y-14 split:mt-12 split:grid-cols-2">
         {PLANTED.map((p) => {
           const { inNote, inSentence } = explainProblems(p.problems)
           return (
-            <li key={p.name} className="grid gap-x-8 gap-y-3 border-t py-6 split:grid-cols-[4fr_4fr_3fr]">
-              <h3 className="text-lg font-bold split:col-span-3">{p.name}</h3>
-              <div>
+            // Subgrid keeps the red bars of a pair level, however long the note lines are.
+            <li key={p.name} className="grid split:row-span-4 split:grid-rows-subgrid split:gap-y-0">
+              <h3 className="mb-3 text-plain font-bold">{p.name}</h3>
+              <div className="bg-note px-5 pt-3 pb-5">
                 <p className="text-soft">The note says</p>
-                <p className="mt-1 font-mono leading-[1.6]">
+                <p className="mt-1 font-mono text-lg leading-[1.6]">
                   <Marked text={p.note} find={inNote} className="mark" />
                 </p>
               </div>
-              <div>
+              <div aria-hidden>
+                <div className="ml-8 h-7 w-[3px] bg-foreground" />
+                <div className="h-3 bg-blocked" />
+              </div>
+              <div className="pt-4">
                 <p className="text-soft">The wrong sentence</p>
                 <p className="mt-1">
                   <s className="decoration-blocked">
                     <Marked text={p.wrong} find={inSentence} className="font-bold text-blocked" />
                   </s>
                 </p>
-              </div>
-              <div>
-                <p className="text-soft">The rule it breaks</p>
-                <p className="mt-1 font-semibold">{p.rule}</p>
+                <p className="mt-3 text-soft">The rule it breaks</p>
+                <p className="mt-1 text-lg font-semibold text-pretty">{p.rule}</p>
               </div>
             </li>
           )
         })}
       </ol>
 
-      <div className="border-t pt-6">
-        <p className="max-w-[62ch] text-lg text-pretty">
-          The AI must also quote the line it is explaining, and that quote has to be in the note. If it skips an
-          instruction, the app shows the note's own line and says it was skipped.
-        </p>
-      </div>
+      <p className="mt-14 max-w-[62ch] text-lg text-pretty">
+        The AI must also quote the line it is explaining, and that quote has to be in the note. If it skips an
+        instruction, the app shows the note's own line and says it was skipped.
+      </p>
     </section>
   )
 }
@@ -106,117 +143,112 @@ export function Mistakes() {
 /** Shape: a dark, full-width band. The wrong sentence is struck through and never the largest text. */
 export function RealMistake() {
   return (
-    <section className="mt-16 bg-foreground px-side py-14 text-paper split:mt-24 split:py-24">
-      <h2 className="text-headline font-bold text-balance">A mistake the AI made by itself</h2>
-      <div className="mt-6 grid gap-x-16 gap-y-8 split:mt-10 split:grid-cols-2">
-        <p className="max-w-[36ch] text-plain text-pretty">
-          <span className="font-bold">Blocked: </span>
-          <s>
-            Take <strong className="font-extrabold">1 pill</strong> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.
-          </s>
-        </p>
-        <div className="max-w-[62ch] space-y-4 text-lg text-pretty">
-          <p>
-            Gemini 3.5 Flash-Lite wrote this during testing. The note says{" "}
-            <span className="font-mono">Amoxicillin 500 mg PO TID x 5 days.</span>
-          </p>
-          <p>It never says how many pills to take, so the checker blocked the sentence. It's now one of the tests.</p>
+    <section className="bg-foreground px-side py-14 text-paper split:py-24">
+      <h2 className="text-headline font-bold tracking-[-0.015em] text-balance">A mistake the AI made by itself</h2>
+      <div className="mt-8 grid gap-x-16 gap-y-8 split:mt-12 split:grid-cols-2">
+        <div>
+          <p className="bg-note px-5 py-4 font-mono text-plain text-foreground">Amoxicillin 500 mg PO TID x 5 days.</p>
+          <div aria-hidden className="ml-8 h-7 w-[3px] bg-paper" />
+          <div className="border-t-[12px] border-blocked bg-blocked-bg px-5 py-4 text-foreground">
+            <p className="text-[1.375rem] leading-tight font-extrabold text-blocked">Blocked</p>
+            <p className="mt-2 text-lg">
+              <s className="decoration-blocked">
+                Take <strong className="font-extrabold text-blocked">1 pill</strong> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.
+              </s>
+            </p>
+          </div>
+        </div>
+        <div className="max-w-[48ch] space-y-4 text-plain text-pretty">
+          <p>Gemini 3.5 Flash-Lite wrote the blocked sentence during testing.</p>
+          <p>The note never says how many pills to take, so the checker blocked the sentence. It's now one of the tests.</p>
         </div>
       </div>
     </section>
   )
 }
 
-/** Shape: a small calendar beside the words. */
+/** Shape: a calendar beside the words. */
 export function Dates() {
   const days = daysBetween(DISCHARGED, FOLLOW_UP_DAYS)
   const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "short" })
   return (
-    <section
-      id="dates"
-      className="grid scroll-mt-8 gap-x-16 gap-y-8 px-side pt-16 split:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] split:pt-24"
-    >
+    <section id="dates" className={`${SECTION} grid gap-y-8 px-side split:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] split:gap-x-16`}>
       <div>
         <h2 className={H2}>Dates come from code</h2>
-        <p className="mt-3 max-w-[48ch] text-lg text-pretty">
-          The note says <span className="font-mono text-base">See your GP in 2 weeks</span>. Code counts 14 days from
-          the discharge date. The AI never works out a date.
+        <p className="mt-4 max-w-[48ch] text-lg text-pretty">
+          The note says <span className="font-mono">See your GP in 2 weeks</span>. Code counts 14 days from the discharge
+          date. The AI never works out a date.
         </p>
-        <p className="mt-4 max-w-[48ch] text-pretty">
+        <p className="mt-4 max-w-[48ch] text-lg text-pretty">
           This one lands on a Sunday. The app always says to confirm the day with your clinic.
         </p>
-        <p className="mt-4 max-w-[48ch] text-pretty">
+        <p className="mt-4 max-w-[48ch] text-lg text-pretty">
           If a note only says <span className="font-mono">F/u with GP</span>, the app says that no date was given and
           to ask the clinic.
         </p>
       </div>
 
       <div>
-        <div aria-hidden className="mb-1 grid grid-cols-7 gap-1 text-center text-soft">
+        <div aria-hidden className="mb-1 grid grid-cols-7 text-center text-soft">
           {[..."SMTWTFS"].map((d, n) => <span key={n}>{d}</span>)}
         </div>
-        <ol className="grid grid-cols-7 gap-1" aria-label="Counting 14 days from 20 December 2026 to 3 January 2027">
+        <ol className="grid grid-cols-7 border-t border-l border-soft" aria-label="Counting 14 days from 20 December 2026 to 3 January 2027">
           {days.map((d, n) => {
             const first = n === 0
             const last = n === days.length - 1
-            const look = first ? "bg-foreground text-paper" : last ? "bg-marker" : "bg-paper"
+            const look = first ? "bg-foreground text-paper" : last ? "bg-marker" : ""
             return (
-              <li key={n} className={`flex min-h-16 flex-col items-center justify-center split:min-h-20 ${look}`}>
-                <span className={first || last ? "text-lg font-bold" : ""}>{d.getDate()}</span>
+              <li key={n} className={`flex min-h-16 flex-col items-center justify-center border-r border-b border-soft split:min-h-24 ${look}`}>
+                <span className={first || last ? "text-2xl leading-tight font-bold" : "text-lg"}>{d.getDate()}</span>
                 {(first || d.getDate() === 1 || last) && <span className="leading-none">{month(d)}</span>}
               </li>
             )
           })}
         </ol>
-        <dl className="mt-4 grid gap-x-4 gap-y-1 split:grid-cols-[auto_1fr] max-split:[&>dd+dt]:mt-2">
+        <dl className="mt-5 grid gap-x-4 gap-y-1 text-lg split:grid-cols-[auto_1fr] max-split:[&>dd+dt]:mt-2">
           <dt className="text-soft">Discharged</dt>
           <dd className="font-semibold">Sunday, 20 December 2026</dd>
           <dt className="text-soft">See your GP</dt>
-          <dd><span className="mark font-bold">Sunday, 3 January 2027</span></dd>
+          <dd><span className="mark">Sunday, 3 January 2027</span></dd>
         </dl>
       </div>
     </section>
   )
 }
 
-/** Shape: plain statements in two columns on white. */
+/** Shape: each limit on the left, what it means for the reader on the right. */
 export function Limits() {
   const limits = [
     ["It can miss a change in meaning.", "If the numbers and key words still match, a wrong sentence can pass. Always read the original line too."],
     ["It has only been tested on three invented notes.", "No clinician has reviewed them."],
     ["It reads typed English notes.", "It doesn't read handwriting."],
     ["You can't paste your own note here.", "The demo uses a free AI service whose inputs may be read by reviewers."],
+    ["It gives no medical advice.", "This is a reading demo. Ask your doctor or pharmacist about your own care."],
   ]
   return (
-    <section id="limits" className="mt-16 scroll-mt-0 bg-paper px-side py-14 split:mt-24 split:py-20">
+    <section id="limits" className={`${SECTION} border-t-2 border-foreground px-side`}>
       <h2 className={H2}>What it can't do</h2>
-      <ul className="mt-8 grid gap-x-16 gap-y-8 split:grid-cols-2">
+      <dl className="mt-10 split:mt-12">
         {limits.map(([what, why]) => (
-          <li key={what} className="max-w-[48ch]">
-            <p className="text-lg font-bold">{what}</p>
-            <p className="mt-1">{why}</p>
-          </li>
+          <div key={what} className="grid gap-y-2 border-t py-6 split:grid-cols-[var(--inner)] split:py-8">
+            <dt className="max-w-[22ch] text-plain font-bold text-balance">{what}</dt>
+            <dd className="max-w-[44ch] text-plain text-pretty split:col-start-3 split:pl-8">{why}</dd>
+          </div>
         ))}
-      </ul>
-      <p className="mt-10 max-w-[62ch] text-lg">
-        This is a reading demo and gives no medical advice. Ask your doctor or pharmacist about your own care.
-      </p>
+      </dl>
     </section>
   )
 }
 
 export function Footer() {
   return (
-    <footer className="px-side py-10">
+    <footer className="border-t-2 border-foreground px-side py-10">
       <p>Made for ForgeHacks December 2026. Plain language by Google Gemini.</p>
       <p className="mt-2 max-w-[65ch] text-soft">
-        The idea of letting code supply the figures comes from{" "}
-        <a className="underline underline-offset-4" href="https://devpost.com/software/prakira">Prakira</a>.
-        Built with React, shadcn/ui and Magic UI, and set in{" "}
-        <a className="underline underline-offset-4" href="/OFL.txt">Atkinson Hyperlegible</a>.{" "}
-        <a className="underline underline-offset-4" href="/LICENSES.txt">Library licences</a>{" "}
-        and{" "}
-        <a className="underline underline-offset-4" href="/UI-LICENSES.txt">interface code licences</a>
+        The idea of letting code supply the figures comes from <a className={LINK} href="https://devpost.com/software/prakira">Prakira</a>.
+        Built with React and shadcn/ui, and set in <a className={LINK} href="/OFL.txt">Atkinson Hyperlegible</a>.{" "}
+        <a className={LINK} href="/LICENSES.txt">Library licences</a> and{" "}
+        <a className={LINK} href="/UI-LICENSES.txt">interface code licence</a>.
       </p>
     </footer>
   )

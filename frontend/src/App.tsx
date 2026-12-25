@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { Demo } from "@/components/demo"
 import { Opening } from "@/components/opening"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
-import { Status } from "@/components/status"
+import { Status, Waiting } from "@/components/status"
 import { Timeline } from "@/components/timeline"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -55,8 +55,8 @@ export default function App() {
         Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.
       </aside>
 
-      <header className="px-side pt-5 pb-6 split:pt-6 split:pb-7">
-        <div className="flex items-baseline justify-between gap-8">
+      <header>
+        <div className="flex items-baseline justify-between gap-8 px-side pt-4">
           <p className="text-lg font-bold">Discharge Decoder</p>
           <nav aria-label="Page" className="flex gap-6 font-semibold max-split:hidden">
             <a className="underline underline-offset-4" href="#next">Next steps</a>
@@ -65,15 +65,19 @@ export default function App() {
             <a className="underline underline-offset-4" href="#limits">Limits</a>
           </nav>
         </div>
-        <h1 className="mt-3 split:mt-6 text-headline font-bold text-balance">Hospital discharge notes in plain language</h1>
-        <p className="mt-3 max-w-[72ch] text-lg text-pretty">
-          AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
-        </p>
-        <Opening />
+        <h1 className="mt-2 px-side text-headline font-bold tracking-[-0.015em] text-balance">
+          Hospital discharge notes in plain language
+        </h1>
+        <div className="mt-4 min-[84rem]:flex">
+          <Opening />
+          <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
+            AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
+          </p>
+        </div>
       </header>
 
       <main>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-side pb-6">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-side pt-5 pb-5">
           <ToggleGroup
             aria-label="Sample notes"
             value={[request.noteId]}
@@ -101,22 +105,19 @@ export default function App() {
           </Button>
         </div>
 
-        <Demo
-          note={note}
-          reading={reading}
-          status={
-            <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
-          }
-        />
-        <div className="border-t px-side py-6 text-soft">
-          {reading && note && <p>Plain language written by {reading.model}.</p>}
-          <p className="max-w-[65ch]">
-            "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through, so
-            read the original line too.
-          </p>
-          <Button variant="plain" className="mt-4 split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
-            Ask the AI again
-          </Button>
+        <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
+        {(note || !error) && <Demo note={note} reading={reading} waiting={<Waiting failed={Boolean(error)} />} />}
+        <div className="copy border-t-2 border-foreground py-6 text-soft">
+          <div className="px-side split:col-start-3 split:pl-8">
+            {reading && note && <p>Plain language written by {reading.model}.</p>}
+            <p className="max-w-[60ch] text-pretty">
+              "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through,
+              so read the original line too.
+            </p>
+            <Button variant="plain" className="mt-4 text-foreground split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
+              Ask the AI again
+            </Button>
+          </div>
         </div>
 
         <Timeline note={note} reading={reading} failed={Boolean(error)} />

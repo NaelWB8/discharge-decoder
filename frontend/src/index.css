@@ -45,9 +45,19 @@
   --input: var(--soft);
   --ring: var(--focus);
 
-  /* Page edge, and the 3:5 seam between the note and the plain version. */
+  /* Page edge, then the note, the margin and the plain version, about 4:1:6. */
   --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
-  --seam: calc(var(--side) + (100% - 2 * var(--side)) * 0.375);
+  --wide: calc(100% - 2 * var(--side));
+  --shorthand: min(18vw, 7rem);
+  /* The same columns, for something already inside the page edge. */
+  --inner: 36% max(8rem, 9%) minmax(0, 1fr);
+  --copy: calc(var(--side) + var(--wide) * 0.36) max(8rem, var(--wide) * 0.09) minmax(0, 1fr);
+}
+
+@variant split {
+  :root {
+    --shorthand: min(7.3vw, 7rem);
+  }
 }
 
 @theme inline {
@@ -87,6 +97,11 @@
   --text-headline: min(14vw, clamp(2.5rem, 4.2vw, 4.5rem));
   --text-headline--line-height: 1.05;
 
+  /* Always larger than the headline. Tied to the width so that a word never breaks. */
+  --text-shorthand: var(--shorthand);
+  --text-shorthand--line-height: 1;
+  --text-shorthand--letter-spacing: -0.03em;
+
   --radius-md: 0px;
   /* In rem, so larger browser text gets the stacked layout too. 56.25rem is 900px. */
   --breakpoint-split: 56.25rem;
@@ -108,6 +123,15 @@
 
 @utility px-side {
   padding-inline: var(--side);
+}
+
+/* The three columns every section lines up with. */
+@utility copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  @variant split {
+    grid-template-columns: var(--copy);
+  }
 }
 
 /* Source highlights and dates worked out by code. Yellow is used for nothing else, and is always bold or underlined. */
@@ -156,16 +180,28 @@
   text-underline-offset: 0.22em;
 }
 
-/* A short dark stretch runs along the line once. Hidden before and after, and with reduced motion. */
-@utility beam {
-  stroke-dasharray: 0.4 2;
-  stroke-dashoffset: 0.4;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: beam 900ms 500ms ease-in-out both;
+/* Joins the shorthand to its meaning. A dark stretch runs down it once. The line itself never goes away. */
+@utility join {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 4px;
+  height: 1.75rem;
+  margin: -0.5rem 0 0 0.25rem;
+  background: var(--join);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform: translateY(-101%);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: join 600ms calc(500ms + var(--turn) * 350ms) ease-in-out both;
+    }
   }
 }
-@keyframes beam {
+@keyframes join {
   to {
-    stroke-dashoffset: -1;
+    transform: translateY(101%);
   }
 }
