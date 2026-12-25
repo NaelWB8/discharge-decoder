@@ -40,3 +40,6 @@ export function daysBetween(start: string, days: number) {
   const [y, m, d] = start.split("-").map(Number)
   return Array.from({ length: days + 1 }, (_, n) => new Date(y, m - 1, d + n))
 }
+
+// Shown at the top of the page. The phrase is from note-2-jargon.
+export const OPENING = { note: "PO TID x 5 days", plain: "by mouth 3 times a day for 5 days" }

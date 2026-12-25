@@ -79,7 +79,8 @@ export function toDemo(note: Note, reading: Reading) {
       return { key: `skipped-${n}`, status: "skipped", kind: null, source, plain: null, planted: false,
         problems: [], stop: false, date: null, timing: null }
     })
-    groups.push({ title: "Not explained", help: false, entries, missing: [] })
+    // First, not last: a skipped "STOP" matters more than anything the AI did explain.
+    groups.unshift({ title: "Not explained", help: false, entries, missing: [] })
   }
 
   // Everything else, such as the patient's name. A bare "Meds:" heading is replaced by "Now".

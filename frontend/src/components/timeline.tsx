@@ -23,6 +23,15 @@ export function Timeline({ note, reading, failed }: Props) {
 
       {steps && (
         <>
+          {steps.skipped.length > 0 && (
+            <div className="mt-8 bg-blocked-bg px-5 py-4">
+              <h3 className="text-lg font-[680] text-blocked">Skipped by the AI</h3>
+              <p className="mt-1">These aren't in the steps below. The note's own words:</p>
+              <ul className="mt-2 space-y-1 font-mono text-lg">
+                {steps.skipped.map((e) => <li key={e.key}>{e.source}</li>)}
+              </ul>
+            </div>
+          )}
           <ol className="mt-10 grid grid-cols-1 split:auto-cols-fr split:grid-flow-col split:grid-cols-none">
             <Stop
               title="Now"
@@ -66,25 +75,12 @@ export function Timeline({ note, reading, failed }: Props) {
             </div>
           </div>
 
-          {(steps.missing.length > 0 || steps.skipped.length > 0) && (
-            <div className="mt-10 grid gap-x-16 gap-y-8 split:grid-cols-2">
-              {steps.missing.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-[680]">Missing</h3>
-                  <ul className="mt-2 list-disc space-y-1 pl-5">
-                    {steps.missing.map((m) => <li key={m}>{m}</li>)}
-                  </ul>
-                </div>
-              )}
-              {steps.skipped.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-[680]">Not placed on the line</h3>
-                  <p className="mt-2">The AI skipped these, so check them in the original note.</p>
-                  <ul className="mt-2 space-y-1 font-mono">
-                    {steps.skipped.map((e) => <li key={e.key}>{e.source}</li>)}
-                  </ul>
-                </div>
-              )}
+          {steps.missing.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-lg font-[680]">Missing</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {steps.missing.map((m) => <li key={m}>{m}</li>)}
+              </ul>
             </div>
           )}
         </>

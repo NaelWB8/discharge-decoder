@@ -14,12 +14,14 @@ on that line: its plain version, its date, what is missing, and why it was block
 - One list, grouped as Now, Follow-up, Get help if. Blocked lines stay in this list, not in a
   separate panel. Medicines to stop come first.
 - Under 760px each note line sits directly above its plain version.
-- On phones the passed and blocked count comes before the note, so picking a note shows a change straight away.
+- On phones the passed and blocked count comes first, then the lines. The patient's details move to the end of the note.
+  "Ask the AI again" sits below the note there, and pressing it moves back up to the result.
+- Lines the AI skipped come before everything it explained. A skipped "STOP" is the worst thing to miss.
 - Next steps comes straight after the demo: one line running through time, not a second comparison. It goes across on
   wide screens and down on phones. A solid line leads to a date worked out by code. A dashed line and a hollow dot mean
-  the note gives no clear date. "Get help if" runs under the whole line. Skipped lines are listed as not placed.
+  the note gives no clear date. "Get help if" runs under the whole line. Skipped lines come before the line, in red.
 - Sections below the demo must each have a different shape.
-  Now: large statements with their evidence beside them on white, a table of planted mistakes, one large quote on a dark band, a calendar, then plain statements on white.
+  Now: large statements with their evidence beside them on white, a table of planted mistakes, a dark band with the wrong sentence struck through, a calendar, then plain statements on white.
 
 ## Details panel
 - Selecting a sentence opens a shadcn/ui Sheet: from the right on wide screens, from the bottom on phones.
@@ -65,7 +67,7 @@ Public Sans for everything the site says. System monospace only for the hospital
 
 Nothing is smaller than 18px. Sizes use `rem`, so browser text settings work. Lines stay under about 65 characters.
 
-A blocked sentence is never the largest text on its line. Someone skimming must not read "Take ibuprofen" as advice.
+A blocked sentence is never the largest text on its line. Lower on the page, wrong sentences are always struck through. Someone skimming must not read "Take ibuprofen" as advice.
 
 ## Space and corners
 - Steps: 4, 8, 12, 16, 24, 32, 48, 96px.
@@ -73,6 +75,8 @@ A blocked sentence is never the largest text on its line. Someone skimming must 
 - Buttons have 6px corners and are at least 48px tall. Fields and rows are square.
 
 ## Motion
+- One effect, in the opening only: a dark stretch runs once along the line joining `PO TID x 5 days` to its plain
+  version. The line itself is always there, so reduced motion loses nothing. It never repeats.
 - The details panel fades in over 150ms. With reduced motion it appears at once.
 - Highlights appear at once. Doses and dates never animate.
 - Only the passed and blocked counts roll (NumberFlow, 300ms), when a new answer arrives. Screen readers get the final

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Demo } from "@/components/demo"
+import { Opening } from "@/components/opening"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Status } from "@/components/status"
 import { Timeline } from "@/components/timeline"
@@ -40,21 +41,21 @@ export default function App() {
   const error = notesError || (!loading && answer?.error) || ""
   const note = notes.find((n) => n.id === request.noteId)
 
-  const again = useRef<HTMLButtonElement>(null)
+  const status = useRef<HTMLDivElement>(null)
   const askAgain = () => setRequest({ ...request, fresh: true })
   function retry() {
     if (notesError) return location.reload()
-    again.current?.focus() // "Try again" is about to disappear
     askAgain()
+    status.current?.focus() // "Try again" is about to disappear. On phones this also scrolls up to the result.
   }
 
   return (
     <>
-      <p className="bg-foreground px-side py-3 text-paper">
+      <aside aria-label="Notice" className="bg-foreground px-side py-3 text-paper">
         Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.
-      </p>
+      </aside>
 
-      <header className="px-side pt-6 pb-7">
+      <header className="px-side pt-5 pb-6 split:pt-6 split:pb-7">
         <div className="flex items-baseline justify-between gap-8">
           <p className="text-lg font-[680]">Discharge Decoder</p>
           <nav aria-label="Page" className="flex gap-6 font-[550] max-split:hidden">
@@ -64,10 +65,11 @@ export default function App() {
             <a className="text-primary underline-offset-4 hover:underline" href="#limits">Limits</a>
           </nav>
         </div>
-        <h1 className="mt-6 text-headline font-[630] text-balance">Hospital discharge notes in plain language</h1>
+        <h1 className="mt-3 split:mt-6 text-headline font-[630] text-balance">Hospital discharge notes in plain language</h1>
         <p className="mt-3 max-w-[72ch] text-lg text-pretty">
-          AI rewrites each line. Code checks it against the note, and blocks sentences that don't match.
+          AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
         </p>
+        <Opening />
       </header>
 
       <main>
@@ -90,10 +92,9 @@ export default function App() {
           </label>
           <Button
             variant="plain"
-            className="min-[1280px]:ml-auto"
+            className="max-split:hidden min-[1280px]:ml-auto"
             disabled={loading}
             focusableWhenDisabled
-            ref={again}
             onClick={notesError ? retry : askAgain}
           >
             Ask the AI again
@@ -104,15 +105,18 @@ export default function App() {
           note={note}
           reading={reading}
           status={
-            <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} />
+            <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
           }
         />
         <div className="border-t px-side py-6 text-soft">
-          {reading && <p>Plain language written by {reading.model}.</p>}
+          {reading && note && <p>Plain language written by {reading.model}.</p>}
           <p className="max-w-[65ch]">
             "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through, so
             read the original line too.
           </p>
+          <Button variant="plain" className="mt-4 split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
+            Ask the AI again
+          </Button>
         </div>
 
         <Timeline note={note} reading={reading} failed={Boolean(error)} />

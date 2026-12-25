@@ -1,4 +1,5 @@
 import NumberFlow from "@number-flow/react"
+import type { Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import type { Reading } from "@/lib/api"
@@ -11,18 +12,19 @@ type Props = {
   error: string
   hasNote: boolean
   onRetry: () => void
+  ref?: Ref<HTMLDivElement>
 }
 
 const HINT = "max-w-[58ch] text-soft"
 const SECTIONS = ["Now", "Follow-up", "Get help if"]
 
 /** What is happening: waiting, failed, or how many sentences passed. */
-export function Status({ last, loading, error, hasNote, onRetry }: Props) {
+export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
   const n = !error && last ? count(last) : null
   const waiting = loading && !error
 
   return (
-    <div aria-busy={waiting}>
+    <div ref={ref} tabIndex={-1} aria-busy={waiting} className="scroll-mt-8 outline-offset-8">
       {/* Always mounted, so screen readers hear it change. They get the final counts, never rolling digits. */}
       <p role="status" className={waiting ? "text-lg font-[630]" : "sr-only"}>
         {error ||
@@ -57,10 +59,11 @@ export function Status({ last, loading, error, hasNote, onRetry }: Props) {
           )}
           {n.skipped > 0 && (
             <p className="mt-2 max-w-[58ch] font-[550]">
-              The AI skipped {n.skipped} {n.skipped === 1 ? "line" : "lines"}. See "Not explained" below.
+              The AI skipped {n.skipped} {n.skipped === 1 ? "line" : "lines"}. {n.skipped === 1 ? "It comes" : "They come"} first below, in the note's own words.
             </p>
           )}
-          <p className={`mt-2 ${HINT}`}>
+          <p className={`mt-2 split:hidden ${HINT}`}>Each line of the note has its plain version below it.</p>
+          <p className={`mt-2 max-split:hidden ${HINT}`}>
             The AI explains medicines, follow-ups and warning signs. The other lines stay as written.
           </p>
         </div>

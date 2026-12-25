@@ -93,10 +93,10 @@ npm run build
 
 ## Built with
 
-Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI, and NumberFlow. Claude Code was used to help write the code.
+Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI, NumberFlow, and Magic UI's Animated Beam. Claude Code was used to help write the code.
 
 ## Credits
 
 - The idea of letting code supply the figures comes from [Prakira](https://devpost.com/software/prakira).
 - The typeface is Public Sans, under the [SIL Open Font License](OFL.txt).
-- Licences for the bundled libraries are in [`LICENSES.txt`](frontend/dist/LICENSES.txt).
+- Licences for the bundled libraries are in [`LICENSES.txt`](frontend/dist/LICENSES.txt). Those for code adapted from shadcn/ui and Magic UI are in [`UI-LICENSES.txt`](frontend/public/UI-LICENSES.txt).

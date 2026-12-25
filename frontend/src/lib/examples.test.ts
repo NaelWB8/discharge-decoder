@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "./examples.ts"
+import { DISCHARGED, FOLLOW_UP_DAYS, OPENING, PLANTED, daysBetween } from "./examples.ts"
 
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8"))
 
@@ -23,4 +23,12 @@ test("the calendar ends on the follow-up date in test_notes.json", () => {
   const last = daysBetween(DISCHARGED, FOLLOW_UP_DAYS).at(-1)!
   const [y, m, d] = follow.calculated_date.split("-").map(Number)
   assert.deepEqual([last.getFullYear(), last.getMonth() + 1, last.getDate()], [y, m, d])
+})
+
+test("the opening phrase is in the sample note, and its plain version is what the notes file expects", () => {
+  const note = file.notes.find((n: { id: string }) => n.id === "note-2-jargon")
+  const [medicine] = note.expected.medicines
+  assert.ok(medicine.quote.includes(OPENING.note))
+  const expected = `${medicine.directions} for ${medicine.duration}`.replace(",", "").replace("three", "3")
+  assert.equal(OPENING.plain, expected)
 })

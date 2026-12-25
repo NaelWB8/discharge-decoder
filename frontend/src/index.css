@@ -144,3 +144,17 @@
   text-decoration: underline 2px #7f95ba;
   text-underline-offset: 0.22em;
 }
+
+/* A short dark stretch runs along the line once. Hidden before and after, and with reduced motion. */
+@utility beam {
+  stroke-dasharray: 0.4 2;
+  stroke-dashoffset: 0.4;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: beam 900ms 500ms ease-in-out both;
+  }
+}
+@keyframes beam {
+  to {
+    stroke-dashoffset: -1;
+  }
+}

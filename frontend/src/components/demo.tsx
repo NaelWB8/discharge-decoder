@@ -27,7 +27,8 @@ export function Demo({ note, reading, status }: Props) {
   return (
     <div>
       <Pair
-        className="max-split:[&>:last-child]:order-first"
+        // On phones the results come first, and the patient's details move to the end of the note.
+        className={demo ? "max-split:[&>:first-child]:hidden" : "max-split:[&>:last-child]:order-first"}
         left={
           note && (
             <>
@@ -75,6 +76,14 @@ export function Demo({ note, reading, status }: Props) {
           )}
         </section>
       ))}
+
+      {demo && (
+        <div className="border-t bg-note px-side py-4 split:hidden">
+          <h2 className="font-[650]">The rest of the note</h2>
+          <p className="mb-2 text-soft">The AI doesn't explain these lines.</p>
+          {demo.rest.map((line, i) => <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>)}
+        </div>
+      )}
 
       <DetailsSheet entry={selected} model={reading?.model ?? "the AI"} open={open} onClose={() => setOpen(false)} />
     </div>
@@ -158,14 +167,14 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                 </span>
               )}{" "}
               <span
-                className={`shrink-0 rounded-md border border-primary px-3 py-1 font-[550] group-hover:bg-primary group-hover:text-paper ${lit ? "bg-primary text-paper" : "bg-paper text-primary"}`}
+                className={`flex min-h-11 shrink-0 items-center rounded-md border border-primary px-3 font-[550] group-hover:bg-primary group-hover:text-paper ${lit ? "bg-primary text-paper" : "bg-paper text-primary"}`}
               >
                 Details
               </span>
             </button>
 
             {entry.date && (
-              <p className="mt-2">
+              <p className="mt-4 split:mt-2">
                 <span className="mark font-[650]">{formatDay(entry.date)}</span>
                 <span className="mt-1 block max-w-[58ch] text-soft">
                   Counted by code from the discharge date. Confirm the day with your clinic.
@@ -179,7 +188,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
             )}
             {entry.status === "blocked" && (
               <>
-                <p className="mt-2 max-w-[58ch]">{why.reasons.join(" ")}</p>
+                <p className="mt-4 max-w-[58ch] split:mt-2">{why.reasons.join(" ")}</p>
                 <p className="mt-2 max-w-[58ch] text-soft">
                   {entry.planted ? "Planted mistake, not written by the AI: " : "The AI wrote: "}
                   <s className="decoration-blocked">{entry.plain}</s>

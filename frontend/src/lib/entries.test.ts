@@ -21,7 +21,7 @@ function assertNothingLost(n: Note, r: Reading) {
   for (const line of n.lines) if (!/^meds:$/i.test(line)) assert.ok(shown.includes(tidy(line)), `lost: ${line}`)
 }
 
-test("blocked and skipped lines keep the note's own words", () => {
+test("blocked and skipped lines keep the note's own words, and skipped ones come first", () => {
   const n = note(2)
   const r = reading({
     accepted: { medicines: [item([6], "Take omeprazole.")], follow_ups: [], warnings: [] },
@@ -29,11 +29,11 @@ test("blocked and skipped lines keep the note's own words", () => {
     skipped: ["Atorvastatin 20 mg tablet. Take 1 pill at bedtime.", "F/u with GP."],
   })
   const { groups } = toDemo(n, r)
-  assert.deepEqual(groups[0].entries.map((e) => [e.status, e.source]), [
+  assert.deepEqual(groups[1].entries.map((e) => [e.status, e.source]), [
     ["blocked", "STOP ibuprofen."],
     ["passed", "Omeprazole 20 mg PO once daily before breakfast x 14 days."],
   ])
-  assert.deepEqual(groups.at(-1)!.entries.map((e) => [e.status, e.source]), [
+  assert.deepEqual(groups[0].entries.map((e) => [e.status, e.source]), [
     ["skipped", "Atorvastatin 20 mg tablet. Take 1 pill at bedtime."],
     ["skipped", "F/u with GP."],
   ])

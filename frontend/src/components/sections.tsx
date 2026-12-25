@@ -93,29 +93,35 @@ export function Mistakes() {
         })}
       </ol>
 
-      <p className="max-w-[62ch] border-t pt-6 text-lg text-pretty">
-        The AI must also quote the line it is explaining, and that quote has to be in the note. If it skips an
-        instruction, the app shows the note's own line and says it was skipped.
-      </p>
+      <div className="border-t pt-6">
+        <p className="max-w-[62ch] text-lg text-pretty">
+          The AI must also quote the line it is explaining, and that quote has to be in the note. If it skips an
+          instruction, the app shows the note's own line and says it was skipped.
+        </p>
+      </div>
     </section>
   )
 }
 
-/** Shape: one large quote on a dark, full-width band. */
+/** Shape: a dark, full-width band. The wrong sentence is struck through and never the largest text. */
 export function RealMistake() {
   return (
     <section className="mt-16 bg-foreground px-side py-14 text-paper split:mt-24 split:py-24">
-      <h2 className="text-lg font-[650]">One the AI made by itself</h2>
-      <p className="mt-4 max-w-[24ch] text-headline font-[600] text-pretty">
-        Take <span className="underline decoration-4 underline-offset-8">1 pill</span> of Amoxicillin 500 mg by mouth 3
-        times a day for 5 days.
-      </p>
-      <div className="mt-8 max-w-[62ch] space-y-4 text-lg text-pretty">
-        <p>
-          Gemini 3.5 Flash-Lite wrote this during testing. The note says{" "}
-          <span className="font-mono">Amoxicillin 500 mg PO TID x 5 days.</span>
+      <h2 className="text-headline font-[630] text-balance">A mistake the AI made by itself</h2>
+      <div className="mt-6 grid gap-x-16 gap-y-8 split:mt-10 split:grid-cols-2">
+        <p className="max-w-[36ch] text-plain text-pretty">
+          <span className="font-[650]">Blocked: </span>
+          <s>
+            Take <strong className="font-[750]">1 pill</strong> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.
+          </s>
         </p>
-        <p>It never says how many pills to take, so the checker blocked the sentence. It's now one of the tests.</p>
+        <div className="max-w-[62ch] space-y-4 text-lg text-pretty">
+          <p>
+            Gemini 3.5 Flash-Lite wrote this during testing. The note says{" "}
+            <span className="font-mono">Amoxicillin 500 mg PO TID x 5 days.</span>
+          </p>
+          <p>It never says how many pills to take, so the checker blocked the sentence. It's now one of the tests.</p>
+        </div>
       </div>
     </section>
   )
@@ -140,7 +146,7 @@ export function Dates() {
           This one lands on a Sunday. The app always says to confirm the day with your clinic.
         </p>
         <p className="mt-4 max-w-[48ch] text-pretty">
-          If a note only says <span className="font-mono">F/u with GP.</span>, the app says that no date was given and
+          If a note only says <span className="font-mono">F/u with GP</span>, the app says that no date was given and
           to ask the clinic.
         </p>
       </div>
@@ -206,8 +212,10 @@ export function Footer() {
       <p className="mt-2 max-w-[65ch] text-soft">
         The idea of letting code supply the figures comes from{" "}
         <a className="text-primary underline underline-offset-4" href="https://devpost.com/software/prakira">Prakira</a>.
-        Built with React and shadcn/ui, and set in Public Sans.{" "}
-        <a className="text-primary underline underline-offset-4" href="/LICENSES.txt">Software licences</a>
+        Built with React, shadcn/ui and Magic UI, and set in Public Sans.{" "}
+        <a className="text-primary underline underline-offset-4" href="/LICENSES.txt">Library licences</a>{" "}
+        and{" "}
+        <a className="text-primary underline underline-offset-4" href="/UI-LICENSES.txt">interface code licences</a>
       </p>
     </footer>
   )
