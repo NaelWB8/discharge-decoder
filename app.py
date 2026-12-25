@@ -1,5 +1,8 @@
 """Local web app: .venv/bin/python app.py, then open http://localhost:8765
 
+The page is the built frontend in frontend/dist. The older single-file page stays at
+/classic, and takes over at / if the build is missing.
+
 Only the sample notes can be read. There is deliberately no way to send in text,
 because free-tier Gemini inputs may be read by Google's reviewers.
 """
@@ -18,6 +21,11 @@ DATA = json.loads((HERE / "test_notes.json").read_text())
 NOTES = {n["id"]: n for n in DATA["notes"]}
 TITLES = {"note-1-clear": "Blood pressure", "note-2-jargon": "Chest infection",
           "note-3-gaps": "Stomach irritation"}
+
+DIST = HERE / "frontend" / "dist"
+CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                 ".css": "text/css; charset=utf-8", ".woff2": "font/woff2",
+                 ".txt": "text/plain; charset=utf-8"}
 
 cache = {}  # note id -> model output, kept in memory only
 
@@ -73,11 +81,25 @@ def read_note(note_id, fresh=False, plant=False):
     }
 
 
+def built_file(url_path):
+    """The built file for this address, or None.
+
+    The address is only compared with a list of what is in DIST. It is never turned into a
+    path, so no request can reach .env or anything else outside that folder.
+    """
+    files = {"/" + p.relative_to(DIST).as_posix(): p for p in DIST.rglob("*")
+             if p.suffix in CONTENT_TYPES and p.is_file() and not p.is_symlink()}
+    return files.get("/index.html" if url_path == "/" else url_path)
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         query = parse_qs(url.query)
-        if url.path == "/":
+        built = built_file(url.path)
+        if built:
+            self.reply(200, built.read_bytes(), CONTENT_TYPES[built.suffix])
+        elif url.path in ("/", "/classic"):
             self.reply(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif url.path == "/api/notes":
             self.reply_json(200, [{"id": n["id"], "title": TITLES.get(n["id"], n["id"]),

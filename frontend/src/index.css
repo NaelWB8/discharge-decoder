@@ -1,0 +1,136 @@
+/* Scan src only: dist is committed, and scanning it would add unused styles. */
+@import "tailwindcss" source(".");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Licence: public/OFL.txt */
+@font-face {
+  font-family: "Public Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/public-sans.woff2") format("woff2");
+}
+
+/* Every value here comes from DESIGN.md. */
+:root {
+  color-scheme: light;
+  --ink: #16202e;
+  --soft: #435063;
+  --page: #e9edf3;
+  --note: #d5dce7;
+  --paper: #ffffff;
+  --blue: #1c4a94;
+  --marker: #ffe680;
+  --blocked: #a3271c;
+  --blocked-bg: #fcefed;
+  --line: #c0cad7;
+  --linked: #edf3fc;
+
+  /* Names shadcn/ui parts expect. */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --primary: var(--blue);
+  --primary-foreground: var(--paper);
+  --muted: var(--note);
+  --muted-foreground: var(--soft);
+  --destructive: var(--blocked);
+  --border: var(--line);
+  --input: var(--soft);
+  --ring: var(--blue);
+
+  /* Page edge, and the 3:5 seam between the note and the plain version. */
+  --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
+  --seam: calc(var(--side) + (100% - 2 * var(--side)) * 0.375);
+}
+
+@theme inline {
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --color-soft: var(--soft);
+  --color-note: var(--note);
+  --color-paper: var(--paper);
+  --color-marker: var(--marker);
+  --color-linked: var(--linked);
+  --color-blocked: var(--blocked);
+  --color-blocked-bg: var(--blocked-bg);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Nothing may be smaller than 18px, so the smaller sizes don't exist. */
+  --text-xs: initial;
+  --text-sm: initial;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-plain: clamp(1.375rem, 2vw, 1.75rem);
+  --text-plain--line-height: 1.35;
+  --text-section: clamp(1.75rem, 3vw, 2.5rem);
+  --text-section--line-height: 1.2;
+  --text-headline: clamp(2.125rem, 4vw, 3.5rem);
+  --text-headline--line-height: 1.08;
+
+  --radius-md: 6px;
+  --breakpoint-split: 760px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-base text-foreground;
+    overflow-wrap: break-word;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility px-side {
+  padding-inline: var(--side);
+}
+
+/* Source highlights and dates worked out by code. Yellow is used for nothing else. */
+@utility mark {
+  color: var(--ink);
+  padding: 0.08em 0.2em;
+  margin-inline: -0.2em;
+  border-radius: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: var(--marker);
+}
+
+/* The whole source line, while its sentence is hovered, tapped or focused. */
+@utility mark-line {
+  color: var(--ink);
+  padding-block: 0.15em;
+  box-shadow: 0.25em 0 0 var(--marker), -0.25em 0 0 var(--marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: var(--marker);
+}
+
+/* Words behind a block, when the line around them is already yellow. */
+@utility mark-key {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.22em;
+}
+
+/* Shorthand, and the plain words that replace it. */
+@utility same {
+  text-decoration: underline 2px #7f95ba;
+  text-underline-offset: 0.22em;
+}
