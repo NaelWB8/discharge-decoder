@@ -3,33 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discharge Decoder</title>
+<title>Discharge Decoder: hospital notes in plain language</title>
+<meta name="description" content="A reading demo that rewrites hospital discharge notes in plain language and checks every sentence against the original.">
 <style>
   :root {
     color-scheme: light;
     --ink: #16202e; --soft: #4c596b; --line: #c9d1dc; --page: #e9edf3; --paper: #fff; --source: #f3f5f9;
     --accent: #1c4a94; --marker: #ffe680; --bad: #a3271c; --bad-bg: #fcefed;
-    --split: minmax(0, 3fr) minmax(0, 4fr);
+    --split: minmax(0, 3fr) minmax(0, 5fr);
+    --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
+    --gap-section: clamp(4.5rem, 9vw, 8.5rem);
     --pad: clamp(1rem, 2.4vw, 1.75rem);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--page); color: var(--ink);
-         font: 1.125rem/1.45 "Public Sans", system-ui, sans-serif; overflow-wrap: anywhere; }
-  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
-  h1, h2, h3 { font-weight: 630; text-wrap: balance; }
-  h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.15; }
-  h2 { font-size: 1.5rem; line-height: 1.2; }
-  h3 { font-size: 1.125rem; }
+         font: 1.125rem/1.45 "Public Sans", system-ui, sans-serif; overflow-wrap: anywhere; overflow-x: clip; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .part { scroll-margin-top: 2.5rem; }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+  h1, h2, h3, h4 { font-weight: 630; text-wrap: balance; }
+  h1 { font-size: clamp(2.4rem, 5.4vw, 5.5rem); line-height: 1.04; }
+  h2 { font-size: clamp(1.85rem, 3.3vw, 3.25rem); line-height: 1.1; }
+  h3 { font-size: 1.5rem; line-height: 1.2; }
+  h4 { font-size: 1.125rem; }
   small { display: block; font-size: .9375rem; color: var(--soft); margin-top: .2rem; }
   .muted { color: var(--soft); }
-  .wrap { max-width: 76rem; margin: 0 auto; padding: 0 var(--pad) 4rem; }
+  .in { padding-inline: var(--side); }
+  .lead { font-size: clamp(1.125rem, 1.5vw, 1.4rem); line-height: 1.45; max-width: 44ch; text-wrap: pretty; }
 
   .notice { background: var(--ink); color: #fff; font-size: 1rem; }
-  .notice p { max-width: 76rem; margin: 0 auto; padding: .6rem var(--pad); }
+  .notice p { padding: .6rem var(--side); }
 
-  .head { display: grid; grid-template-columns: var(--split); gap: .5rem 0; padding: 2rem 0 1.5rem; align-items: start; }
-  .head > :nth-child(even) { padding-left: var(--pad); }
+  /* Opening: the headline stands on the seam between the note and its plain version. */
+  .opening { display: grid; grid-template-columns: var(--split); grid-template-rows: auto auto 1fr;
+             grid-template-areas: "menu title" "action context" "work other"; min-height: min(calc(100svh - 2.8rem), 70vw, 60rem); }
+  .menu { grid-area: menu; padding-top: 2.4rem; display: grid; gap: .3rem; align-content: start; justify-items: start; }
+  .menu a { color: inherit; text-decoration: none; font-weight: 500; padding: .2rem 0; }
+  .menu a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .menu [rel="home"] { font-size: 1.5rem; font-weight: 680; line-height: 1.1; margin-bottom: .5rem; }
+  .opening h1 { grid-area: title; padding: 2.1rem 0 0 var(--pad); }
+  .opening .lead { grid-area: context; padding: 1.4rem 0 2.6rem var(--pad); }
+  .opening .action { grid-area: action; align-self: end; padding-bottom: 2.6rem; }
+  .go { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 1.125rem;
+        padding: .85rem 1.4rem; border-radius: .5rem; }
+  .go:hover { background: var(--accent); }
+  .view { padding-block: clamp(1.5rem, 3vw, 2.75rem); display: flex; flex-direction: column; gap: 1.1rem; }
+  .view > h2 { font-size: 1.125rem; line-height: 1.3; }
+  .view .foot { margin-top: .4rem; font-size: 1.0625rem; }
+  .before { grid-area: work; background: #d5dce7; padding-right: var(--pad); box-shadow: 0 0 0 100vmax #d5dce7; clip-path: inset(0 0 0 -100vmax); }
+  .after { grid-area: other; background: var(--accent); color: #fff; padding-left: var(--pad); box-shadow: 0 0 0 100vmax var(--accent); clip-path: inset(0 -100vmax 0 0); }
+  .before .big { font: clamp(1.25rem, 2vw, 2rem)/1.75 ui-monospace, Menlo, Consolas, monospace; }
+  .after .big { font-size: clamp(1.7rem, 4vw, 4rem); line-height: 1.2; font-weight: 560; text-wrap: pretty; }
+  .term { font: inherit; min-height: 0; padding: .1em .25em; margin: 0 -.1em; border: 0; border-radius: .2em; background: transparent; color: var(--ink);
+          text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+  .term:hover { color: var(--ink); background: #eef2f8; }
+  .opening .term[aria-pressed="true"] { background: var(--marker); color: var(--ink); text-decoration: none; }
+  .match { border-radius: .12em; padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+           background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 0 100%; }
+  .match.on { background-size: 100% 100%; color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { .match { transition: background-size .32s cubic-bezier(.2,.7,.2,1), color .15s; } }
+
+  .part { margin-top: var(--gap-section); }
+  .seam { display: grid; grid-template-columns: var(--split); }
+  .seam > :last-child { padding-left: var(--pad); }
+  #demo > .seam { margin-bottom: 2rem; align-items: end; }
+
   .status { font-weight: 630; min-height: 1.45em; margin-bottom: .75rem; }
   .status.bad { color: var(--bad); }
 
@@ -66,24 +105,73 @@
   .flag { color: var(--bad); }
   .row.blocked > :last-child, .row.wrong > :last-child { background: var(--bad-bg); }
 
-  section { margin-top: 3rem; }
-  section > h2 { margin-bottom: 1rem; }
+  .result { margin-top: 3rem; }
+  .result > h3 { margin-bottom: 1rem; }
   .stages { list-style: none; }
   .stage > * { padding-block: 1rem; }
-  .stage.help h3 { color: var(--bad); }
+  .stage.help h4 { color: var(--bad); }
   .step + .step { margin-top: .85rem; }
   .step strong { font-weight: 630; background: var(--marker); padding: .05rem .3rem; margin-left: -.3rem; }
   .row.wrong > * { padding-block: 1.1rem; }
   .struck { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
   .why { list-style: none; margin-top: .5rem; }
-  footer { color: var(--soft); font-size: 1rem; margin-top: 2rem; max-width: 65ch; }
+  #footer { color: var(--soft); font-size: 1rem; margin-top: 1.5rem; max-width: 65ch; }
+
+  /* Pick a planted mistake, see what caught it. */
+  .choices { display: grid; gap: .5rem; margin-top: 2rem; padding-right: var(--pad); }
+  .choices button { text-align: left; font-size: 1.125rem; padding: .8rem 1rem; }
+  .caught { background: var(--paper); border-radius: .5rem; padding: clamp(1.25rem, 3vw, 2.5rem); align-self: stretch; min-height: 24rem; }
+  .caught dt { font-size: 1rem; color: var(--soft); }
+  .caught dd { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.35; margin-bottom: 1.6rem; }
+  .caught dd.line { font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.6; }
+  .caught dd:last-child { margin: 0; color: var(--bad); font-weight: 600; font-size: 1.25rem; }
+
+  .real { background: var(--ink); color: #fff; padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+  .real .quote { font-size: clamp(1.6rem, 3.1vw, 3rem); line-height: 1.25; font-weight: 560; }
+  .real .quote mark { background: var(--marker); color: var(--ink); padding: 0 .15em; border-radius: .12em; }
+  .real .more { margin-top: 1.75rem; color: #d3dbe7; }
+  .real .line { color: #fff; }
+
+  .checks { list-style: none; }
+  .checks li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .25rem 2rem; padding: 1.2rem 0; }
+  .checks li + li { border-top: 1px solid #b9c3d1; }
+  .checks strong { font-weight: 630; font-size: 1.25rem; line-height: 1.3; }
+
+  .dates { display: grid; grid-template-columns: var(--split); margin-top: 2.5rem; }
+  .dates > figure { display: flex; flex-direction: column; gap: .75rem; padding: 0 var(--pad) 0 0; }
+  .dates > figure + figure { padding: 0 0 0 var(--pad); }
+  .dates .answer { font-size: clamp(1.75rem, 4.6vw, 4.5rem); font-weight: 630; line-height: 1.08; }
+  .dates > figure:first-child .answer { font-size: clamp(1.75rem, 2.6vw, 2.6rem); }
+  .dates .answer span { background: var(--marker); padding: 0 .12em; margin-left: -.12em; border-radius: .08em; }
+  .dates figcaption { max-width: 42ch; color: var(--soft); }
+
+  .limits { list-style: none; display: grid; gap: 1.1rem; font-size: clamp(1.125rem, 1.5vw, 1.35rem); max-width: 52ch; }
+  .end { margin-top: var(--gap-section); background: #d5dce7; padding-block: 3rem; }
+  .end p + p { margin-top: .75rem; }
+  .end a:not(.go) { color: var(--accent); }
 
   @media (max-width: 760px) {
-    .head, .row { grid-template-columns: minmax(0, 1fr); }
-    .head > :nth-child(even) { padding-left: 0; }
+    .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0;
+               grid-template-areas: "menu" "title" "context" "action" "work" "other"; }
+    .menu { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding-top: 1.25rem; }
+    .menu a { padding: .65rem 0; }
+    .menu [rel="home"] { flex: 1 0 100%; margin: 0; }
+    .opening h1 { padding: 1rem 0 0; }
+    .opening .lead { padding: 1rem 0 1.4rem; }
+    .opening .action { padding-bottom: 1.75rem; }
+    .before, .after { padding-inline: 0; clip-path: inset(0 -100vmax); }
+    .term { padding-block: .3em; }
+    .seam, .row, .dates { grid-template-columns: minmax(0, 1fr); }
+    .seam > :last-child { padding-left: 0; }
+    .seam { row-gap: 1.25rem; }
+    .choices { padding-right: 0; margin-top: 1.25rem; }
+    .caught { min-height: 23rem; }
+    .checks li { grid-template-columns: minmax(0, 1fr); }
+    .dates { row-gap: 2.5rem; }
+    .dates > figure, .dates > figure + figure { padding: 0; }
     #again { margin-left: 0; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .row > :empty { display: none; }
+    .sheet .row > :empty { display: none; }
     .row > :last-child:not(:first-child) { border-top: 0; }
     .line { font-size: .9375rem; }
     .stage > * { padding-block: .7rem; }
@@ -103,31 +191,123 @@
 </head>
 <body>
 <div class="notice"><p>Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.</p></div>
-<main class="wrap">
-  <div class="head">
-    <h1>Discharge Decoder</h1>
+<main>
+  <section class="opening in" id="top">
+    <nav class="menu" aria-label="Page">
+      <a href="#top" rel="home">Discharge Decoder</a>
+      <a href="#demo">Sample notes</a>
+      <a href="#checks">Checks</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <h1>Hospital discharge notes in plain language</h1>
+    <p class="lead">AI rewrites the note. Code then checks each sentence against the original, and blocks any that don't match.</p>
+    <p class="action"><a class="go" href="#demo">Try a sample note</a></p>
+    <div class="view before">
+      <h2>The note says</h2>
+      <p class="big">Paracetamol 500 mg <button class="term" data-k="po">PO</button> <button class="term" data-k="q6h">q6h</button> <button class="term" data-k="prn">PRN</button> fever, <button class="term" data-k="max">max 4 doses</button> in 24 hours.</p>
+      <p class="foot">Pick an underlined part to find it in the plain version.</p>
+    </div>
+    <div class="view after">
+      <h2>In plain language</h2>
+      <p class="big">Take Paracetamol 500 mg <span class="match" data-k="po">by mouth</span> <span class="match" data-k="q6h">every 6 hours</span> <span class="match" data-k="prn">only if needed</span> for fever, <span class="match" data-k="max">no more than 4 doses</span> in 24 hours.</p>
+      <p class="foot" id="meaning" role="status"></p>
+    </div>
+  </section>
+
+  <section class="part in" id="demo">
+    <div class="seam">
+      <h2>Try a sample note</h2>
+      <p class="lead">Three invented notes, read live by the AI. Each line of the note sits beside its plain version.</p>
+    </div>
+
+    <div class="tools">
+      <div class="tabs" id="tabs" role="group" aria-label="Sample notes"></div>
+      <label><input type="checkbox" id="plant"> Plant known mistakes to test the checker</label>
+      <button id="again">Ask the AI again</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+    <table class="sheet" role="table" aria-label="The note, line by line">
+      <thead role="rowgroup"><tr class="row" role="row"><th role="columnheader" scope="col">Original note</th><th role="columnheader" scope="col">In plain language</th></tr></thead>
+      <tbody id="pairs" role="rowgroup"></tbody>
+    </table>
+
+    <div class="result" id="next" hidden><h3>Next steps</h3><ol class="stages sheet" id="stages"></ol></div>
+    <div class="result" id="rejected" hidden><h3></h3><div class="sheet"></div></div>
+    <p id="footer"></p>
+  </section>
+
+  <section class="part in seam" id="mistakes">
     <div>
-      <p>AI rewrites a hospital note in plain language. Code then checks each sentence against the original, and blocks any that don't match.</p>
+      <h2>Four planted mistakes, all blocked</h2>
+      <div class="choices" id="choices" role="group" aria-label="Planted mistakes"></div>
+    </div>
+    <div><dl class="caught" id="caught" aria-live="polite"></dl></div>
+  </section>
+
+  <section class="part real in">
+    <div class="seam">
+      <h2>One the AI made by itself</h2>
+      <div>
+        <p class="quote">Take <mark>1 pill</mark> of Amoxicillin 500 mg by mouth 3 times a day for 5 days.</p>
+        <p class="more lead">Gemini 3.5 Flash-Lite wrote this during testing. The note never says how many pills to take, so the checker blocked it. It's now one of the project's tests.</p>
+        <p class="more">The note says</p>
+        <p class="line">Amoxicillin 500 mg PO TID x 5 days.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part in seam" id="checks">
+    <h2>What gets checked</h2>
+    <ul class="checks">
+      <li><strong>The quote is real</strong><span>The AI must copy the line it is explaining. If that text isn't in the note, the sentence is blocked.</span></li>
+      <li><strong>Numbers and units match</strong><span>Every dose, count and time has to appear on both sides. A missing number counts as a mistake too.</span></li>
+      <li><strong>Key words survive</strong><span>Words such as "stop", "only if needed", "no more than" and "before" can't be dropped or added.</span></li>
+      <li><strong>The medicine is right</strong><span>The name must be in the quote and in the plain sentence, and "take" can't replace "stop".</span></li>
+      <li><strong>Nothing goes missing quietly</strong><span>If the AI skips an instruction, the note's own line is shown and marked.</span></li>
+    </ul>
+  </section>
+
+  <section class="part in" id="dates">
+    <div class="seam">
+      <h2>Dates come from code</h2>
+      <p class="lead">The AI never works out a date. Code counts from the discharge date, and says so when the note gives nothing to count.</p>
+    </div>
+    <div class="dates">
+      <figure>
+        <p class="line">F/u with GP.</p>
+        <p class="answer">No date given</p>
+        <figcaption>The app lists it as missing and says to ask the clinic.</figcaption>
+      </figure>
+      <figure>
+        <p class="line">See your GP in 2 weeks for a blood pressure check.</p>
+        <p class="answer"><span>Sunday, 3 January 2027</span></p>
+        <figcaption>Discharged on 20 December 2026, plus 14 days. The app always says to confirm the day. This one is a Sunday.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part in seam" id="limits">
+    <h2>What it can't do</h2>
+    <ul class="limits">
+      <li>It can miss a change in meaning if the numbers and key words still match. Always read the original line too.</li>
+      <li>It has only been tested on three invented notes. No clinician has reviewed them.</li>
+      <li>It reads typed English notes. It doesn't read handwriting.</li>
+      <li>You can't paste your own note here. The demo uses a free AI service whose inputs may be read by reviewers.</li>
+      <li>It is a reading demo and gives no medical advice.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end in">
+  <div class="seam">
+    <p><a class="go" href="#demo">Back to the sample notes</a></p>
+    <div>
+      <p>Made for ForgeHacks December 2026. Plain language by Google Gemini.</p>
+      <p>The idea of letting code supply the figures comes from <a href="https://devpost.com/software/prakira">Prakira</a>. Set in Public Sans.</p>
     </div>
   </div>
-
-  <div class="tools">
-    <div class="tabs" id="tabs" role="group" aria-label="Sample notes"></div>
-    <label><input type="checkbox" id="plant"> Plant known mistakes to test the checker</label>
-    <button id="again">Ask the AI again</button>
-  </div>
-
-  <p class="status" id="status" role="status"></p>
-  <table class="sheet" role="table" aria-label="The note, line by line">
-    <thead role="rowgroup"><tr class="row" role="row"><th role="columnheader" scope="col">Original note</th><th role="columnheader" scope="col">In plain language</th></tr></thead>
-    <tbody id="pairs" role="rowgroup"></tbody>
-  </table>
-
-  <section id="next" hidden><h2>Next steps</h2><ol class="stages sheet" id="stages"></ol></section>
-
-  <section id="rejected" hidden><h2></h2><div class="sheet"></div></section>
-  <footer id="footer"></footer>
-</main>
+</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -172,7 +352,7 @@ function showTimeline(t, skipped) {
     const li = el("li", null, "row stage " + cls), body = el("div");
     body.append(...(steps.length ? steps.map(stepItem)
       : [el("p", cls === "missing" ? "No gaps found by the app's checks." : "The AI found none. Check the original note.", "muted")]));
-    li.append(el("h3", title), body);
+    li.append(el("h4", title), body);
     return li;
   }));
   $("next").hidden = false;
@@ -253,7 +433,7 @@ function showRejected(r, note) {
     row.append(el("div", "Nothing blocked"), el("div", "Every sentence the AI wrote matched the note on quotes, numbers and key words."));
     body.push(row);
   }
-  $("rejected").querySelector("h2").textContent = `Rejected (${r.rejected.length})`;
+  $("rejected").querySelector("h3").textContent = `Rejected (${r.rejected.length})`;
   box.replaceChildren(...body);
   $("rejected").hidden = false;
 }
@@ -292,6 +472,36 @@ async function load(fresh = false) {
   if (data.error) setStatus(data.error, true);
   else showResult(data, note);
 }
+
+// Opening: one selected part, marked in both versions.
+const TERMS = { po: ["PO", "by mouth"], q6h: ["q6h", "every 6 hours"], prn: ["PRN", "only if needed"], max: ["Max 4 doses", "no more than 4 doses"] };
+function pickTerm(k) {
+  document.querySelectorAll(".term").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  document.querySelectorAll(".match").forEach(m => m.classList.toggle("on", m.dataset.k === k));
+  $("meaning").textContent = `${TERMS[k][0]} means "${TERMS[k][1]}".`;
+}
+document.querySelectorAll(".term").forEach(b => b.onclick = () => pickTerm(b.dataset.k));
+pickTerm("prn");
+
+// The bad outputs in test_notes.json, with the checker's own reasons (see test_checker.py).
+const MISTAKES = [
+  ["Dose changed", "Amlodipine 5 mg tablet. Take 1 pill in the morning.", "Take 50 mg of amlodipine in the morning.", "Numbers not in the note: 50 mg. Numbers left out: 1 pill, 5 mg."],
+  ["Limit dropped", "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.", "Take paracetamol 500 mg every 6 hours.", "Numbers left out: 24 hour, 4 dose. Left out 'a maximum' and 'only if needed'."],
+  ["Stop turned into take", "STOP ibuprofen.", "Take ibuprofen for stomach pain.", "Left out 'stop'."],
+  ["Date made up", "F/u with GP.", "See your GP on 5 January 2027.", "Numbers not in the note: 2027, 5."],
+];
+function pickMistake(n) {
+  const [, note, wrong, why] = MISTAKES[n];
+  [...$("choices").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+  $("caught").replaceChildren(el("dt", "The note says"), el("dd", note, "line"),
+    el("dt", "Planted sentence"), el("dd", wrong, "struck"), el("dt", "Why it was blocked"), el("dd", why));
+}
+MISTAKES.forEach(([name], n) => {
+  const b = el("button", name);
+  b.onclick = () => pickMistake(n);
+  $("choices").append(b);
+});
+pickMistake(2);
 
 $("plant").onchange = () => load();
 $("again").onclick = () => load(true);
