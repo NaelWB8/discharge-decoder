@@ -5,7 +5,7 @@ const LINKS = [
   ["how", "How it works"],
   ["next", "Next steps"],
   ["try", "Fool the checker"],
-  ["own", "Your text"],
+  ["own", "Your note"],
   ["mistakes", "Mistakes"],
   ["dates", "Dates"],
   ["limits", "Limits"],

@@ -40,30 +40,21 @@ export type Reading = {
 
 const UNREACHABLE = "Can't reach the app. Check that app.py is still running."
 
-/** The checker was not run. `box` is the box to fix: "line" or "plain". */
-export class Refused extends Error {
-  box: "line" | "plain"
-  constructor(message: string, box: "line" | "plain") {
-    super(message)
-    this.box = box
-  }
-}
+/** The note was turned away before anything was sent to Gemini. The message says what to change. */
+export class Refused extends Error {}
 
-async function get<T>(url: string, init: RequestInit = {}): Promise<T> {
+async function get<T>(url: string): Promise<T> {
   let response: Response
   let data: unknown
   try {
     // extract.py can try three models for about 20 seconds each.
-    response = await fetch(url, { signal: AbortSignal.timeout(90_000), ...init })
+    response = await fetch(url, { signal: AbortSignal.timeout(90_000) })
     data = await response.json()
   } catch (error) {
     const slow = error instanceof DOMException && error.name === "TimeoutError"
-    throw new Error(slow ? `${init.method ? "The checker" : "The AI"} took too long to answer. Try again.` : UNREACHABLE, { cause: error })
+    throw new Error(slow ? "The AI took too long to answer. Try again." : UNREACHABLE, { cause: error })
   }
-  if (!response.ok) {
-    const { error, box } = data as { error?: string; box?: "line" | "plain" }
-    throw error && box ? new Refused(error, box) : new Error(error ?? UNREACHABLE)
-  }
+  if (!response.ok) throw new Error((data as { error?: string }).error ?? UNREACHABLE)
   return data as T
 }
 
@@ -101,14 +92,50 @@ export type Example = {
 
 export const getExample = (pick: number) => get<Example>(`/api/example?pick=${pick}`)
 
-/** What own_text.py sends back. */
-export type OwnCheck = { line: string; sentence: string; problems: string[] }
+/** What app.py sends while it decodes a typed note: one of these each time something really happens. */
+export type Update =
+  | { stage: "received"; lines: number }
+  | { stage: "asking"; model: string }
+  | { stage: "no_answer"; model: string; /** Follows the model's name: "was busy". */ why: string }
+  | { stage: "answered"; model: string; seconds: number; sentences: number }
+  | { stage: "checking" }
+  | { stage: "checked"; seconds: number }
+  | { stage: "second"; blocked: number; skipped: number }
+  | { stage: "second_failed" }
+  | { stage: "second_checked" }
+  | { stage: "done"; lines: string[]; reading: Reading }
+  | { stage: "failed"; error: string }
 
-/** The text goes in the body, never the address, so it stays out of the browser's history and the terminal. */
-export const checkOwnText = (line: string, plain: string) =>
-  get<OwnCheck>("/api/check", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ line, plain }),
-    signal: AbortSignal.timeout(20_000),
-  })
+/**
+ * Sends a typed note and passes on each update the moment it arrives. The last one is "done" or "failed".
+ * The note goes in the body, never the address, so it stays out of the browser's history and the terminal.
+ */
+export async function decodeNote(note: string, onUpdate: (update: Update) => void, signal: AbortSignal) {
+  let ended = false
+  try {
+    const response = await fetch("/api/decode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+      signal,
+    })
+    if (!response.ok) throw new Refused(((await response.json()) as { error?: string }).error ?? UNREACHABLE)
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+    let rest = ""
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      const lines = (rest + value).split("\n")
+      rest = lines.pop()!
+      for (const line of lines) {
+        const update = JSON.parse(line) as Update
+        ended ||= update.stage === "done" || update.stage === "failed"
+        onUpdate(update)
+      }
+    }
+  } catch (error) {
+    if (error instanceof Refused || signal.aborted) throw error
+    throw new Error(UNREACHABLE, { cause: error })
+  }
+  if (!ended) throw new Error(UNREACHABLE)
+}

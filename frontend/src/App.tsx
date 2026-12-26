@@ -6,7 +6,7 @@ import { Demo } from "@/components/demo"
 import { HowItWorks } from "@/components/how-it-works"
 import { Intro } from "@/components/intro"
 import { Opening } from "@/components/opening"
-import { OwnText } from "@/components/own-text"
+import { OwnNote } from "@/components/own-note"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Status, Waiting } from "@/components/status"
 import { COVERED_MS, Edge, Sweep, wantsLessMotion } from "@/components/sweep"
@@ -160,7 +160,7 @@ export default function App() {
         <Timeline note={note} reading={reading} failed={Boolean(error)} />
         <Impact />
         <Challenge />
-        <OwnText />
+        <OwnNote />
         <Mistakes />
         <RealMistake />
         <Dates />

@@ -14,16 +14,21 @@ type Props = {
   reading: Reading | null
   /** What stands in for the plain version until there is one. */
   waiting: ReactNode
+  /** Goes before every id, because the page can show two notes. */
+  id?: string
+  /** How many verdicts to show so far. The rest keep their place, so nothing moves when they appear. */
+  shown?: number
 }
 
 /** The note on the left, plain language on the right, and code's mark for each line in the margin between them. */
-export function Demo({ note, reading, waiting }: Props) {
+export function Demo({ note, reading, waiting, id = "", shown = Infinity }: Props) {
   const [linked, setLinked] = useState<string | null>(null)
   const [selected, setSelected] = useState<Entry | null>(null)
   const [open, setOpen] = useState(false)
 
   const demo = note && reading ? toDemo(note, reading) : null
   const lit = open ? selected?.key : linked
+  const order = demo?.groups.flatMap((g) => g.entries.map((e) => e.key)) ?? []
   const unlink = (key: string) => setLinked((now) => (now === key ? null : now))
 
   return (
@@ -43,13 +48,13 @@ export function Demo({ note, reading, waiting }: Props) {
       )}
 
       {demo?.groups.map((group, g) => (
-        <section key={group.title} aria-labelledby={`group-${g}`}>
+        <section key={group.title} aria-labelledby={`${id}group-${g}`}>
           {/* The note is one unbroken sheet, so our own headings go on the plain side. */}
           <div className="copy">
             <div className="bg-note px-side pt-5 text-soft max-split:hidden split:pr-8">{g === 0 && "Original note"}</div>
             <div className="max-split:hidden" />
             <h2
-              id={`group-${g}`}
+              id={`${id}group-${g}`}
               className={`border-t-2 border-foreground px-side py-3 text-2xl leading-[1.3] font-bold split:mr-(--side) split:ml-8 split:px-0 split:pb-2 ${g === 0 ? "split:border-t-0" : ""} ${group.help ? "text-blocked" : ""}`}
             >
               {group.title}
@@ -59,7 +64,10 @@ export function Demo({ note, reading, waiting }: Props) {
           {group.entries.map((entry, i) => (
             <Line
               key={entry.key}
+              id={`${id}line-${entry.key}`}
               entry={entry}
+              veiled={order.indexOf(entry.key) >= shown}
+              draw={shown !== Infinity}
               lit={lit === entry.key}
               // One follow-up: say what it's missing right there.
               missing={group.entries.length === 1 && i === 0 ? group.missing : []}
@@ -100,14 +108,15 @@ export function Demo({ note, reading, waiting }: Props) {
 const NoteLines = ({ lines }: { lines: string[] }) =>
   lines.map((line, i) => <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>)
 
-type RowProps = { note: ReactNode; mark?: ReactNode; plain: ReactNode; tone?: string }
+type RowProps = { note: ReactNode; mark?: ReactNode; plain: ReactNode; tone?: string; veiled?: boolean }
 
-function Row({ note, mark, plain, tone = "" }: RowProps) {
+function Row({ note, mark, plain, tone = "", veiled = false }: RowProps) {
   return (
     <div className="copy">
       <div className="bg-note px-side py-4 empty:max-split:hidden split:py-6 split:pr-8">{note}</div>
-      {mark ?? <div className="max-split:hidden" />}
-      <div className={`px-side py-4 split:py-5 split:pl-8 ${tone}`}>{plain}</div>
+      {/* The key starts the drawing when the verdict appears, not before. */}
+      {mark ? <div key={String(veiled)} className={veiled ? "invisible" : "contents"}>{mark}</div> : <div className="max-split:hidden" />}
+      <div className={`px-side py-4 split:py-5 split:pl-8 ${tone} ${veiled ? "invisible" : ""}`}>{plain}</div>
     </div>
   )
 }
@@ -115,7 +124,11 @@ function Row({ note, mark, plain, tone = "" }: RowProps) {
 const Missing = ({ items }: { items: string[] }) => items.map((m) => <p key={m} className="mt-2 max-w-[58ch] text-soft">{m}</p>)
 
 type LineProps = {
+  id: string
   entry: Entry
+  veiled: boolean
+  /** Draw the mark when the verdict appears. */
+  draw: boolean
   lit: boolean
   missing: string[]
   onLink: () => void
@@ -123,7 +136,7 @@ type LineProps = {
   onSelect: () => void
 }
 
-function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
+function Line({ id, entry, veiled, draw, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
   const passed = entry.status === "passed"
   const why = explainProblems(entry.problems)
   const words = passed && entry.plain ? linkWords(entry.source, entry.plain, entry.name) : null
@@ -144,11 +157,12 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
       onClick={onLink}
       data-linked={lit || undefined}
       // On small screens the tint covers the status word too, and the bar runs down the edge.
-      className={passed ? "" : `max-split:bg-blocked-bg ${entry.status === "blocked" ? "max-split:border-l-[12px] max-split:border-blocked" : ""}`}
+      className={passed || veiled ? "" : `max-split:bg-blocked-bg ${entry.status === "blocked" ? "max-split:border-l-[12px] max-split:border-blocked" : ""}`}
     >
       <Row
         tone={tone}
-        mark={<Mark status={entry.status} joined={Boolean(entry.source)} lit={lit} />}
+        veiled={veiled}
+        mark={<Mark status={entry.status} joined={Boolean(entry.source)} lit={lit} draw={draw} />}
         note={
           entry.source && (
             <p className="font-mono leading-[1.6]">
@@ -156,7 +170,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
                 {words ? (
                   <Linked pieces={words.note} picked={word} onPick={setPicked} side="note" />
                 ) : (
-                  <Marked text={entry.source} find={why.inNote} className={lit ? "mark-key" : "mark"} />
+                  <Marked text={entry.source} find={veiled ? [] : why.inNote} className={lit ? "mark-key" : "mark"} />
                 )}
               </span>
             </p>
@@ -165,7 +179,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
         plain={
           <div className="grid grid-cols-1 gap-x-6 min-[72rem]:grid-cols-[minmax(0,1fr)_auto]">
             {/* The sentence opens the panel too. "Details" does the same for the keyboard, so the text stays plain text. */}
-            <div id={`line-${entry.key}`} onClick={onSelect} className="cursor-pointer">
+            <div id={id} onClick={onSelect} className="cursor-pointer">
               {passed ? (
                 <p className="max-w-[36ch] text-plain font-medium text-pretty">
                   {entry.planted && <span className="block text-base">Planted mistake, not written by the AI:</span>}
@@ -195,7 +209,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
             <button
               type="button"
               aria-haspopup="dialog"
-              aria-describedby={`line-${entry.key}`}
+              aria-describedby={id}
               onFocus={onLink}
               onBlur={onUnlink}
               onClick={onSelect}

@@ -25,7 +25,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
 - **Google Calendar:** add follow-up dates and regular medicines, such as "3 times a day for 5 days". You choose the clock times, because the note doesn't give them. Medicines taken only if needed can't be added.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
-- **Try your own text:** type one made-up note line and a plain version of it, and the same checker compares them. No AI is used, and the text isn't saved.
+- **Decode your own note:** type or paste a whole made-up note and get the same result as the samples. The text is sent to Google Gemini. The app doesn't save it.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
 
 ## How it works
@@ -116,7 +116,7 @@ The Python tests need no key. On Windows, use `.venv\Scripts\python` instead of 
 .venv/bin/python test_reader.py
 .venv/bin/python test_accuracy.py
 .venv/bin/python test_generated.py
-.venv/bin/python test_own_text.py
+.venv/bin/python test_own_note.py
 .venv/bin/python test_how_it_works.py
 .venv/bin/python test_app.py
 ```
@@ -144,8 +144,8 @@ npm run build
 - **It has only been tested on three invented notes and invented single lines.** No clinician has reviewed them.
 - **It can block a good sentence.** Shorthand or wording it doesn't know is blocked, and you see the note's own words.
 - **It reads typed English notes.** It doesn't read handwriting.
-- **It won't rewrite your own note.** The AI reads only the three sample notes, because reviewers may read what is sent to Gemini's free tier.
-- **"Try your own text" checks one line at a time.** It goes to the checker only ([`own_text.py`](own_text.py)). Use made-up text: the app can't tell if you type a real name. "Passed" means the words and numbers matched. It doesn't mean the sentence is safe to follow.
+- **Your own note is sent to Google Gemini.** Use a made-up one: people at Google may read what is sent to its free tier, and the app can't tell if you type a real name. The app itself doesn't save or print the note.
+- **"Decode your own note" takes up to 1,500 characters of plain English text.** It asks you to change symbols the checker can't read, such as "?" or "+". ([`own_note.py`](own_note.py)) "Passed" means the words and numbers matched. It doesn't mean the sentence is safe to follow.
 
 ## Built with
 

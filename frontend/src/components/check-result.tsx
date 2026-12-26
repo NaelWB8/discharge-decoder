@@ -1,5 +1,3 @@
-import type { ReactNode } from "react"
-
 import { Mark } from "@/components/mark"
 import { Marked } from "@/components/marked"
 import { explainProblems } from "@/lib/evidence"
@@ -13,16 +11,12 @@ type Props = {
   differences?: string[]
   /** Goes before the sentence, so it can't be read as advice. */
   label: string
-  /** Shown under a sentence that passed. */
-  passedNote?: ReactNode
-  /** The short version of it, for screen readers. */
-  passedSaid?: string
   /** Keep the word at the bottom of a small screen while the choices above it are used. */
   sticky?: boolean
 }
 
 /** One test sentence after the real check, in the same note, margin and plain columns as the demo. */
-export function CheckResult({ line, sentence, problems, differences = [], label, passedNote, passedSaid = "", sticky = false }: Props) {
+export function CheckResult({ line, sentence, problems, differences = [], label, sticky = false }: Props) {
   const passed = problems.length === 0
   const fooled = passed && differences.length > 0
   const { reasons, inNote, inSentence } = explainProblems(problems)
@@ -31,7 +25,7 @@ export function CheckResult({ line, sentence, problems, differences = [], label,
 
   return (
     <>
-      <p role="status" className="sr-only">{`${verdict}. ${fooled ? differences.join(" ") : passed ? passedSaid : reasons.join(" ")}`}</p>
+      <p role="status" className="sr-only">{`${verdict}. ${fooled ? differences.join(" ") : reasons.join(" ")}`}</p>
       <p
         aria-hidden
         className={`${sticky ? "sticky bottom-0 z-10" : ""} border-y-2 border-foreground px-side py-3 text-[1.375rem] leading-tight font-extrabold split:hidden ${bad ? "bg-blocked-bg text-blocked" : "bg-paper"}`}
@@ -64,7 +58,6 @@ export function CheckResult({ line, sentence, problems, differences = [], label,
           ) : (
             <p className="mt-1 max-w-[44ch] text-plain font-medium text-pretty">{sentence}</p>
           )}
-          {passed && !fooled && passedNote}
         </div>
       </div>
     </>

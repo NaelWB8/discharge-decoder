@@ -82,8 +82,14 @@ def _usable(text):
     return answer
 
 
-def call_model(prompt, schema, models=MODELS):
-    """The only provider-specific code. Returns (answer, name of model used)."""
+# Why a model gave no answer, in words for the page.
+NO_ANSWER = {404: "isn't available", 429: "has reached its limit for now", 504: "took too long"}
+
+
+def call_model(prompt, schema, models=MODELS, tell=None):
+    """The only provider-specific code. Returns (answer, name of model used).
+
+    tell("asking", model=...) is called before each request, and tell("no_answer", model=..., why=...) if it fails."""
     from dotenv import load_dotenv  # here, so the tests run without these packages
     from google import genai
     from google.genai import errors
@@ -93,6 +99,8 @@ def call_model(prompt, schema, models=MODELS):
                                         "retry_options": {"attempts": 1}})
     failures = []
     for model in models:
+        if tell:
+            tell("asking", model=model)
         try:
             response = client.models.generate_content(
                 model=model,
@@ -103,27 +111,30 @@ def call_model(prompt, schema, models=MODELS):
             answer = _usable(response.text or "")
             if answer:
                 return answer, model
-            failures.append(f"{model}: empty or broken reply")
+            failure, why = "empty or broken reply", "sent an answer that couldn't be read"
         except errors.APIError as e:
             if e.code not in (404, 429, 500, 503, 504):
                 raise  # e.g. a bad key: another model will not help
-            failures.append(f"{model}: {e.code}")
+            failure, why = e.code, NO_ANSWER.get(e.code, "was busy")
         except Exception as e:
             if "timeout" not in type(e).__name__.lower():
                 raise
-            failures.append(f"{model}: timed out")
+            failure, why = "timed out", NO_ANSWER[504]
+        failures.append(f"{model}: {failure}")
+        if tell:
+            tell("no_answer", model=model, why=why)
     raise RuntimeError("No model answered. " + "; ".join(failures))
 
 
-def extract(note_text, models=MODELS):
-    answer, model = call_model(PROMPT + note_text, SCHEMA, models)
+def extract(note_text, models=MODELS, tell=None):
+    answer, model = call_model(PROMPT + note_text, SCHEMA, models, tell)
     return {**answer, "model": model}
 
 
-def extract_again(note_text, result, model):
+def extract_again(note_text, result, model, tell=None):
     """Ask once more, only about what was blocked or skipped. result is the output of checker.check()."""
     lines = [f"- Quote: {r['item']['quote']}\n  Sentence: {r['item']['plain']}\n  Problems: {' '.join(r['problems'])}"
              for r in result["rejected"]]
     lines += [f"- Skipped line: {line}" for line in result["uncovered"]]
-    answer, model = call_model(PROMPT + note_text + SECOND_TRY + "\n".join(lines), SCHEMA, [model])
+    answer, model = call_model(PROMPT + note_text + SECOND_TRY + "\n".join(lines), SCHEMA, [model], tell)
     return {**answer, "model": model}

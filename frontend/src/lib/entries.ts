@@ -30,10 +30,15 @@ export const noSource = (entry: Entry) =>
     ? "The quote is in the note, but the app can't point to one line. Check the original note."
     : "Not found in the note."
 
+/** Code counts from the discharge date. Without a clear one it works out nothing, and never guesses. */
+export const NO_DISCHARGE_DATE = "This note has no clear discharge date, so code worked out no follow-up dates."
+
 export type Group = { title: string; help: boolean; entries: Entry[]; missing: string[] }
 
 // app.py tidies skipped lines like this.
 export const tidy = (line: string) => line.trim().replace(/\s+/g, " ").replace(/^[- ]+/, "")
+// checker.py also drops "1." or "a)" from the front of a skipped line.
+const NUMBERED = /^\(?(?:\d{1,2}|[a-z])[.)]\s+/i
 
 const GROUPS: { kind: Kind; title: string; missing: string[] }[] = [
   { kind: "medicines", title: "Now", missing: ["medicines"] },
@@ -80,7 +85,7 @@ export function toDemo(note: Note, reading: Reading) {
 
   if (reading.skipped.length) {
     const entries = reading.skipped.map((source, n): Entry => {
-      const line = note.lines.findIndex((l, i) => tidy(l) === source && !used.has(i))
+      const line = note.lines.findIndex((l, i) => [tidy(l), tidy(l).replace(NUMBERED, "")].includes(source) && !used.has(i))
       if (line >= 0) used.add(line)
       return { key: `skipped-${n}`, status: "skipped", kind: null, source, plain: null, name: "", planted: false,
         problems: [], stop: false, date: null, timing: null, reminder: null }

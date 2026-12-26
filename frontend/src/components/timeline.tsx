@@ -2,19 +2,26 @@ import type { ReactNode } from "react"
 
 import { AddFollowUp, AddMedicine } from "@/components/reminders"
 import type { Note, Reading } from "@/lib/api"
-import { toDemo, toTimeline, type Entry } from "@/lib/entries"
+import { NO_DISCHARGE_DATE, toDemo, toTimeline, type Entry } from "@/lib/entries"
 import { formatDay } from "@/lib/format"
 
-type Props = { note: Note | undefined; reading: Reading | null; failed: boolean }
+type Props = {
+  note: Note | undefined
+  reading: Reading | null
+  failed: boolean
+  /** The page can show two of these, so each has its own address and title. */
+  id?: string
+  title?: string
+}
 
 /** Shape: one line running down the margin through time. Solid leads to a date, dashed means the note gives none. */
-export function Timeline({ note, reading, failed }: Props) {
+export function Timeline({ note, reading, failed, id = "next", title = "Next steps, in order" }: Props) {
   const steps = note && reading ? toTimeline(toDemo(note, reading), reading) : null
 
   return (
-    <section id="next" aria-labelledby="next-title" className="scroll-mt-0 border-t-2 border-foreground py-14 split:py-20">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-0 border-t-2 border-foreground py-14 split:py-20">
       <div className="px-side">
-        <h2 id="next-title" className="text-section font-bold text-balance">Next steps, in order</h2>
+        <h2 id={`${id}-title`} className="text-section font-bold text-balance">{title}</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
           {steps
             ? "Code sorts the lines above and works out the dates. It adds no advice of its own."
@@ -22,6 +29,7 @@ export function Timeline({ note, reading, failed }: Props) {
               ? "There are no steps to show, because the note couldn't be read. Go by the original note."
               : "The steps appear here once the note has been read."}
         </p>
+        {steps && !reading?.discharged && <p className="mt-3 max-w-[62ch] text-lg font-semibold text-pretty">{NO_DISCHARGE_DATE}</p>}
         {steps && (
           <p className="mt-3 max-w-[62ch] text-lg text-pretty">
             You can add follow-up dates and regular medicines to Google Calendar. It opens in a new tab with the event filled

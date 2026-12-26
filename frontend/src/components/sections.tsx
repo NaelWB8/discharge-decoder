@@ -228,7 +228,7 @@ export function Limits() {
     ["It can block a good sentence.", "If it doesn't know a word or some shorthand, it blocks the sentence and shows the note's own words."],
     ["It has only been tested on invented notes.", "There are three full notes and some single lines. No clinician has reviewed them."],
     ["It reads typed English notes.", "It doesn't read handwriting."],
-    ["It won't rewrite your own note.", "The AI reads only the three sample notes, because reviewers may see what is sent to its free service. You can test one made-up line, and that goes to the checker only."],
+    ["It can't keep a real note private.", "What you type in \"Decode your own note\" is sent to Google Gemini, and people at Google may read it. Use a made-up note. This app doesn't save it."],
     ["It gives no medical advice.", "This is a reading demo. Ask your doctor or pharmacist about your own care."],
   ]
   return (

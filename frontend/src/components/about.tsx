@@ -38,6 +38,7 @@ export function About() {
           <li><a className="link" href="#demo">Pick one of three invented notes</a> and read it beside its plain version.</li>
           <li>See which sentences were blocked. AI writes them, then code compares each one with the note.</li>
           <li><a className="link" href="#next">Follow the next steps</a>, and add dates and regular medicines to Google Calendar.</li>
+          <li><a className="link" href="#own">Decode your own made-up note</a>. It is sent to Google Gemini.</li>
         </ul>
       </div>
     </section>

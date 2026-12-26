@@ -59,9 +59,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     small form under it. The time boxes start empty, because the note gives no clock times. A medicine taken only if needed
     says why it has no button.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
-  - Try your own text: a note box and a plain box, side by side as in the demo, with the result underneath in the same
-    columns. The request to use made-up text comes before the boxes. Editing a box removes the old result, because it no
-    longer describes the text. A sentence that passes always says this doesn't mean it is safe to follow.
+  - Decode your own note: one wide note box, then the same result and next steps as the samples, in the same columns. The
+    request to use a made-up note, and that Google gets the text, come before the box. The result keeps its own copy of the
+    note, so changing the box doesn't change it. With no clear discharge date it says that no dates were worked out.
   - Try to fool the checker: a form with set choices and no text box. The result underneath uses the same note, margin and
     plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
     On small screens the result word stays at the bottom of the screen while choosing.
@@ -114,8 +114,8 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - Text contrast is at least 4.5:1.
 
 ## Type
-Geist for everything the site says. Geist Mono only for the hospital's words, including the note box in "Try your own
-text". Geist's 0 and O look almost the same, so its slashed zero (`ss09`) and its capital I with bars (`ss05`) are always on.
+Geist for everything the site says. Geist Mono only for the hospital's words, including the note box in "Decode your
+own note". Geist's 0 and O look almost the same, so its slashed zero (`ss09`) and its capital I with bars (`ss05`) are always on.
 Smaller copies of the font leave these out. `geist.woff2` is the full file from Vercel's `geist` package: keep it.
 
 | Role | Size | Weight, line height |
@@ -145,7 +145,7 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 | Loading | After 0.2s the label says what is happening, such as "Checking…". More clicks do nothing |
 | Not available | Grey label, but it can still be reached with the keyboard |
 
-Every button does something. "Clear both boxes" is not available while both are empty.
+Every button does something. "Clear" is not available while the note box is empty.
 
 ## Motion
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
@@ -160,7 +160,7 @@ inspired by verseatile.live. The code, colours and layout are this project's own
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
 - Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
 - How it works: the three arrows are drawn in order when the sentence changes. The words are there from the start.
-- Both checker sections: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
+- Try to fool the checker: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
   the start.
 - Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.
 - Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.

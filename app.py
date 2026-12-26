@@ -3,9 +3,9 @@
 The page is the built frontend in frontend/dist. The older single-file page stays at
 /classic, and takes over at / if the build is missing.
 
-The AI only ever reads the sample notes, because free-tier Gemini inputs may be read by
-Google's reviewers. "Try your own text" goes to the checker in own_text.py and nowhere else:
-it is never sent to Gemini, saved or printed.
+The AI reads the three sample notes, and whatever is typed in "Decode your own note". Free-tier
+Gemini inputs may be read by Google's reviewers, so the page asks for made-up notes. A typed note
+is sent to Gemini and nowhere else: it is never saved, printed or put in an address.
 """
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,9 +13,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import how_it_works
+import own_note
 from challenge import attempt, parse
 from checker import check, discharge_date, squash
-from own_text import Refused, compare
 from reader import read
 from reminders import reminder
 from timeline import build, timing
@@ -32,7 +32,7 @@ CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; c
                  ".css": "text/css; charset=utf-8", ".woff2": "font/woff2",
                  ".txt": "text/plain; charset=utf-8"}
 
-BODY_LIMIT = 4096  # bytes. Two full boxes fit, however the browser writes them.
+BODY_LIMIT = 12_000  # bytes. A full box fits, however the browser writes it.
 
 cache = {}  # note id -> model output, kept in memory only
 
@@ -65,23 +65,36 @@ def read_note(note_id, fresh=False, plant=False):
         cache[note_id] = read(note["text"])
     extracted = cache[note_id]
     result = check(note["text"], plant_mistakes(note, extracted) if plant else extracted)
+    return for_the_page(note["text"], result, extracted["model"])
 
-    steps = build(note["text"], result)
+
+def quoted_lines(lines, quote):
+    """Which lines the quote is on: the line that is the quote, or else those that hold it, or else those inside it."""
+    whole, quote = [squash(line) for line in lines], squash(quote)
+    if not quote:
+        return []
+    return ([n for n, line in enumerate(whole) if quote == line]
+            or [n for n, line in enumerate(whole) if quote in line]
+            or [n for n, line in enumerate(whole) if line and line in quote])
+
+
+def for_the_page(text, result, model):
+    """What the page needs to show a note: result is the output of a check()."""
+    steps = build(text, result)
     for item in result["accepted"]["follow_ups"]:
-        item["timing"] = timing(note["text"], item["quote"])
+        item["timing"] = timing(text, item["quote"])
     for item in result["accepted"]["medicines"]:
-        item["reminder"] = reminder(note["text"], item)
-    discharged = discharge_date(note["text"])
+        item["reminder"] = reminder(text, item)
+    discharged = discharge_date(text)
 
-    lines = note["text"].splitlines()
+    lines = text.splitlines()
 
     def with_lines(item):
-        return {**item, "lines": [n for n, line in enumerate(lines)
-                                  if overlaps(line, item["quote"])]}
+        return {**item, "lines": quoted_lines(lines, item["quote"])}
 
     rejected = [{**r, "item": with_lines(r["item"])} for r in result["rejected"]]
     return {
-        "model": extracted["model"],
+        "model": model,
         "discharged": discharged.isoformat() if discharged else None,
         "accepted": {k: [with_lines(i) for i in v] for k, v in result["accepted"].items()},
         "rejected": rejected,
@@ -96,9 +109,15 @@ def why_it_failed(error):
         return "A Python package is missing. Follow the install steps in the README, then start app.py again."
     if isinstance(error, ValueError) and "api key" in str(error).lower():
         return "There is no Gemini key. Add GEMINI_API_KEY to the .env file, then start app.py again."
+    if "connect" in type(error).__name__.lower():
+        return "Can't reach Gemini. Check your internet connection, then try again."
     if getattr(error, "code", None) in (400, 401, 403):
         return "Gemini refused the request. Check the key in the .env file, then start app.py again."
     return "The AI did not answer. Wait a minute, then try again."
+
+
+class Gone(Exception):
+    """The page stopped listening, so there is no one to finish for."""
 
 
 def built_file(url_path):
@@ -147,32 +166,56 @@ class Handler(BaseHTTPRequestHandler):
             self.reply_json(404, {"error": "Not found."})
 
     def do_POST(self):
-        """Your own text. It comes in the body, because addresses are printed in the terminal."""
+        """Decode your own note. It comes in the body, because addresses are printed in the terminal."""
         self.close_connection = True  # whatever wasn't read is dropped
-        if self.path != "/api/check":
+        if self.path != "/api/decode":
             return self.reply_json(404, {"error": "Not found."})
         # Other websites can't send this type without asking first, so only this page can use it.
         if self.headers.get_content_type() != "application/json":
-            return self.reply_json(415, {"error": "Send the text as JSON."})
+            return self.reply_json(415, {"error": "Send the note as JSON."})
         size = self.headers.get("Content-Length", "")
         if not (size.isascii() and size.isdigit()):
-            return self.reply_json(411, {"error": "Say how long the text is."})
+            return self.reply_json(411, {"error": "Say how long the note is."})
         if int(size[:9]) > BODY_LIMIT:
-            return self.reply_json(413, {"error": "This is too long. Use shorter text."})
+            return self.reply_json(413, {"error": f"This note is too long. Use {own_note.NOTE_LIMIT:,} characters or fewer."})
         try:
             self.connection.settimeout(5)
             data = json.loads(self.rfile.read(int(size)))
             if not isinstance(data, dict):
                 raise ValueError
         except (ValueError, RecursionError, TimeoutError):
-            return self.reply_json(400, {"error": "The text didn't arrive in one piece. Try again."})
+            return self.reply_json(400, {"error": "The note didn't arrive in one piece. Try again."})
         try:
-            self.reply_json(200, compare(data.get("line"), data.get("plain")))
-        except Refused as e:
-            self.reply_json(400, {"error": str(e), "box": e.box})
-        except Exception as e:
-            print("Checking failed:", type(e).__name__)  # never the message, which could hold the text
-            self.reply_json(500, {"error": "The checker couldn't read this. Try a simpler line."})
+            note = own_note.readable(data.get("note"))
+        except own_note.Refused as e:
+            return self.reply_json(400, {"error": str(e)})
+        self.decode(note)
+
+    def decode(self, note):
+        """One line of JSON for each thing that happens, sent the moment it happens. The last is "done" or "failed"."""
+        def tell(stage, **details):
+            try:
+                self.wfile.write(json.dumps({"stage": stage, **details}).encode() + b"\n")
+            except OSError:
+                raise Gone from None
+
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            tell("received", lines=sum(1 for line in note.splitlines() if line.strip()))
+            try:
+                answer, result = own_note.decode(note, tell)
+                tell("done", lines=note.splitlines(), reading=for_the_page(note, result, answer["model"]))
+            except Gone:
+                raise
+            except Exception as e:
+                print("Decoding failed:", type(e).__name__)  # never the message, which could hold the note
+                tell("failed", error=why_it_failed(e))
+        except Gone:
+            print("Decoding stopped: the page is no longer waiting.")
 
     def reply_json(self, status, data):
         self.reply(status, json.dumps(data).encode(), "application/json")
