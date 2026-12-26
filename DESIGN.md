@@ -76,6 +76,8 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
   type. No empty bars: they looked like boxes to type in. No shimmer, progress bar or percentage, because nothing is
   measured. The words appear only after 250ms.
 - If the key is missing or refused, or a package isn't installed, the error says so. Waiting wouldn't help.
+- After "Ask the AI again", a line beside the counts says which model answered, when, how long it took, and whether the
+  wording changed. Without it, the same words coming back look as if nothing happened.
 - Old counts are hidden while waiting. An error replaces them, says what is still on screen, and offers "Try again".
 
 ## Colour

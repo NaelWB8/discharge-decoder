@@ -14,6 +14,7 @@ import { TopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { countChanged, type Renewed } from "@/lib/entries"
 import { useSlow } from "@/lib/use-slow"
 import { getNotes, getReading, type Note, type Reading } from "@/lib/api"
 
@@ -21,7 +22,7 @@ const FIRST_NOTE = "note-2-jargon" // the one with the most shorthand
 
 type Request = { noteId: string; plant: boolean; fresh: boolean }
 type Shown = { note?: Note; reading: Reading | null; failed: boolean }
-type Answer = { request: Request; reading?: Reading; error?: string }
+type Answer = { request: Request; reading?: Reading; error?: string; renewed?: Renewed }
 
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([])
@@ -35,8 +36,18 @@ export default function App() {
 
   useEffect(() => {
     let current = true // an answer for a note that was left behind is ignored
+    const started = performance.now()
     getReading(request.noteId, request.plant, request.fresh).then(
-      (reading) => current && setAnswer({ request, reading }),
+      (reading) => {
+        if (!current) return
+        if (!request.fresh) return setAnswer({ request, reading })
+        const at = new Date().toLocaleTimeString("en-GB")
+        const seconds = (performance.now() - started) / 1000
+        setAnswer((last) => {
+          const same = last?.reading && last.request.noteId === request.noteId && last.request.plant === request.plant
+          return { request, reading, renewed: { at, seconds, changed: same ? countChanged(last.reading!, reading) : null } }
+        })
+      },
       (e: Error) => current && setAnswer({ request, error: e.message })
     )
     return () => {
@@ -120,7 +131,7 @@ export default function App() {
           </Button>
         </div>
 
-        <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
+        <Status last={answer?.reading ?? null} renewed={answer?.renewed} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
         {(demo.note || !demo.failed) && (
           <div className="relative">
             <Demo note={demo.note} reading={demo.reading} waiting={<Waiting failed={demo.failed} />} />

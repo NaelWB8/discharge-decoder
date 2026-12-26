@@ -117,3 +117,28 @@ export function summary(reading: Reading) {
   if (n.skipped) text += ` The AI skipped ${n.skipped} ${n.skipped === 1 ? "line" : "lines"}.`
   return text
 }
+
+/** The AI's own sentences. Planted ones are left out, because the AI didn't write them. */
+function written(reading: Reading) {
+  const items = [...Object.values(reading.accepted).flat(), ...reading.rejected.map((r) => r.item)]
+  return items.filter((i) => !i.planted).map((i) => i.plain)
+}
+
+/** How many of the AI's sentences differ between two answers to the same note. */
+export function countChanged(before: Reading, after: Reading) {
+  const [old, now] = [written(before), written(after)]
+  const added = now.filter((s) => !old.includes(s)).length
+  const gone = old.filter((s) => !now.includes(s)).length
+  return Math.max(added, gone)
+}
+
+export type Renewed = { at: string; seconds: number; /** Null if there was nothing to compare with. */ changed: number | null }
+
+/** Shown after "Ask the AI again", because a new answer often says the same thing. */
+export function sayRenewed(model: string, { at, seconds, changed }: Renewed) {
+  const took = seconds < 1 ? "less than a second" : seconds < 1.5 ? "1 second" : `${Math.round(seconds)} seconds`
+  const start = `New answer from ${model} at ${at}, after ${took}.`
+  if (changed === null) return start
+  if (changed === 0) return `${start} The wording is the same as before. The AI is told to stay close to the note's own words.`
+  return `${start} ${changed === 1 ? "1 sentence is" : `${changed} sentences are`} worded differently from before.`
+}

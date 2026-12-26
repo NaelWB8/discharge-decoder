@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import test from "node:test"
 
 import type { Item, Note, Reading } from "./api.ts"
-import { count, summary, tidy, toDemo, toTimeline } from "./entries.ts"
+import { count, summary, tidy, toDemo, toTimeline, countChanged, sayRenewed } from "./entries.ts"
 
 type TestNote = { id: string; text: string }
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8")) as { notes: TestNote[] }
@@ -85,4 +85,25 @@ test("counts say how many mistakes were planted", () => {
   })
   assert.deepEqual(count(r), { passed: 1, blocked: 2, skipped: 0, planted: 1 })
   assert.equal(summary(r), "1 sentence passed the check, 2 blocked. 1 is a planted mistake, not written by the AI.")
+})
+
+test("a new answer says whether the wording changed", () => {
+  const item = (plain: string, planted = false) => ({ plain, quote: "", lines: [], planted })
+  const reading = (accepted: string[], planted: string[] = []): Reading => ({
+    model: "m",
+    accepted: { medicines: accepted.map((s) => item(s)), follow_ups: [], warnings: [] },
+    rejected: planted.map((s) => ({ kind: "medicines", item: item(s, true), problems: ["x"] })),
+    timeline: { dated: [], missing: [] },
+    skipped: [],
+  })
+  assert.equal(countChanged(reading(["a", "b"]), reading(["b", "a"])), 0)
+  assert.equal(countChanged(reading(["a", "b"]), reading(["a", "c"])), 1)
+  assert.equal(countChanged(reading(["a", "b"]), reading(["a"])), 1)
+  assert.equal(countChanged(reading(["a"], ["p"]), reading(["a"], ["q"])), 0)
+
+  const at = "14:32:05"
+  assert.match(sayRenewed("m", { at, seconds: 15.2, changed: 0 }), /^New answer from m at 14:32:05, after 15 seconds\. The wording is the same/)
+  assert.match(sayRenewed("m", { at, seconds: 1.2, changed: 1 }), /after 1 second\. 1 sentence is worded differently from before\.$/)
+  assert.match(sayRenewed("m", { at, seconds: 0.2, changed: 3 }), /after less than a second\. 3 sentences are/)
+  assert.equal(sayRenewed("m", { at, seconds: 8, changed: null }), "New answer from m at 14:32:05, after 8 seconds.")
 })

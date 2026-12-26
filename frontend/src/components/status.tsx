@@ -3,11 +3,13 @@ import type { Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import type { Reading } from "@/lib/api"
-import { count, summary } from "@/lib/entries"
+import { count, sayRenewed, summary, type Renewed } from "@/lib/entries"
 
 type Props = {
   /** The last answer. While loading it belongs to the previous request, so its counts are hidden. */
   last: Reading | null
+  /** Set when the last answer came from "Ask the AI again". */
+  renewed?: Renewed
   loading: boolean
   error: string
   hasNote: boolean
@@ -16,9 +18,10 @@ type Props = {
 }
 
 /** What is happening: waiting, failed, or how many sentences passed. One strip above the note. */
-export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
+export function Status({ last, renewed, loading, error, hasNote, onRetry, ref }: Props) {
   const n = !error && last ? count(last) : null
   const waiting = loading && !error
+  const news = last && renewed ? sayRenewed(last.model, renewed) : ""
 
   return (
     <div
@@ -32,7 +35,7 @@ export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
         {error ||
           (waiting
             ? "Reading the note. This can take over a minute when the AI is busy."
-            : last && summary(last))}
+            : last && `${summary(last)} ${news}`.trim())}
       </p>
 
       {error && (
@@ -51,6 +54,7 @@ export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
               <Count value={n.blocked} label="blocked" className={n.blocked ? "text-blocked" : ""} />
             </div>
             <div className="max-w-[72ch] min-[72rem]:flex-1">
+              {news && <p aria-hidden className="font-semibold">{news}</p>}
               {n.planted > 0 && (
                 <p>
                   {n.planted === 1 ? "1 sentence is a planted mistake." : `${n.planted} sentences are planted mistakes.`} This
