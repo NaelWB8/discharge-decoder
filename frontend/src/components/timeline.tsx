@@ -21,7 +21,7 @@ export function Timeline({ note, reading, failed, id = "next", title = "Next ste
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-0 border-t-2 border-foreground py-14 split:py-20">
       <div className="px-side">
-        <h2 id={`${id}-title`} className="text-section font-bold text-balance">{title}</h2>
+        <h2 id={`${id}-title`} className="text-section text-balance">{title}</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
           {steps
             ? "Code sorts the lines above and works out the dates. It adds no advice of its own."
@@ -42,7 +42,8 @@ export function Timeline({ note, reading, failed, id = "next", title = "Next ste
       {steps && (
         <>
           {steps.skipped.length > 0 && (
-            <div className="copy mt-10 bg-blocked-bg py-6">
+            <div className="copy relative isolate mt-10 py-6">
+              <span aria-hidden className="absolute inset-x-[calc(var(--side)-var(--out))] inset-y-0 -z-10 rounded-panel bg-blocked-bg" />
               <div className="px-side split:pr-8">
                 <h3 className="text-2xl leading-[1.3] font-bold text-blocked">Skipped by the AI</h3>
               </div>
@@ -152,7 +153,7 @@ function Step({ entry }: { entry: Entry }) {
     )
   }
   return (
-    <div className="border-l-[12px] border-blocked pl-4">
+    <div className="bar-left [--bar-color:var(--blocked)] [--bar:12px]">
       <p className="font-bold text-blocked">
         {entry.planted ? "A planted mistake was blocked here." : "The AI's sentence was blocked."}{" "}
         {!entry.source && "Its quote isn't in the note. Check the original note."}

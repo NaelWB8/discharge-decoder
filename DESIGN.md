@@ -24,8 +24,12 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - Marks never look like a person made them: no signatures, initials, handwriting, stamps or ticks.
 
 ## Title page
-- "Discharge Decoder" fills the first screen on the note green, with what a discharge note is, what the site does with it, one button and the notice. It is the
-  largest text on the site.
+- "Discharge Decoder" fills the first screen on the note green, with what a discharge note is, what the site does with it, the
+  main button and the notice. It is the largest text on the site.
+- The heading, the text and the button sit together. From 1152px a rounded panel beside them shows one decoded line and one
+  blocked line, so the idea is clear before scrolling. The words are fixed in `examples.ts` and never come from the AI. The
+  blocked line shows the note's own words, and the wrong sentence is labelled as planted and struck through.
+- On wide screens the title shrinks with the height of the window, so everything fits.
 - It stays in place while the rest of the page slides up over it. On short screens it scrolls away as usual, so nothing is cut off.
 
 ## What is this website?
@@ -39,8 +43,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 ## Layout
 - The demo follows straight after the opening. The button on the title page goes to it.
 - Wide screens, from 900px: note, margin and plain language, about 4:1:6. The margin is never under 8rem, so "Blocked"
-  and "Skipped" fit. No cards or shadows.
-- The note is one continuous green field. The only words of ours on it are a label naming it, such as "Original note".
+  and "Skipped" fit. No shadows.
+- Panels reach a little past the text inside them (`panel` in `index.css`), so the text still lines up with the page edge.
+- The note is one unbroken green panel, or one per line on phones. The only words of ours on it are a label naming it, such as "Original note".
   Everything else, including "Now" and any message about the line, goes on the plain side.
 - One list, grouped as Now, Follow-up, Get help if. Blocked lines stay in this list, not in a
   separate panel. Medicines to stop come first.
@@ -68,7 +73,7 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
     On small screens the result word stays at the bottom of the screen while choosing.
   - Planted mistakes: two by two. Each note line runs down into a red bar, with the wrong sentence struck through below.
-  - The AI's own mistake: a dark band.
+  - The AI's own mistake: a dark panel.
   - Dates: a calendar.
   - Limits: each limit on the left, what it means on the right.
 
@@ -96,18 +101,19 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 ## Colour
 | Name | Value | Use |
 |---|---|---|
-| Ink | `#17211d` | Text, top notice, buttons and links |
-| Soft | `#45524c` | Secondary text |
-| Page | `#ffffff` | Page background |
-| Note | `#cfddd3` | Behind the hospital's words only |
-| Join | `#5f7a6c` | Lines that join the note to plain language |
-| Linked | `#eef3f0` | The plain side while a line is hovered, tapped or focused |
+| Ink | `#10231b` | Text, top notice, outlines, chosen buttons and links |
+| Marigold | `#ffb930`, `#ffc95c` on hover | The main button only, always with an ink outline and ink words |
+| Soft | `#3f5249` | Secondary text |
+| Page | `#fbfcf8` | Page background and panels on green |
+| Note | `#c9e9d6` | Title page, and behind the hospital's words |
+| Join | `#4c7d66` | Lines that join the note to plain language |
+| Linked | `#eef7f1` | The plain side while a line is hovered, tapped or focused |
 | Focus | `#1c4a94` | Keyboard focus. Nothing else |
-| Yellow | `#ffe680` | Source highlights and dates worked out by code. Nothing else |
-| Red | `#a3271c`, `#fcefed` behind it | Blocked or skipped items, warnings and errors. Nothing else |
+| Yellow | `#ffe27a` | Source highlights and dates worked out by code. Nothing else |
+| Red | `#a3271c`, `#fcebe8` behind it | Blocked or skipped items, warnings and errors. Nothing else |
 
-- Things you can press are pills with a 2px ink outline, or have an underline. The main button of a section, and the
-  chosen one of several, are filled with ink.
+- Things you can press are pills with a 2px ink outline, or have an underline. The main button is filled
+  with marigold, and the chosen one of several is filled with ink.
 - A source highlight marks words in the note that a blocked sentence got wrong or left out.
 - While a sentence is hovered, tapped or focused, its whole source line turns yellow and is underlined. Words behind a
   block are then bold with a thicker underline, so they still stand out.
@@ -128,10 +134,10 @@ Smaller copies of the font leave these out. `geist.woff2` is the full file from 
 | Role | Size | Weight, line height |
 |---|---|---|
 | Opening shorthand | 18% of the width on phones, up to 120px | 600, 1 |
-| Headline | 40 to 72px | 700, 1.05, letters 3% closer |
-| Section heading | 32 to 48px | 700, 1.05, letters 3% closer |
+| Title page | Up to 21.6% of the width | 500, 0.88, letters 4.5% closer |
+| Section heading | 32 to 48px | 500, 1.05, letters 3% closer |
 | Plain sentence | 24 to 28px | 500, 1.3 |
-| Group heading | 24px | 700, 1.3 |
+| Smaller heading | 24 to 28px | 600 to 700, 1.3 |
 | Body, notes, labels, buttons | 18 to 20px | 400 to 600, 1.55 |
 
 Nothing is smaller than 18px. Sizes use `rem`, so browser text settings work. Lines stay under about 65 characters.
@@ -141,14 +147,17 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 ## Space and corners
 - Steps: 4, 8, 12, 16, 24, 32, 48, 96px.
 - Rows have 24px above and below, 16px on phones. Sections are 96px apart, 64px on phones.
-- Everything is square, except the switch and the buttons, which are pills. Buttons are at least 48px tall.
+- Everything is round. Large panels use 28px corners, boxes inside them and text boxes 20px, highlights about a third of
+  the text size. Buttons, the switch, date and time boxes and all bars have fully round ends. Buttons are at least 48px tall.
+- Only the notice, the bar at the top, the title page and the lines between sections run from edge to edge.
 
 ## Buttons
 | State | What it looks like |
 |---|---|
-| Hover | Outlined pills fill with ink from the left. Filled ones turn a little lighter. An arrow slides 5px. The label stays still |
+| Hover | Outlined pills fill with ink from the left. The marigold one turns a little lighter. An arrow slides 5px. The label stays still |
 | Focus | A 3px blue outline |
 | Pressed | The whole button is 3% smaller while held |
+| Picked | A sample note pops to 5% larger and back, once. Never a button with a dose in it |
 | Loading | After 0.2s the label says what is happening, such as "Checking…". More clicks do nothing |
 | Not available | Grey label, but it can still be reached with the keyboard |
 
@@ -156,14 +165,15 @@ Every button does something. "Clear" is not available while the note box is empt
 
 ## Motion
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
-rolls or changes size. Movement answers a click, a hover or scrolling. The title page is the only thing that plays by itself.
+rolls or changes size. Movement answers a click, a hover, a new answer or scrolling. The title page is the only thing that plays by itself.
 The idea of columns came from mirkoromanelli.com. The pills, sliding arrows, tight headings and stepped title were
 inspired by verseatile.live. The code, colours and layout are this project's own.
 
 - Title page: dark columns open on the title once, in about 1.3s. Scrolling then brings the demo up over it, and its top
-  edge rises in columns.
+  edge rises in round-topped columns.
 - New note, planted switch or "Ask the AI again": green columns close over the demo from the left and open on the new
-  lines, 0.8s each. The request starts at once, and the counts above are never covered.
+  lines, 0.8s each. The request starts at once, and the counts above are never covered. The lines from the note are then drawn
+  one after another, and the red bars land last. "Passed" and "Blocked" are there from the start.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
 - Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
 - How it works: the three arrows are drawn in order when the sentence changes. The words are there from the start.
@@ -174,7 +184,7 @@ inspired by verseatile.live. The code, colours and layout are this project's own
 - Decode your own note: the check is over before any verdict is shown, and the page says so. The verdicts then appear one by
   one, each in the place already kept for it, so nothing moves.
 - Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.
-- Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.
+- Scrolling draws the line in Next steps, and opens the top edge of the dark panel in columns. Neither covers any words.
 - Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.
 - Opening: scrolling to it runs a dark stretch down the short lines joining the shorthand to its meaning.
 - Only the passed and blocked counts roll (NumberFlow, 300ms). Screen readers get the final numbers only.
@@ -191,6 +201,6 @@ inspired by verseatile.live. The code, colours and layout are this project's own
   say that a pass doesn't mean a sentence is safe to follow.
 
 ## Avoid
-Default shadcn/ui look, text under 18px, pale grey text, rounded cards, cards inside cards, shadows, gradients, glow,
+Default shadcn/ui look, text under 18px, pale grey text, square corners, shadows, gradients, glow,
 glass, paper texture, badges, emoji, medical icons, uppercase labels, numbered sections, one coloured word in a headline,
-fading in on scroll, auto-playing motion beyond the title page, and red or yellow as decoration.
+fading in on scroll, auto-playing motion beyond the title page, and red, yellow or marigold as decoration.

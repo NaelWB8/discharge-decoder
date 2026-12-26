@@ -37,10 +37,10 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
 - `components/check-result.tsx` shows the result for "Try to fool the checker". Buttons use the `pill` and `arrow` styles in `index.css`; their states are listed in `DESIGN.md`.
 - Motion rules are in `DESIGN.md`: shapes move, words don't. `sweep.tsx` covers the demo when the note changes, and `App.tsx` holds the old answer until it is covered. `COVERED_MS` must match the `sweep` animation in `index.css`.
-- `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with.
+- `components/mark.tsx` draws code's mark for each line. `demo.tsx` sets when each line is drawn, with the red bars last. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with, and `panel` is a rounded panel whose text keeps to it. Radii are `rounded-panel` and `rounded-box`.
 - `components/live-steps.tsx` draws the steps for both. The `shine` in `index.css` plays once, when a step is done.
 - `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
-- `src/lib/examples.ts` holds the opening phrase and the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
+- `src/lib/examples.ts` holds the opening phrase, the decoded line on the title page and the planted mistakes. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers. The README uses the same ones, so keep the study details in both, and never suggest those studies tested this app.
 - `src/lib/calendar.ts` makes the Google Calendar links. They are plain links: no sign-in, no Google library, and nothing is sent until someone follows one. Every event starts with "Demo note", because the notes are invented.
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.

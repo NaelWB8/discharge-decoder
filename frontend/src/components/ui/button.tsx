@@ -7,7 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground transition-[background-color,scale] duration-150 not-data-disabled:hover:bg-soft data-disabled:text-primary-foreground",
+        default: "bg-action text-primary transition-[background-color,scale] duration-150 not-data-disabled:hover:bg-action-hover data-disabled:text-primary",
         plain: "fill-hover bg-paper text-primary",
         text: "border-transparent px-3 underline decoration-1 underline-offset-4 not-data-disabled:hover:decoration-[3px]",
       },

@@ -41,7 +41,7 @@ export function LiveSteps({ progress: p, reading }: Props) {
 
   return (
     <div className="px-side pb-12">
-      <ol className="grid grid-cols-1 min-[80rem]:grid-cols-5">
+      <ol className="grid grid-cols-1 min-[80rem]:grid-cols-5 min-[80rem]:gap-x-3">
         {STEPS.map((label, i) => (
           <Fragment key={label}>
           {/* In the order things happen. On wide screens it goes under the five, so none of them moves. */}
@@ -102,9 +102,9 @@ const Missed = ({ ask }: { ask: NonNullable<Progress["ask"]> }) =>
 const LOOK: Record<State, string> = {
   later: "border-2 border-dashed border-join text-soft",
   // The thicker border is taken from the padding, so the words stay where they are.
-  now: "border-[6px] border-foreground p-3!",
+  now: "border-[6px] border-foreground px-4! py-3!",
   done: "border-2 border-foreground",
-  stopped: "border-[6px] border-blocked bg-blocked-bg p-3!",
+  stopped: "border-[6px] border-blocked bg-blocked-bg px-4! py-3!",
 }
 
 type StepProps = { label: string; turn: number; state: State; next?: State; /** Stacked at every width. */ column?: boolean; children: ReactNode }
@@ -126,7 +126,7 @@ function Step({ label, turn, state, next, column = false, children }: StepProps)
         )}
       </div>
       <div
-        className={`relative isolate flex-1 overflow-hidden p-4 ${column ? "" : "min-[80rem]:-mr-0.5"} ${LOOK[state]} ${dark ? "bg-foreground text-paper" : ""} ${turn === 0 && done ? "bg-note" : ""}`}
+        className={`relative isolate flex-1 overflow-hidden rounded-panel px-5 py-4 ${LOOK[state]} ${dark ? "bg-foreground text-paper" : ""} ${turn === 0 && done ? "bg-note" : ""}`}
       >
         {done && (
           <span
@@ -151,7 +151,7 @@ const Across = ({ className = "" }: { className?: string }) => (
 )
 
 const DownArrow = ({ drawn, style, className }: { drawn: boolean; style?: React.CSSProperties; className: string }) => (
-  <span aria-hidden className={`relative mt-2 ml-4 block h-7 w-4 ${className}`}>
+  <span aria-hidden className={`relative mt-2 ml-5 block h-7 w-4 ${className}`}>
     <Down className="stroke-(--line)" />
     {drawn && <span style={style} className="step-arrow-down absolute inset-0"><Down className="stroke-foreground" /></span>}
   </span>
@@ -165,7 +165,7 @@ const Down = ({ className }: { className: string }) => (
 function SecondTry({ second, waiting }: { second: NonNullable<Progress["second"]>; waiting: boolean }) {
   const { ended, seconds, asking } = second
   return (
-    <div className={`relative isolate overflow-hidden border-foreground ${ended ? "border-2 p-4" : "border-[6px] p-3"}`}>
+    <div className={`relative isolate overflow-hidden rounded-panel border-foreground ${ended ? "border-2 px-5 py-4" : "border-[6px] px-4 py-3"}`}>
       {ended === "used" && <span aria-hidden style={{ "--shine": "var(--note)" } as React.CSSProperties} className="shine" />}
       <h3 className="text-lg font-bold">Second try</h3>
       <p>Gemini was asked again about {sayWhat(second)}.</p>

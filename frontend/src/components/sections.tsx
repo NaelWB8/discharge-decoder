@@ -3,7 +3,7 @@ import { Edge } from "@/components/sweep"
 import { explainProblems } from "@/lib/evidence"
 import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples"
 
-const H2 = "text-section font-bold text-balance"
+const H2 = "text-section text-balance"
 const LINK = "link"
 const SECTION = "scroll-mt-0 py-14 split:py-20"
 
@@ -61,7 +61,7 @@ export function Impact() {
         {STUDIES.map((s) => (
           <li key={s.href} className="grid grid-cols-1 gap-y-6 border-t py-8 split:grid-cols-[var(--inner)] split:py-10">
             <div>
-              <h3 className="max-w-[18ch] text-plain font-bold text-balance">{s.claim}</h3>
+              <h3 className="max-w-[18ch] text-plain font-semibold text-balance">{s.claim}</h3>
               <p className="mt-3 max-w-[34ch] text-pretty">{s.who}</p>
               <p className="mt-2"><a className={LINK} href={s.href}>{s.source}</a></p>
             </div>
@@ -75,8 +75,8 @@ export function Impact() {
                       </span>
                       <span className="text-lg">{b.label}</span>
                     </p>
-                    <div aria-hidden className="mt-2 h-5 border-2 border-foreground">
-                      <div className="h-full bg-foreground" style={{ width: `${b.value}%` }} />
+                    <div aria-hidden className="mt-2 h-5 overflow-clip rounded-full border-2 border-foreground">
+                      <div className="h-full rounded-r-full bg-foreground" style={{ width: `${b.value}%` }} />
                     </div>
                   </li>
                 ))}
@@ -107,8 +107,8 @@ export function Mistakes() {
           return (
             // Subgrid keeps the red bars of a pair level, however long the note lines are.
             <li key={p.name} className="grid grid-cols-1 split:row-span-4 split:grid-rows-subgrid split:gap-y-0">
-              <h3 className="mb-3 text-plain font-bold">{p.name}</h3>
-              <div className="bg-note px-5 pt-3 pb-5">
+              <h3 className="mb-3 text-plain font-semibold">{p.name}</h3>
+              <div className="rounded-box bg-note px-5 pt-3 pb-5">
                 <p className="text-soft">The note says</p>
                 <p className="mt-1 font-mono text-lg leading-[1.6]">
                   <Marked text={p.note} find={inNote} className="mark" />
@@ -116,7 +116,7 @@ export function Mistakes() {
               </div>
               <div aria-hidden>
                 <div className="ml-8 h-7 w-[3px] bg-foreground" />
-                <div className="h-3 bg-blocked" />
+                <div className="h-3 rounded-full bg-blocked" />
               </div>
               <div className="pt-4">
                 <p className="text-soft">The wrong sentence</p>
@@ -144,17 +144,18 @@ export function Mistakes() {
 /** Shape: a dark, full-width band. The wrong sentence is struck through and never the largest text. */
 export function RealMistake() {
   return (
-    <section className="relative bg-foreground px-side py-14 text-paper split:py-24">
+    <section className="panel relative overflow-clip rounded-panel bg-foreground py-14 text-paper max-split:px-5 split:py-24">
       <Edge className="band-edge" />
       <h2 className={H2}>A mistake the AI made by itself</h2>
       <div className="mt-8 grid grid-cols-1 gap-y-8 split:mt-12 split:grid-cols-[var(--inner)]">
         <div>
-          <div className="bg-note px-5 pt-3 pb-5 text-foreground">
+          <div className="rounded-box bg-note px-5 pt-3 pb-5 text-foreground">
             <p className="text-soft">The note says</p>
             <p className="mt-1 font-mono text-[1.375rem] leading-[1.45]">Amoxicillin 500 mg PO TID x 5 days.</p>
           </div>
           <div aria-hidden className="ml-8 h-7 w-[3px] bg-paper" />
-          <div className="border-t-[12px] border-blocked bg-blocked-bg px-5 py-4 text-foreground">
+          <div aria-hidden className="h-3 rounded-full bg-blocked" />
+          <div className="mt-1 rounded-box bg-blocked-bg px-5 py-4 text-foreground">
             <p className="text-[1.375rem] leading-tight font-extrabold text-blocked">Blocked</p>
             <p className="mt-2 text-lg">
               <s className="decoration-blocked">
@@ -197,13 +198,13 @@ export function Dates() {
         <div aria-hidden className="mb-1 grid grid-cols-7 text-center text-soft">
           {[..."SMTWTFS"].map((d, n) => <span key={n}>{d}</span>)}
         </div>
-        <ol className="grid grid-cols-7 border-t border-l border-soft" aria-label="Counting 14 days from 20 December 2026 to 3 January 2027">
+        <ol className="grid grid-cols-7 gap-1 split:gap-1.5" aria-label="Counting 14 days from 20 December 2026 to 3 January 2027">
           {days.map((d, n) => {
             const first = n === 0
             const last = n === days.length - 1
             const look = first ? "bg-foreground text-paper" : last ? "bg-marker" : ""
             return (
-              <li key={n} className={`flex min-h-16 flex-col items-center justify-center border-r border-b border-soft split:min-h-24 ${look}`}>
+              <li key={n} className={`flex min-h-16 flex-col items-center justify-center rounded-xl border border-soft split:min-h-24 split:rounded-box ${look}`}>
                 <span className={first || last ? "text-2xl leading-tight font-bold" : "text-lg"}>{d.getDate()}</span>
                 {(first || d.getDate() === 1 || last) && <span className="leading-none">{month(d)}</span>}
               </li>
@@ -237,7 +238,7 @@ export function Limits() {
       <dl className="mt-10 split:mt-12">
         {limits.map(([what, why]) => (
           <div key={what} className="grid grid-cols-1 gap-y-2 border-t py-6 split:grid-cols-[var(--inner)] split:py-8">
-            <dt className="max-w-[22ch] text-plain font-bold text-balance">{what}</dt>
+            <dt className="max-w-[22ch] text-plain font-semibold text-balance">{what}</dt>
             <dd className="max-w-[44ch] text-plain text-pretty split:col-start-3 split:pl-8">{why}</dd>
           </div>
         ))}

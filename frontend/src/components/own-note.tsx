@@ -109,11 +109,11 @@ export function OwnNote() {
           void decode()
         }}
       >
-        <h2 id="own-title" className="text-section font-bold text-balance">Decode your own note</h2>
+        <h2 id="own-title" className="text-section text-balance">Decode your own note</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
           Type or paste a whole discharge note. Gemini rewrites it, then Python checks every sentence against it.
         </p>
-        <div id="own-warning" className="mt-6 max-w-[66ch] space-y-1 border-l-4 border-foreground pl-4 text-lg">
+        <div id="own-warning" className="mt-6 bar-left max-w-[66ch] space-y-1 text-lg">
           <p><strong>Use a made-up note.</strong> Don't enter real patient details.</p>
           <p>The text is sent to <strong>Google Gemini</strong>, and people at Google may read it. This app doesn't save it.</p>
           <p>This is not medical advice.</p>
@@ -134,7 +134,7 @@ export function OwnNote() {
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          className={`mt-2 block w-full max-w-[60rem] resize-y border-2 bg-note px-4 py-3 font-mono leading-[1.6] split:px-5 split:py-4 ${refused || over ? "border-blocked" : "border-foreground"}`}
+          className={`mt-2 block w-full max-w-[60rem] resize-y rounded-box border-2 bg-note px-5 py-3 font-mono leading-[1.6] split:py-4 ${refused || over ? "border-blocked" : "border-foreground"}`}
         />
         <p id="own-hint" className="mt-1.5 flex max-w-[60rem] flex-wrap justify-between gap-x-6 text-soft">
           <span>In English, one instruction on each line</span>
