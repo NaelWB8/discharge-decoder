@@ -4,6 +4,7 @@ import { Challenge } from "@/components/challenge"
 import { Demo } from "@/components/demo"
 import { Intro } from "@/components/intro"
 import { Opening } from "@/components/opening"
+import { OwnText } from "@/components/own-text"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Status, Waiting } from "@/components/status"
 import { COVERED_MS, Edge, Sweep, wantsLessMotion } from "@/components/sweep"
@@ -12,6 +13,7 @@ import { TopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useSlow } from "@/lib/use-slow"
 import { getNotes, getReading, type Note, type Reading } from "@/lib/api"
 
 const FIRST_NOTE = "note-2-jargon" // the one with the most shorthand
@@ -42,6 +44,7 @@ export default function App() {
   }, [request])
 
   const loading = answer?.request !== request
+  const asking = useSlow(loading)
   const reading = (!loading && answer?.reading) || null
   const error = notesError || (!loading && answer?.error) || ""
   const note = notes.find((n) => n.id === request.noteId)
@@ -112,7 +115,7 @@ export default function App() {
             focusableWhenDisabled
             onClick={notesError ? retry : askAgain}
           >
-            Ask the AI again
+            {asking ? "Asking the AI…" : "Ask the AI again"}
           </Button>
         </div>
 
@@ -133,7 +136,7 @@ export default function App() {
               through, so read the original line too.
             </p>}
             <Button variant="plain" className="text-foreground not-first:mt-4 split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
-              Ask the AI again
+              {asking ? "Asking the AI…" : "Ask the AI again"}
             </Button>
           </div>
         </div>
@@ -141,6 +144,7 @@ export default function App() {
         <Timeline note={note} reading={reading} failed={Boolean(error)} />
         <Impact />
         <Challenge />
+        <OwnText />
         <Mistakes />
         <RealMistake />
         <Dates />

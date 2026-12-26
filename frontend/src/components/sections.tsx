@@ -4,7 +4,7 @@ import { explainProblems } from "@/lib/evidence"
 import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples"
 
 const H2 = "text-section font-bold text-balance"
-const LINK = "underline underline-offset-4"
+const LINK = "link"
 const SECTION = "scroll-mt-0 py-14 split:py-20"
 
 // Every figure was checked against the published paper. Keep the study details beside the numbers.
@@ -228,7 +228,7 @@ export function Limits() {
     ["It can block a good sentence.", "If it doesn't know a word or some shorthand, it blocks the sentence and shows the note's own words."],
     ["It has only been tested on invented notes.", "There are three full notes and some single lines. No clinician has reviewed them."],
     ["It reads typed English notes.", "It doesn't read handwriting."],
-    ["You can't paste your own note here.", "The demo uses a free AI service whose inputs may be read by reviewers."],
+    ["It won't rewrite your own note.", "The AI reads only the three sample notes, because reviewers may see what is sent to its free service. You can test one made-up line, and that goes to the checker only."],
     ["It gives no medical advice.", "This is a reading demo. Ask your doctor or pharmacist about your own care."],
   ]
   return (
@@ -252,7 +252,7 @@ export function Footer() {
       <p>Made for ForgeHacks December 2026. Plain language by Google Gemini.</p>
       <p className="mt-2 max-w-[65ch] text-soft">
         The idea of letting code supply the figures comes from <a className={LINK} href="https://devpost.com/software/prakira">Prakira</a>.
-        Built with React and shadcn/ui, and set in <a className={LINK} href="/OFL.txt">Atkinson Hyperlegible</a>.{" "}
+        Built with React and shadcn/ui, and set in <a className={LINK} href="/OFL.txt">Geist</a>.{" "}
         <a className={LINK} href="/LICENSES.txt">Library licences</a> and{" "}
         <a className={LINK} href="/UI-LICENSES.txt">interface code licence</a>.
       </p>

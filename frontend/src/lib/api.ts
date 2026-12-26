@@ -33,19 +33,29 @@ export type Reading = {
 
 const UNREACHABLE = "Can't reach the app. Check that app.py is still running."
 
-async function get<T>(url: string): Promise<T> {
+/** The checker was not run. `box` is the box to fix: "line" or "plain". */
+export class Refused extends Error {
+  box: "line" | "plain"
+  constructor(message: string, box: "line" | "plain") {
+    super(message)
+    this.box = box
+  }
+}
+
+async function get<T>(url: string, init: RequestInit = {}): Promise<T> {
   let response: Response
   let data: unknown
   try {
     // extract.py can try three models for about 20 seconds each.
-    response = await fetch(url, { signal: AbortSignal.timeout(90_000) })
+    response = await fetch(url, { signal: AbortSignal.timeout(90_000), ...init })
     data = await response.json()
   } catch (error) {
     const slow = error instanceof DOMException && error.name === "TimeoutError"
-    throw new Error(slow ? "The AI took too long to answer. Try again." : UNREACHABLE, { cause: error })
+    throw new Error(slow ? `${init.method ? "The checker" : "The AI"} took too long to answer. Try again.` : UNREACHABLE, { cause: error })
   }
   if (!response.ok) {
-    throw new Error((data as { error?: string }).error ?? UNREACHABLE)
+    const { error, box } = data as { error?: string; box?: "line" | "plain" }
+    throw error && box ? new Refused(error, box) : new Error(error ?? UNREACHABLE)
   }
   return data as T
 }
@@ -71,3 +81,15 @@ export type Attempt = {
 }
 
 export const getAttempt = (pick: number[]) => get<Attempt>(`/api/try?pick=${pick.join(",")}`)
+
+/** What own_text.py sends back. */
+export type OwnCheck = { line: string; sentence: string; problems: string[] }
+
+/** The text goes in the body, never the address, so it stays out of the browser's history and the terminal. */
+export const checkOwnText = (line: string, plain: string) =>
+  get<OwnCheck>("/api/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ line, plain }),
+    signal: AbortSignal.timeout(20_000),
+  })

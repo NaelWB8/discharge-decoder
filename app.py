@@ -3,8 +3,9 @@
 The page is the built frontend in frontend/dist. The older single-file page stays at
 /classic, and takes over at / if the build is missing.
 
-Only the sample notes can be read. There is deliberately no way to send in text,
-because free-tier Gemini inputs may be read by Google's reviewers.
+The AI only ever reads the sample notes, because free-tier Gemini inputs may be read by
+Google's reviewers. "Try your own text" goes to the checker in own_text.py and nowhere else:
+it is never sent to Gemini, saved or printed.
 """
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 
 from challenge import attempt, parse
 from checker import check, squash
+from own_text import Refused, compare
 from reader import read
 from timeline import build, timing
 
@@ -27,6 +29,8 @@ DIST = HERE / "frontend" / "dist"
 CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                  ".css": "text/css; charset=utf-8", ".woff2": "font/woff2",
                  ".txt": "text/plain; charset=utf-8"}
+
+BODY_LIMIT = 4096  # bytes. Two full boxes fit, however the browser writes them.
 
 cache = {}  # note id -> model output, kept in memory only
 
@@ -119,6 +123,34 @@ class Handler(BaseHTTPRequestHandler):
             self.reply_json(200, attempt(pick))
         else:
             self.reply_json(404, {"error": "Not found."})
+
+    def do_POST(self):
+        """Your own text. It comes in the body, because addresses are printed in the terminal."""
+        self.close_connection = True  # whatever wasn't read is dropped
+        if self.path != "/api/check":
+            return self.reply_json(404, {"error": "Not found."})
+        # Other websites can't send this type without asking first, so only this page can use it.
+        if self.headers.get_content_type() != "application/json":
+            return self.reply_json(415, {"error": "Send the text as JSON."})
+        size = self.headers.get("Content-Length", "")
+        if not (size.isascii() and size.isdigit()):
+            return self.reply_json(411, {"error": "Say how long the text is."})
+        if int(size[:9]) > BODY_LIMIT:
+            return self.reply_json(413, {"error": "This is too long. Use shorter text."})
+        try:
+            self.connection.settimeout(5)
+            data = json.loads(self.rfile.read(int(size)))
+            if not isinstance(data, dict):
+                raise ValueError
+        except (ValueError, RecursionError, TimeoutError):
+            return self.reply_json(400, {"error": "The text didn't arrive in one piece. Try again."})
+        try:
+            self.reply_json(200, compare(data.get("line"), data.get("plain")))
+        except Refused as e:
+            self.reply_json(400, {"error": str(e), "box": e.box})
+        except Exception as e:
+            print("Checking failed:", type(e).__name__)  # never the message, which could hold the text
+            self.reply_json(500, {"error": "The checker couldn't read this. Try a simpler line."})
 
     def reply_json(self, status, data):
         self.reply(status, json.dumps(data).encode(), "application/json")

@@ -17,7 +17,8 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - The checker's rule: anything code can't account for blocks the sentence. In `words.py`, only join words that mean the same thing to a patient.
 - `accuracy_cases.json` holds the expected answers for `test_accuracy.py`. Never change one to get a better score. `test_generated.py` catches rules that are too strict or too loose; run it after touching `words.py`.
 - `KNOWN_MISS` in `test_accuracy.py` is the example of a miss on the page and in the README. If the checker learns to catch it, change all three.
-- `challenge.py` takes choice numbers only, never text. Keep it that way: it is not a paste box. The page and README say none of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
+- `challenge.py` takes choice numbers only, never text. Keep it that way: typed text belongs in `own_text.py`. The page and README say none of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
+- `own_text.py` is "Try your own text", the one place that takes typed text. It runs the checker only: never send that text to a model, save it, print it or put it in an address. It turns away what `checker.py` can't judge, such as two instructions, a heading, other alphabets or a very long word (which can hang the checker). Keep those limits before the checker. `test_own_text.py` covers them, the server route, and that the page's limits and examples match.
 - `test_notes.json` has three synthetic notes with the expected result, and four wrong sentences the checker must reject. Matching numbers alone won't catch every omission (see note-2).
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 
@@ -31,6 +32,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
+- `components/check-result.tsx` shows the result for both checker sections. Buttons use the `pill` and `arrow` styles in `index.css`; their states are listed in `DESIGN.md`.
 - Motion rules are in `DESIGN.md`: shapes move, words don't. `sweep.tsx` covers the demo when the note changes, and `App.tsx` holds the old answer until it is covered. `COVERED_MS` must match the `sweep` animation in `index.css`.
 - `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with.
 - `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
@@ -39,7 +41,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.
 
 ## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)
-- Free tier inputs may be used by Google and read by reviewers: synthetic notes only. Public demo offers samples only, no paste box.
+- Free tier inputs may be used by Google and read by reviewers: synthetic notes only. The AI reads only the samples. "Try your own text" is the one text box, and it never reaches Gemini.
 - No clinical use or medical advice: label it a reading demo.
 - Users in EEA/UK/Switzerland require the paid tier: enable billing or keep the demo to video and repo.
 - Developer must be 18+, app not aimed at under-18s.

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react"
 
-import { Mark } from "@/components/mark"
-import { Marked } from "@/components/marked"
+import { CheckResult } from "@/components/check-result"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { getAttempt, type Attempt } from "@/lib/api"
-import { explainProblems } from "@/lib/evidence"
 
 /**
  * Shape: a form. Each part of the sentence on the left, its set choices on the right, and the result underneath.
@@ -68,56 +66,8 @@ export function Challenge() {
         )}
       </div>
 
-      {attempt && !error && <Result attempt={attempt} />}
-    </section>
-  )
-}
-
-function Result({ attempt: { line, sentence, problems, differences } }: { attempt: Attempt }) {
-  const passed = problems.length === 0
-  const fooled = passed && differences.length > 0
-  const { reasons, inNote, inSentence } = explainProblems(problems)
-  const verdict = fooled ? "Passed, but it's wrong" : passed ? "Passed" : "Blocked"
-  const bad = fooled || !passed
-
-  return (
-    <>
-      <p role="status" className="sr-only">{`${verdict}. ${fooled ? differences.join(" ") : reasons.join(" ")}`}</p>
       {/* On small screens the choices are taller than the screen, so the answer stays in view at the bottom. */}
-      <p
-        aria-hidden
-        className={`sticky bottom-0 z-10 border-y-2 border-foreground px-side py-3 text-[1.375rem] leading-tight font-extrabold split:hidden ${bad ? "bg-blocked-bg text-blocked" : "bg-paper"}`}
-      >
-        {verdict}
-      </p>
-      <div className="copy split:mt-10">
-        <div className="bg-note px-side py-4 split:py-6 split:pr-8">
-          <p className="text-soft">The note says</p>
-          <p className="mt-1 font-mono leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
-        </div>
-        <div className="max-split:hidden"><Mark key={sentence} status={passed ? "passed" : "blocked"} joined lit={false} draw /></div>
-        <div className={`px-side py-5 split:min-h-60 split:pl-8 ${bad ? "bg-blocked-bg" : ""}`}>
-          {fooled && (
-            <>
-              <p className="text-plain font-bold text-blocked max-split:hidden">You fooled the checker</p>
-              <p className="text-lg font-bold text-blocked split:hidden">You fooled the checker.</p>
-              <p className="mt-2 max-w-[58ch] text-lg">
-                {differences.join(" ")} The checker missed it. That's why the note's own line
-                always stays beside the plain one.
-              </p>
-            </>
-          )}
-          {!passed && <p className="max-w-[58ch] text-lg font-semibold">{reasons.join(" ")}</p>}
-          <p className={`${bad ? "mt-4" : ""} text-soft`}>Your test sentence, not advice:</p>
-          {bad ? (
-            <p className="mt-1 max-w-[58ch]">
-              <s className="decoration-blocked"><Marked text={sentence} find={inSentence} className="font-bold text-blocked" /></s>
-            </p>
-          ) : (
-            <p className="mt-1 max-w-[44ch] text-plain font-medium text-pretty">{sentence}</p>
-          )}
-        </div>
-      </div>
-    </>
+      {attempt && !error && <CheckResult {...attempt} label="Your test sentence, not advice:" sticky />}
+    </section>
   )
 }

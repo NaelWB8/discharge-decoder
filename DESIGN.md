@@ -50,6 +50,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
     before the line, in red.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
+  - Try your own text: a note box and a plain box, side by side as in the demo, with the result underneath in the same
+    columns. The request to use made-up text comes before the boxes. Editing a box removes the old result, because it no
+    longer describes the text. A sentence that passes always says this doesn't mean it is safe to follow.
   - Try to fool the checker: a form with set choices and no text box. The result underneath uses the same note, margin and
     plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
     On small screens the result word stays at the bottom of the screen while choosing.
@@ -83,7 +86,8 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 | Yellow | `#ffe680` | Source highlights and dates worked out by code. Nothing else |
 | Red | `#a3271c`, `#fcefed` behind it | Blocked or skipped items, warnings and errors. Nothing else |
 
-- Things you can press have a 2px ink outline or an underline. The chosen one is filled with ink.
+- Things you can press are pills with a 2px ink outline, or have an underline. The main button of a section, and the
+  chosen one of several, are filled with ink.
 - A source highlight marks words in the note that a blocked sentence got wrong or left out.
 - While a sentence is hovered, tapped or focused, its whole source line turns yellow and is underlined. Words behind a
   block are then bold with a thicker underline, so they still stand out.
@@ -97,14 +101,15 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - Text contrast is at least 4.5:1.
 
 ## Type
-Atkinson Hyperlegible Next for everything the site says. It was drawn for readers with low vision. Atkinson Hyperlegible
-Mono only for the hospital's words.
+Geist for everything the site says. Geist Mono only for the hospital's words, including the note box in "Try your own
+text". Geist's 0 and O look almost the same, so its slashed zero (`ss09`) and its capital I with bars (`ss05`) are always on.
+Smaller copies of the font leave these out. `geist.woff2` is the full file from Vercel's `geist` package: keep it.
 
 | Role | Size | Weight, line height |
 |---|---|---|
 | Opening shorthand | 18% of the width on phones, up to 120px | 600, 1 |
-| Headline | 40 to 72px | 700, 1.05 |
-| Section heading | 32 to 48px | 700, 1.1 |
+| Headline | 40 to 72px | 700, 1.05, letters 3% closer |
+| Section heading | 32 to 48px | 700, 1.05, letters 3% closer |
 | Plain sentence | 24 to 28px | 500, 1.3 |
 | Group heading | 24px | 700, 1.3 |
 | Body, notes, labels, buttons | 18 to 20px | 400 to 600, 1.55 |
@@ -116,12 +121,24 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 ## Space and corners
 - Steps: 4, 8, 12, 16, 24, 32, 48, 96px.
 - Rows have 24px above and below, 16px on phones. Sections are 96px apart, 64px on phones.
-- Everything is square, except the switch. Buttons are at least 48px tall.
+- Everything is square, except the switch and the buttons, which are pills. Buttons are at least 48px tall.
+
+## Buttons
+| State | What it looks like |
+|---|---|
+| Hover | Outlined pills fill with ink from the left. Filled ones turn a little lighter. An arrow slides 5px. The label stays still |
+| Focus | A 3px blue outline |
+| Pressed | The whole button is 3% smaller while held |
+| Loading | After 0.2s the label says what is happening, such as "Checking…". More clicks do nothing |
+| Not available | Grey label, but it can still be reached with the keyboard |
+
+Every button does something. "Clear both boxes" is not available while both are empty.
 
 ## Motion
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
 rolls or changes size. Movement answers a click, a hover or scrolling. The title page is the only thing that plays by itself.
-The idea of columns came from mirkoromanelli.com. The code, colours and layout are this project's own.
+The idea of columns came from mirkoromanelli.com. The pills, sliding arrows, tight headings and stepped title were
+inspired by verseatile.live. The code, colours and layout are this project's own.
 
 - Title page: dark columns open on the title once, in about 1.3s. Scrolling then brings the demo up over it, and its top
   edge rises in columns.
@@ -129,9 +146,9 @@ The idea of columns came from mirkoromanelli.com. The code, colours and layout a
   lines, 0.8s each. The request starts at once, and the counts above are never covered.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
 - Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
-- Try to fool the checker: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
+- Both checker sections: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
   the start.
-- Buttons fill from the left on hover.
+- Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.
 - Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.
 - Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.
 - Opening: scrolling to it runs a dark stretch down the short lines joining the shorthand to its meaning.
@@ -145,7 +162,8 @@ The idea of columns came from mirkoromanelli.com. The code, colours and layout a
 - Short, plain sentences. Say who wrote what: the note, the AI, or code.
 - Planted mistakes are always labelled as planted. The label goes with the wrong sentence, never directly above the
   note's own words, where it could seem to describe them. A blocked or skipped line still shows the note's own wording.
-- "Passed" means quotes, numbers and key words matched. Never write "correct", "safe" or "verified".
+- "Passed" means quotes, numbers and key words matched. Never write "correct", "safe" or "verified", except to
+  say that a pass doesn't mean a sentence is safe to follow.
 
 ## Avoid
 Default shadcn/ui look, text under 18px, pale grey text, rounded cards, cards inside cards, shadows, gradients, glow,

@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/arrow"
 import { Columns } from "@/components/sweep"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -13,17 +14,15 @@ export function Intro() {
           <p className="max-w-[17ch] text-section font-semibold text-balance">Hospital discharge notes in plain language</p>
           <a
             href="#demo"
-            className={buttonVariants({ variant: "plain" })}
+            className={buttonVariants()}
             // Tabbing back here when the demo is on top would leave the focus hidden underneath it.
             onFocus={() => scrollY > 0 && scrollTo({ top: 0, behavior: "instant" })}
           >
             See a note decoded
-            <svg aria-hidden viewBox="0 0 16 16" fill="none" className="size-4 stroke-current" strokeWidth={2}>
-              <path d="M8 1V14M2 8.5L8 14.5L14 8.5" />
-            </svg>
+            <Arrow down />
           </a>
         </div>
-        <h1 className="text-title font-bold whitespace-nowrap">Discharge <br />Decoder</h1>
+        <h1 className="-ml-[0.06em] text-title font-semibold whitespace-nowrap">Discharge <br /><span className="block split:text-right">Decoder</span></h1>
         <Columns className="title-column" />
       </div>
     </header>
