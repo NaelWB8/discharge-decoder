@@ -1,7 +1,7 @@
 """Local web app: .venv/bin/python app.py, then open http://localhost:8765
 
-The page is the built frontend in frontend/dist. The older single-file page stays at
-/classic, and takes over at / if the build is missing.
+The home page is at / and the live demo at /demo. Both are the built frontend in frontend/dist.
+The older single-file page stays at /classic, and takes over if the build is missing.
 
 The AI reads the three sample notes, and whatever is typed in "Decode your own note". Free-tier
 Gemini inputs may be read by Google's reviewers, so the page asks for made-up notes. A typed note
@@ -65,6 +65,8 @@ def read_note(note_id, fresh=False, plant=False, tell=None):
     """tell() hears of each stage as it happens. A saved answer has none."""
     note = NOTES[note_id]
     if fresh or note_id not in cache:
+        if tell:
+            tell("received", lines=sum(1 for line in note["text"].splitlines() if line.strip()))
         live = {"tell": tell, "ask": partial(extract, tell=tell), "ask_again": partial(extract_again, tell=tell)} if tell else {}
         cache[note_id] = read(note["text"], **live)
     extracted = cache[note_id]
@@ -132,7 +134,7 @@ def built_file(url_path):
     """
     files = {"/" + p.relative_to(DIST).as_posix(): p for p in DIST.rglob("*")
              if p.suffix in CONTENT_TYPES and p.is_file() and not p.is_symlink()}
-    return files.get("/index.html" if url_path == "/" else url_path)
+    return files.get("/index.html" if url_path in ("/", "/demo") else url_path)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -142,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
         built = built_file(url.path)
         if built:
             self.reply(200, built.read_bytes(), CONTENT_TYPES[built.suffix])
-        elif url.path in ("/", "/classic"):
+        elif url.path in ("/", "/demo", "/classic"):
             self.reply(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif url.path == "/api/notes":
             self.reply_json(200, [{"id": n["id"], "title": TITLES.get(n["id"], n["id"]),
@@ -161,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
             if note_id not in NOTES:
                 return self.reply_json(404, {"error": "No such sample note."})
             # If the page moves on, the answer is still finished and kept for when it comes back.
-            self.stream(lambda tell: {"reading": read_note(note_id, "fresh" in query, "plant" in query, tell)}, finish=True)
+            self.stream(lambda tell: {"reading": read_note(note_id, "fresh" in query, "plant" in query, tell)}, finish=True, saved=lambda: note_id in cache)
         elif url.path == "/api/try":
             pick = parse(query.get("pick", ["0,0,0,0"])[0])
             if pick is None:
@@ -206,10 +208,11 @@ class Handler(BaseHTTPRequestHandler):
             return {"lines": note.splitlines(), "reading": for_the_page(note, result, answer["model"])}
         self.stream(work)
 
-    def stream(self, work, finish=False):
+    def stream(self, work, finish=False, saved=lambda: False):
         """One line of JSON for each thing that happens, sent the moment it happens. The last is "done" or "failed".
 
-        work(tell) returns what goes with "done". If the page stops listening, work stops too, unless finish is set."""
+        work(tell) returns what goes with "done". If the page stops listening, work stops too, unless finish is set.
+        saved() says whether "failed" can offer the last answer to this note."""
         def tell(stage, **details):
             try:
                 self.wfile.write(json.dumps({"stage": stage, **details}).encode() + b"\n")
@@ -231,7 +234,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 # The message could hold a typed note, so it is printed for the samples only.
                 print("Reading failed:", type(e).__name__, e if finish else "")
-                tell("failed", error=why_it_failed(e))
+                tell("failed", error=why_it_failed(e), saved=saved())
         except Gone:
             print("Stopped: the page is no longer waiting.")
 

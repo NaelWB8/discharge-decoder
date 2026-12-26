@@ -23,12 +23,14 @@ These studies didn't test Discharge Decoder.
 For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days."
 
 - **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two, down to single words: pick "3 times a day" and `TID` lights up.
-- **Blocked sentences stay visible:** you see the note's own words and the reason for the block.
+- **Blocked sentences stay visible:** you see the note's own words and the reason for the block. "Blocked only" hides the lines that passed.
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **How it works:** follow one line through four steps, from the note to the verdict. Switch between a matching sentence and a planted mistake, and the real checker decides each time.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
+- **To ask about:** a list for your pharmacist or clinic, made by code from what was blocked, what was skipped and what the note leaves out. You can print it.
 - **Google Calendar:** add follow-up dates and regular medicines, such as "3 times a day for 5 days". You choose the clock times, because the note doesn't give them. Medicines taken only if needed can't be added.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
+- **Live demo:** its own page, one step at a time: choose a note, decode it, read the result, then see the next steps. A short pop-up guide explains each step.
 - **Decode your own note:** type or paste a whole made-up note and get the same result as the samples. The text is sent to Google Gemini. The app doesn't save it.
 - **Live steps:** while Gemini works, the page shows what is really happening, such as which model is busy and which is being tried next. A step lights up only when the server reports it.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
@@ -115,7 +117,7 @@ On Windows:
 .venv\Scripts\python app.py
 ```
 
-Then open http://localhost:8765. To stop the app, press Ctrl+C in the same window.
+Then open http://localhost:8765 and press "Start the live demo". To stop the app, press Ctrl+C in the same window.
 
 The built page is included, so you don't need Node. If the first Gemini model is busy, the app tries two others. The page names the model that answered.
 

@@ -40,7 +40,7 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
   const filled = slots.every(Boolean) && Boolean(first)
   const repeated = new Set(slots.filter(Boolean)).size < slots.filter(Boolean).length
   const ready = filled && !repeated ? [...slots].sort() : null
-  const field = "mt-1 block min-h-12 border-2 rounded-full border-foreground bg-paper px-5 text-lg"
+  const field = "mt-1 block min-h-12 max-w-full border-2 rounded-full border-foreground bg-paper px-5 text-lg"
 
   return (
     <div className="mt-4">

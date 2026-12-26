@@ -3,9 +3,11 @@ import contextlib
 import http.client
 import io
 import json
+import re
 import threading
 
 import app
+from checker import check
 
 failures = []
 
@@ -49,7 +51,35 @@ for label, error, words in [
     ("another fault", ValueError("something else"), "The AI did not answer."),
 ]:
     expect(label, page_says(error).startswith(words), True)
+
+
+def page(address):
+    link = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+    link.request("GET", address)
+    reply = link.getresponse()
+    body = reply.read().decode()
+    link.close()
+    return reply.status, body
+
+
+# The home page and the live demo are one built file. The page looks at the address to choose.
+home = page("/")
+expect("the home page", (home[0], '<div id="root">' in home[1]), (200, True))
+expect("the live demo page", page("/demo"), home)
+expect("the live demo page with the guide", page("/demo?guide=1"), home)
+expect("the older page is still there", page("/classic")[1] == (app.HERE / "index.html").read_text(encoding="utf-8"), True)
+expect("no other page", page("/demo/x")[0], 404)
+built, app.DIST = app.DIST, app.HERE / "no-build"
+expect("without a build, the older page stands in", page("/demo"), page("/classic"))
+app.DIST = built
 server.shutdown()
+
+# The line in the home page's "live demo" panel says "Passed", so the real checker has to pass it.
+examples = (app.HERE / "frontend/src/lib/examples.ts").read_text(encoding="utf-8")
+quote, plain = re.search(r'PREVIEW = \{\s*note: "(.+)",\s*plain: "(.+)",', examples).groups()
+item = {"name": "Omeprazole", "action": "take", "quote": quote, "plain": plain}
+result = check(app.NOTES["note-3-gaps"]["text"], {"medicines": [item], "follow_ups": [], "warnings": []})
+expect("the line in the panel passes", (len(result["accepted"]["medicines"]), result["rejected"]), (1, []))
 
 if failures:
     print("\n".join(failures))

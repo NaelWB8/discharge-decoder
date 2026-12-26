@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { DECODED, DISCHARGED, FOLLOW_UP_DAYS, OPENING, PLANTED, daysBetween } from "./examples.ts"
+import { DECODED, DISCHARGED, FOLLOW_UP_DAYS, OPENING, PLANTED, PREVIEW, daysBetween } from "./examples.ts"
 
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8"))
 
@@ -36,4 +36,10 @@ test("the opening phrase is in the sample note, and its plain version is what th
 test("the decoded line on the title page is in the sample note", () => {
   const note = file.notes.find((n: { id: string }) => n.id === "note-2-jargon")
   assert.ok(note.text.includes(DECODED.note))
+})
+
+test("both lines in the live demo panel are from one sample note", () => {
+  const note = file.notes.find((n: { id: string }) => n.id === "note-3-gaps")
+  assert.ok(note.text.includes(PREVIEW.note))
+  assert.ok(note.text.includes(PREVIEW.blocked.note))
 })

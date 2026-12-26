@@ -2,10 +2,9 @@ import { useEffect, useState } from "react"
 
 const LINKS = [
   ["about", "What this is"],
+  ["demo", "Live demo"],
   ["how", "How it works"],
-  ["next", "Next steps"],
   ["try", "Fool the checker"],
-  ["own", "Your note"],
   ["mistakes", "Mistakes"],
   ["dates", "Dates"],
   ["limits", "Limits"],

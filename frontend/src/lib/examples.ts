@@ -47,6 +47,13 @@ export const DECODED = {
   plain: "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days.",
 }
 
+// The two lines in the "live demo" panel, both from note-3-gaps. test_app.py runs the checker on the first.
+export const PREVIEW = {
+  note: "Omeprazole 20 mg PO once daily before breakfast x 14 days.",
+  plain: "Take omeprazole 20 mg by mouth once a day before breakfast for 14 days.",
+  blocked: PLANTED[2],
+}
+
 // Shown at the top of the page: each piece of shorthand with its meaning. The phrase is from note-2-jargon.
 const PARTS = [
   { short: "PO", means: "by mouth" },

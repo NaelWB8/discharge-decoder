@@ -1,6 +1,3 @@
-/** How long the columns take to cover everything. Must match the sweep animation in index.css. */
-export const COVERED_MS = 500
-
 export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 const COLUMNS = Array.from({ length: 12 }, (_, i) => i)
@@ -15,9 +12,6 @@ export function Columns({ className }: { className: string }) {
     </div>
   )
 }
-
-/** Columns close over the old note and open on the new one. The words underneath never move. */
-export const Sweep = () => <Columns className="sweep-column" />
 
 /**
  * An edge that moves in columns with the scroll. "band-edge" opens the dark band and only covers empty space.

@@ -96,7 +96,7 @@ export type Update =
   | { stage: "second_failed" }
   | { stage: "second_checked" }
   | { stage: "done"; /** Only for a typed note. */ lines?: string[]; reading: Reading }
-  | { stage: "failed"; error: string }
+  | { stage: "failed"; error: string; /** app.py still has the last answer to this sample. */ saved?: boolean }
 
 // extract.py can try three models for about 20 seconds each, then ask one of them again.
 const LONGEST = 100_000
@@ -132,11 +132,12 @@ async function follow(url: string, onUpdate: (update: Update) => void, init: Req
   if (!ended) throw new Error(UNREACHABLE)
 }
 
-export function readSample(noteId: string, plant: boolean, fresh: boolean, onUpdate: (update: Update) => void) {
+/** Asks Gemini again if "fresh". Otherwise app.py may send the answer it saved, and then the only update is "done". */
+export function readSample(noteId: string, plant: boolean, fresh: boolean, onUpdate: (update: Update) => void, left: AbortSignal) {
   const query = new URLSearchParams({ note: noteId })
   if (plant) query.set("plant", "1")
   if (fresh) query.set("fresh", "1")
-  return follow(`/api/live?${query}`, onUpdate)
+  return follow(`/api/live?${query}`, onUpdate, {}, left)
 }
 
 /** The note goes in the body, never the address, so it stays out of the browser's history and the terminal. */

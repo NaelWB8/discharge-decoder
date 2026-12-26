@@ -216,16 +216,6 @@
   text-underline-offset: 0.22em;
 }
 
-/* Appears only if the wait is noticeable, so a quick answer doesn't flash. No shimmer: nothing is measured. */
-@utility placeholder {
-  animation: placeholder-in 1ms 250ms both;
-}
-@keyframes placeholder-in {
-  from {
-    visibility: hidden;
-  }
-}
-
 /* Shorthand, and the plain words that replace it. */
 @utility same {
   text-decoration: underline 2px var(--join);
@@ -289,36 +279,6 @@
 /* Motion. One rule for all of it: shapes and lines move, words don't. */
 @theme {
   --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* COVERED_MS in sweep.tsx: the last column has closed (11 x 18 + 280 = 478ms) and the first hasn't opened (528ms). */
-@utility sweep-column {
-  background: var(--note);
-  transform: scaleX(0);
-  @media (prefers-reduced-motion: no-preference) {
-    animation: sweep 800ms calc(var(--turn) * 18ms) both;
-  }
-}
-@keyframes sweep {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left;
-    animation-timing-function: var(--ease-sweep);
-  }
-  35% {
-    transform: scaleX(1.03);
-    transform-origin: left;
-  }
-  35.1%,
-  66% {
-    transform: scaleX(1.03);
-    transform-origin: right;
-    animation-timing-function: var(--ease-sweep);
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
 }
 
 /* The details panel. */
@@ -456,7 +416,7 @@
   }
   @media (hover: hover) {
     :hover:not([data-disabled]) > & {
-      translate: var(--slide, 5px 0);
+      translate: 5px 0;
     }
   }
 }
@@ -600,5 +560,55 @@
 @keyframes rise {
   to {
     clip-path: inset(0 0 0 round 1.5rem 1.5rem 0 0);
+  }
+}
+
+/* The guide puts this ring around the part it describes. On phones a blocked line is one box, so the ring goes around all of it. */
+[data-guiding="notes"] [data-guide="notes"],
+[data-guiding="decode"] [data-guide="decode"],
+[data-guiding="steps"] [data-guide="steps"],
+[data-guiding="ask"] [data-guide="ask"] {
+  outline: 4px solid var(--focus);
+  outline-offset: 6px;
+}
+[data-guiding="problem"] [data-guide-panel]:not(.invisible) {
+  @variant split {
+    outline: 4px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+[data-guiding="problem"] [data-guide="problem"]:not(:has(.invisible)) {
+  @variant max-split {
+    outline: 4px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+/* A printed page keeps its red bars and highlights, and shows every line even if they were still appearing. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root {
+    --side: 1.75rem;
+    print-color-adjust: exact;
+  }
+  html {
+    font-size: 88.9%; /* 18px becomes 12 points */
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .copy .invisible {
+    visibility: visible;
+  }
+  body {
+    background: none;
+  }
+  [data-guiding] * {
+    outline: none !important;
   }
 }

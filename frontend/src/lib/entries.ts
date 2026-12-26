@@ -100,14 +100,13 @@ export function toDemo(note: Note, reading: Reading) {
 }
 
 /** The same lines in time order. Dates and gaps come from timeline.py, not from the AI. */
-export function toTimeline({ groups }: ReturnType<typeof toDemo>, reading: Reading) {
+export function toTimeline({ groups }: ReturnType<typeof toDemo>) {
   const of = (kind: Kind | null) => groups.flatMap((g) => g.entries).filter((e) => e.kind === kind)
   return {
     now: of("medicines"),
     dated: of("follow_ups").sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999")),
     help: of("warnings"),
     skipped: of(null),
-    missing: [...new Set(reading.timeline.missing.map((m) => m.text))],
   }
 }
 
@@ -115,6 +114,12 @@ export function count({ accepted, rejected, skipped }: Reading) {
   const passed = Object.values(accepted).flat()
   const planted = [...passed, ...rejected.map((r) => r.item)].filter((i) => i.planted).length
   return { passed: passed.length, blocked: rejected.length, skipped: skipped.length, planted }
+}
+
+/** Gemini wrote no sentence at all, so there is nothing to check, only the note itself to show. */
+export function isEmpty(reading: Reading) {
+  const { passed, blocked } = count(reading)
+  return passed + blocked === 0
 }
 
 /** The counts as one sentence, for screen readers. */
@@ -140,13 +145,17 @@ export function countChanged(before: Reading, after: Reading) {
   return Math.max(added, gone)
 }
 
-export type Renewed = { at: string; seconds: number; /** Null if there was nothing to compare with. */ changed: number | null }
+/** Shown when the same note is decoded again, because a new answer often says the same thing. */
+export function sayChanged(changed: number) {
+  if (changed === 0) return "The wording is the same as last time. The AI is told to stay close to the note's own words."
+  return `${changed === 1 ? "1 sentence is" : `${changed} sentences are`} worded differently from last time.`
+}
 
-/** Shown after "Ask the AI again", because a new answer often says the same thing. */
-export function sayRenewed(model: string, { at, seconds, changed }: Renewed) {
-  const took = seconds < 1 ? "less than a second" : seconds < 1.5 ? "1 second" : `${Math.round(seconds)} seconds`
-  const start = `New answer from ${model} at ${at}, after ${took}.`
-  if (changed === null) return start
-  if (changed === 0) return `${start} The wording is the same as before. The AI is told to stay close to the note's own words.`
-  return `${start} ${changed === 1 ? "1 sentence is" : `${changed} sentences are`} worded differently from before.`
+export type Ask = { key: string; status: "blocked" | "skipped"; source: string; planted: boolean }
+
+/** What to ask a pharmacist or clinic about. Only what was blocked, what was skipped and what timeline.py says is missing. */
+export function toAsk({ groups }: ReturnType<typeof toDemo>, reading: Reading) {
+  const lines = groups.flatMap((g) => g.entries).flatMap((e): Ask[] =>
+    e.status === "passed" ? [] : [{ key: e.key, status: e.status, source: e.source, planted: e.planted }])
+  return { lines, missing: [...new Set(reading.timeline.missing.map((m) => m.text))] }
 }

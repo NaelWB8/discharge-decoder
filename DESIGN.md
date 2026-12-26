@@ -38,10 +38,12 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 
 ## Opening
 - PO, TID and x 5 days, each with its meaning directly underneath. After the title page this is the largest text. The words are fixed in `examples.ts` and never come from the AI.
-- At 1440 x 900 the first blocked line shows as soon as the button on the title page has been followed.
 
 ## Layout
-- The demo follows straight after the opening. The button on the title page goes to it.
+- Two pages. The home page explains the idea and has everything that needs no AI. The live demo page is the only one that asks
+  Gemini anything, and it shows one step at a time, so nobody has to scroll past what they aren't using.
+- On the home page a dark panel follows the opening and leads to the live demo. One marigold button starts it with the guide,
+  and one plain button starts it with your own note chosen. Its two example lines are fixed words, never an answer from the AI.
 - Wide screens, from 900px: note, margin and plain language, about 4:1:6. The margin is never under 8rem, so "Blocked"
   and "Skipped" fit. No shadows.
 - Panels reach a little past the text inside them (`panel` in `index.css`), so the text still lines up with the page edge.
@@ -53,22 +55,11 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - The counts come first, then the lines. The patient's details move to the end of the note.
 - Under 900px each entry is one stack that starts with the note line. Passed: plain sentence, then mark. Blocked or
   skipped: the status word comes first. A reason is never hidden behind a tap.
-- On small screens "Ask the AI again" sits below the note, and pressing it moves back up to the result.
 - Lower sections use the same columns but each has its own shape:
   - How it works: one line followed through four steps, The note, Gemini rewrites it, Python checks it and The verdict,
     with an arrow from each to the next. Side by side from 1152px, stacked below that. The Python step is the only dark
     one, because code makes the verdict. The verdict and reasons come from the checker each time, never from the page.
-  - Next steps: one line running down the margin through time, with the day on the left and the step on the right. Solid
-    leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
-    before the line, in red. A follow-up with a date has a Google Calendar button. A regular medicine has one that opens a
-    small form under it. The time boxes start empty, because the note gives no clock times. A medicine taken only if needed
-    says why it has no button.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
-  - Decode your own note: one wide note box, then the same result and next steps as the samples, in the same columns. The
-    request to use a made-up note, and that Google gets the text, come before the box. Then five live steps, like those in
-    How it works: Your note, Asking Gemini, Gemini answered, Python checks each line and Verdict. Side by side from 1280px,
-    stacked below that. They stay on the page afterwards, with the time Gemini took. The result keeps its own copy of the
-    note, so changing the box doesn't change it. With no clear discharge date it says that no dates were worked out.
   - Try to fool the checker: a form with set choices and no text box. The result underneath uses the same note, margin and
     plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
     On small screens the result word stays at the bottom of the screen while choosing.
@@ -76,6 +67,38 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
   - The AI's own mistake: a dark panel.
   - Dates: a calendar.
   - Limits: each limit on the left, what it means on the right.
+
+## Live demo page
+- The notice first, then a bar with "Live demo", "Guide" and "Back to home". It opens in the same tab.
+- Four steps: Choose a note, Decode, Result, Next steps. Wide screens show four pills: the current one is dark, reached ones
+  are green and can be pressed, and the rest have a dashed outline. Phones show "Step 2 of 4" and a bar in four parts, and use
+  the buttons on the page. The browser's Back button goes back one step.
+- Nothing is sent to Gemini until "Decode this note" is pressed. Picking another note, or changing the text, locks the later
+  steps, because the result no longer belongs to what is chosen.
+- Choose a note: three green cards for the invented notes and a white one for your own. The chosen one has a thick outline and
+  the word "Chosen". The request to use a made-up note, and that Google gets the text, come before the box.
+- Decode: five live steps, like those in How it works: The note, Asking Gemini, Gemini answered, Python checks each line and
+  Verdict. Side by side from 1280px, stacked below that. What is happening now, "Stop" and "See the result" stay above them. The
+  result never opens by itself.
+- Result: the title is the count, such as "3 passed, 1 blocked". "Blocked only" hides the lines that passed and says how many
+  it hid. It appears only if something was blocked or skipped.
+- Next steps: one line running down through time. Solid leads to a date worked out by code. Dashed, with a hollow dot, means
+  the note gives no clear date. Skipped lines come before the line, in red. A follow-up with a date has a Google Calendar
+  button. A regular medicine has one that opens a small form under it. The time boxes start empty, because the note gives no
+  clock times. A medicine taken only if needed says why it has no button.
+- To ask about: a list beside the line, made by code from what was blocked, what was skipped and what the note leaves out. It
+  uses the note's own words, never the AI's wrong sentence, and adds no advice.
+- With no clear discharge date the page says that no dates were worked out.
+- Print: 12 point text on white, with the notice at the top and no buttons. Lines and boxes aren't split over two sheets. The
+  counts are printed as plain numbers, so paper never catches one while it rolls.
+
+## Guide
+- Five short cards with Next, Back and "Skip guide". It opens from "Start the live demo" and from "Guide" in the bar.
+- A dark card in the corner, or along the bottom on phones. A blue ring marks the part it describes, and the page scrolls just
+  far enough that the card doesn't cover it. The page stays usable, so it isn't a modal.
+- It never moves on by itself. It follows along when another step is opened. A card about something that isn't there yet says so.
+- Escape closes it. The focus then goes to "Guide" in the bar.
+- On dark panels the focus outline is white, because blue on dark green can't be seen.
 
 ## Details panel
 - Selecting a sentence opens a shadcn/ui Sheet: from the right on wide screens, from the bottom on phones.
@@ -85,18 +108,17 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - A blocked or skipped line shows the note's own words on the plain side too, in monospace.
 
 ## Waiting and errors
-- While waiting, show the real note, and where the plain version will be, what is really happening: "Gemini reads", "Code
-  checks", and "Second try" only if there is one. Each step changes only when `app.py` reports it, never on a timer. No
-  shimmer, progress bar or percentage. The seconds shown are the real time since the request was sent. Say that there is
-  nothing to type: earlier empty bars looked like boxes. The words appear only after 250ms.
-- Afterwards a line beside the counts says how long Gemini and the check took. A saved answer has no such line.
+- While waiting, show what is really happening. Each step changes only when `app.py` reports it, never on a timer. No shimmer,
+  progress bar or percentage. The seconds shown are the real time since the request was sent.
+- Afterwards a line under the counts says which model answered, and how long Gemini and the check took.
 - A step that hasn't happened has a dashed outline, softer text and the words "Not yet". The one under way has a thick
   outline and "Happening now", a finished one says "Done", and one that failed is red and says "Stopped here" and why.
   Words and outlines say it as well as colour, and the softer text still has 4.5:1 contrast.
 - If the key is missing or refused, or a package isn't installed, the error says so. Waiting wouldn't help.
-- After "Ask the AI again", a line beside the counts says which model answered, when, how long it took, and whether the
-  wording changed. Without it, the same words coming back look as if nothing happened.
-- Old counts are hidden while waiting. An error replaces them, says what is still on screen, and offers "Try again".
+- After "Ask the AI again", a line says whether the wording changed. Without it, the same words coming back look as if nothing
+  happened.
+- If Gemini doesn't answer, the steps stop where it happened and say why, with "Try again". If `app.py` still has an earlier
+  answer to that sample, "Show the last answer" opens it, and the result says that it is an earlier one.
 
 ## Colour
 | Name | Value | Use |
@@ -169,11 +191,11 @@ rolls or changes size. Movement answers a click, a hover, a new answer or scroll
 The idea of columns came from mirkoromanelli.com. The pills, sliding arrows, tight headings and stepped title were
 inspired by verseatile.live. The code, colours and layout are this project's own.
 
-- Title page: dark columns open on the title once, in about 1.3s. Scrolling then brings the demo up over it, and its top
-  edge rises in round-topped columns.
-- New note, planted switch or "Ask the AI again": green columns close over the demo from the left and open on the new
-  lines, 0.8s each. The request starts at once, and the counts above are never covered. The lines from the note are then drawn
-  one after another, and the red bars land last. "Passed" and "Blocked" are there from the start.
+- Title page: dark columns open on the title once, in about 1.3s. Scrolling then brings the rest of the page up over it, and
+  its top edge rises in round-topped columns.
+- A new result: the verdicts are all in before any is shown, and the page says so. They then appear one by one, each in the
+  place already kept for it, so nothing moves. Each line from the note is drawn as its verdict appears. Going back to a result
+  shows everything at once.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
 - Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
 - How it works: the three arrows are drawn in order when the sentence changes. The words are there from the start.
@@ -181,13 +203,11 @@ inspired by verseatile.live. The code, colours and layout are this project's own
   the start.
 - Live steps: when a step is reported done, a slanted band of light crosses its box once, behind the words, and the arrow to
   the next one is drawn. It is a flat shape, with no glow. If several finish together, the bands follow one another.
-- Decode your own note: the check is over before any verdict is shown, and the page says so. The verdicts then appear one by
-  one, each in the place already kept for it, so nothing moves.
 - Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.
 - Scrolling draws the line in Next steps, and opens the top edge of the dark panel in columns. Neither covers any words.
 - Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.
 - Opening: scrolling to it runs a dark stretch down the short lines joining the shorthand to its meaning.
-- Only the passed and blocked counts roll (NumberFlow, 300ms). Screen readers get the final numbers only.
+- Only the counts in the title of a new result roll, once, from 0 (NumberFlow, 300ms). Screen readers get the final numbers only.
 - With reduced motion all of this is off and everything appears at once. Browsers without scroll-driven animation show the
   finished state.
 - Left out on purpose: a custom cursor, buttons that pull towards the pointer, blurred text and a loading screen. They make

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import test from "node:test"
 
 import type { Item, Note, Reading } from "./api.ts"
-import { count, summary, tidy, toDemo, toTimeline, countChanged, sayRenewed } from "./entries.ts"
+import { count, summary, tidy, toDemo, toTimeline, countChanged, isEmpty, sayChanged, toAsk } from "./entries.ts"
 
 type TestNote = { id: string; text: string }
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8")) as { notes: TestNote[] }
@@ -64,13 +64,11 @@ test("the timeline keeps every line, sorts dates and puts undated follow-ups las
       follow_ups: [item([8], "See your GP.", { timing: "none" }), item([7], "Scan.", { date: "2026-12-30", timing: "date" })] },
     rejected: [{ kind: "medicines", item: item([5], "Take ibuprofen.", { action: "stop", planted: true }), problems: ["Left out 'stop'."] }],
     skipped: ["Return to ED if black stools or vomiting blood."],
-    timeline: { dated: [], missing: [{ code: "a", text: "No date." }, { code: "a", text: "No date." }] },
   })
   const demo = toDemo(n, r)
-  const t = toTimeline(demo, r)
+  const t = toTimeline(demo)
   assert.deepEqual(t.now.map((e) => e.source)[0], "STOP ibuprofen.")
   assert.deepEqual(t.dated.map((e) => e.plain), ["Scan.", "See your GP."])
-  assert.deepEqual(t.missing, ["No date."])
   const placed = [...t.now, ...t.dated, ...t.help, ...t.skipped]
   assert.equal(placed.length, demo.groups.flatMap((g) => g.entries).length)
 })
@@ -102,9 +100,33 @@ test("a new answer says whether the wording changed", () => {
   assert.equal(countChanged(reading(["a", "b"]), reading(["a"])), 1)
   assert.equal(countChanged(reading(["a"], ["p"]), reading(["a"], ["q"])), 0)
 
-  const at = "14:32:05"
-  assert.match(sayRenewed("m", { at, seconds: 15.2, changed: 0 }), /^New answer from m at 14:32:05, after 15 seconds\. The wording is the same/)
-  assert.match(sayRenewed("m", { at, seconds: 1.2, changed: 1 }), /after 1 second\. 1 sentence is worded differently from before\.$/)
-  assert.match(sayRenewed("m", { at, seconds: 0.2, changed: 3 }), /after less than a second\. 3 sentences are/)
-  assert.equal(sayRenewed("m", { at, seconds: 8, changed: null }), "New answer from m at 14:32:05, after 8 seconds.")
+  assert.match(sayChanged(0), /^The wording is the same as last time\./)
+  assert.equal(sayChanged(1), "1 sentence is worded differently from last time.")
+  assert.equal(sayChanged(3), "3 sentences are worded differently from last time.")
+})
+
+test("what to ask about is only what was blocked, skipped or missing, in the note's own words", () => {
+  const r = reading({
+    accepted: { medicines: [item([6], "Take omeprazole.")], follow_ups: [item([8], "See your GP.")], warnings: [] },
+    rejected: [
+      { kind: "medicines", item: item([5], "Take ibuprofen.", { planted: true }), problems: ["Left out 'stop'."] },
+      { kind: "medicines", item: item([], "Take more."), problems: ["Quote not found in the note"] },
+    ],
+    skipped: ["Return to ED if black stools or vomiting blood."],
+    timeline: { dated: [], missing: [{ code: "a", text: "No date." }, { code: "a", text: "No date." }] },
+  })
+  const { lines, missing } = toAsk(toDemo(note(2), r), r)
+  assert.deepEqual(lines.map(({ status, source, planted }) => [status, source, planted]), [
+    ["skipped", "Return to ED if black stools or vomiting blood.", false],
+    ["blocked", "STOP ibuprofen.", true],
+    ["blocked", "", false],
+  ])
+  assert.deepEqual(missing, ["No date."])
+  // The AI's wrong sentences never get onto the list.
+  assert.ok(!JSON.stringify(lines).includes("Take"))
+})
+
+test("an answer with no sentences is empty, even if code found skipped lines", () => {
+  assert.equal(isEmpty(reading({ skipped: ["hello"] })), true)
+  assert.equal(isEmpty(reading({ accepted: { medicines: [item([6], "a")], follow_ups: [], warnings: [] } })), false)
 })

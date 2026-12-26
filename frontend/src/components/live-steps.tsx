@@ -1,18 +1,18 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react"
 
 import type { Reading } from "@/lib/api"
-import { count } from "@/lib/entries"
+import { count, isEmpty } from "@/lib/entries"
 import { sayModel, sayTime, sayWhat, states, STEPS, type Progress, type State } from "@/lib/progress"
 
 const WORD: Record<State, string> = { later: "Not yet", now: "Happening now", done: "Done", stopped: "Stopped here" }
 
-type Props = { progress: Progress; /** Set once the verdict is in. */ reading: Reading | null }
+type Props = { progress: Progress; /** Set once the verdict is in. */ reading: Reading | null; own: boolean }
 
 /**
  * Shape: the steps of "How it works", five of them, but live. Each is dim until app.py reports that it happened.
  * The words are there at once. Only the arrow, and the light that crosses a finished step, move.
  */
-export function LiveSteps({ progress: p, reading }: Props) {
+export function LiveSteps({ progress: p, reading, own }: Props) {
   const state = states(p)
   const n = reading && count(reading)
   const body: ReactNode[] = [
@@ -29,7 +29,7 @@ export function LiveSteps({ progress: p, reading }: Props) {
       {p.check === "done" && <p>It took {sayTime(p.checkSeconds)}.</p>}
     </>,
     n && (
-      n.passed + n.blocked === 0 ? <p className="text-lg font-bold">Nothing to check</p> : (
+      isEmpty(reading) ? <p className="text-lg font-bold">Nothing to check</p> : (
         <>
           <p className="text-2xl leading-[1.3] font-extrabold">{n.passed} passed</p>
           <p className={`text-2xl leading-[1.3] font-extrabold ${n.blocked ? "text-blocked" : ""}`}>{n.blocked} blocked</p>
@@ -40,7 +40,7 @@ export function LiveSteps({ progress: p, reading }: Props) {
   ]
 
   return (
-    <div className="px-side pb-12">
+    <div data-guide="steps" className="rounded-panel">
       <ol className="grid grid-cols-1 min-[80rem]:grid-cols-5 min-[80rem]:gap-x-3">
         {STEPS.map((label, i) => (
           <Fragment key={label}>
@@ -51,37 +51,14 @@ export function LiveSteps({ progress: p, reading }: Props) {
               <DownArrow drawn={state[4] !== "later"} className="min-[80rem]:hidden" />
             </li>
           )}
-          <Step label={label} turn={i} state={state[i]} next={state[i + 1]}>
+          <Step label={i === 0 && !own ? "The note" : label} turn={i} state={state[i]} next={state[i + 1]}>
             {body[i]}
             {/* The reason goes wherever it stopped, even before Gemini was asked. */}
-            {state[i] === "stopped" && <p className="font-bold">{p.failed || "You stopped it. Gemini may already have your note."}</p>}
+            {state[i] === "stopped" && <p className="font-bold">{p.failed || "You stopped it. Gemini may already have the note."}</p>}
           </Step>
           </Fragment>
         ))}
       </ol>
-    </div>
-  )
-}
-
-/** The same, for a sample note: two steps in a column where the plain version will be, and the second try if there is one. */
-export function SampleSteps({ progress: p, failed }: { progress: Progress; failed: string }) {
-  const answered = p.ask?.seconds != null
-  const reads: State = answered ? "done" : failed ? "stopped" : "now"
-  const checks: State = p.check === "done" ? "done" : !answered ? "later" : failed ? "stopped" : "now"
-  return (
-    <div className="max-w-[34rem]">
-      <ol>
-        <Step label="Gemini reads" turn={1} state={reads} next={checks} column>
-          {p.ask && <Asked ask={p.ask} live={reads === "now"} />}
-          {reads === "stopped" && <p className="font-bold">{failed}</p>}
-        </Step>
-        <Step label="Code checks" turn={3} state={checks} column>
-          <p>No AI in this step.</p>
-          {p.check === "done" && <p>It took {sayTime(p.checkSeconds)}.</p>}
-          {checks === "stopped" && <p className="font-bold">{failed}</p>}
-        </Step>
-      </ol>
-      {p.second && <div className="mt-5"><SecondTry second={p.second} waiting={!failed} /></div>}
     </div>
   )
 }
@@ -107,18 +84,18 @@ const LOOK: Record<State, string> = {
   stopped: "border-[6px] border-blocked bg-blocked-bg px-4! py-3!",
 }
 
-type StepProps = { label: string; turn: number; state: State; next?: State; /** Stacked at every width. */ column?: boolean; children: ReactNode }
+type StepProps = { label: string; turn: number; state: State; next?: State; children: ReactNode }
 
-function Step({ label, turn, state, next, column = false, children }: StepProps) {
+function Step({ label, turn, state, next, children }: StepProps) {
   const done = state === "done"
   const dark = turn === 3 && done
   const reached = next !== undefined && next !== "later"
   const style = { "--turn": Math.max(0, turn - 2) } as React.CSSProperties
   return (
     <li className="flex flex-col" aria-current={state === "now" ? "step" : undefined}>
-      <div className={`flex min-h-10 items-center gap-3 ${column ? "" : "min-[80rem]:min-h-16"}`}>
-        <h3 className={`text-lg leading-tight font-bold ${state === "later" ? "text-soft" : ""}`}>{label}</h3>
-        {next && !column && (
+      <div className="flex min-h-10 items-center gap-3 min-[80rem]:min-h-16">
+        <h2 className={`text-lg leading-tight font-bold ${state === "later" ? "text-soft" : ""}`}>{label}</h2>
+        {next && (
           <span aria-hidden className="relative mr-3 flex min-w-6 flex-1 items-center max-[79.99rem]:hidden">
             <Across className="text-(--line)" />
             {reached && <span style={style} className="step-arrow absolute inset-0 flex items-center"><Across /></span>}
@@ -138,7 +115,7 @@ function Step({ label, turn, state, next, column = false, children }: StepProps)
         <p className={state === "later" ? "" : "font-bold"}>{WORD[state]}</p>
         <div className="mt-1 text-pretty empty:hidden">{children}</div>
       </div>
-      {next && <DownArrow drawn={reached} style={style} className={column ? "" : "min-[80rem]:hidden"} />}
+      {next && <DownArrow drawn={reached} style={style} className="min-[80rem]:hidden" />}
     </li>
   )
 }
@@ -167,7 +144,7 @@ function SecondTry({ second, waiting }: { second: NonNullable<Progress["second"]
   return (
     <div className={`relative isolate overflow-hidden rounded-panel border-foreground ${ended ? "border-2 px-5 py-4" : "border-[6px] px-4 py-3"}`}>
       {ended === "used" && <span aria-hidden style={{ "--shine": "var(--note)" } as React.CSSProperties} className="shine" />}
-      <h3 className="text-lg font-bold">Second try</h3>
+      <h2 className="text-lg font-bold">Second try</h2>
       <p>Gemini was asked again about {sayWhat(second)}.</p>
       <Missed ask={second} />
       {asking && waiting && <p className="font-bold">Asking {sayModel(asking)}.</p>}

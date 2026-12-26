@@ -22,13 +22,13 @@ export function Intro() {
               be hard to read. This demo turns three invented notes into everyday words and checks every sentence.
             </p>
             <a
-              href="#demo"
+              href="/demo?guide=1"
               className={buttonVariants({ className: "mt-5" })}
               // Tabbing back here when the demo is on top would leave the focus hidden underneath it.
               onFocus={() => scrollY > 0 && scrollTo({ top: 0, behavior: "instant" })}
             >
-              See a note decoded
-              <Arrow down />
+              Start the live demo
+              <Arrow />
             </a>
           </div>
           <Proof />

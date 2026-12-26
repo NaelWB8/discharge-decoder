@@ -33,10 +33,10 @@ export function About() {
       <div className="mt-8 grid grid-cols-1 gap-y-4 px-side split:mt-10 split:grid-cols-[var(--inner)]">
         <h3 className="text-plain font-semibold">What you can do here</h3>
         <ul className="max-w-[52ch] list-disc space-y-2 pl-5 text-lg text-pretty split:col-start-3 split:ml-8">
-          <li><a className="link" href="#demo">Pick one of three invented notes</a> and read it beside its plain version.</li>
+          <li><a className="link" href="/demo?guide=1">Pick one of three invented notes</a> and read it beside its plain version.</li>
           <li>See which sentences were blocked. AI writes them, then code compares each one with the note.</li>
-          <li><a className="link" href="#next">Follow the next steps</a>, and add dates and regular medicines to Google Calendar.</li>
-          <li><a className="link" href="#own">Decode your own made-up note</a>. It is sent to Google Gemini.</li>
+          <li>Follow the next steps, print what to ask about, and add dates and regular medicines to Google Calendar.</li>
+          <li><a className="link" href="/demo?note=own">Decode your own made-up note</a>. It is sent to Google Gemini.</li>
         </ul>
       </div>
     </section>
