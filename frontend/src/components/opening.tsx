@@ -1,8 +1,8 @@
 import { OPENING } from "@/lib/examples"
 
 /**
- * The shorthand from the sample note, with each meaning directly underneath. The largest words on the page.
- * The dark stretch that runs down the joins once is the only motion that plays by itself.
+ * The shorthand from the sample note, with each meaning directly underneath. The largest words after the title page.
+ * A dark stretch runs down the joins as they scroll into view.
  */
 export function Opening() {
   return (

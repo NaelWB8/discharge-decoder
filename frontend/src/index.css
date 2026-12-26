@@ -97,7 +97,12 @@
   --text-headline: min(14vw, clamp(2.5rem, 3.7vw, 4.5rem));
   --text-headline--line-height: 1.05;
 
-  /* Always larger than the headline. Tied to the width so that a word never breaks. */
+  /* The title page. Limited by both sides of the screen, so both words always fit. */
+  --text-title: min((100vw - 2 * var(--side)) * 0.225, 36svh);
+  --text-title--line-height: 0.88;
+  --text-title--letter-spacing: -0.045em;
+
+  /* The largest words after the title page. Tied to the width so that a word never breaks. */
   --text-shorthand: var(--shorthand);
   --text-shorthand--line-height: 1;
   --text-shorthand--letter-spacing: -0.03em;
@@ -211,7 +216,7 @@
 @utility join {
   display: block;
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* "hidden" would make this the scroller that view() follows */
   width: 4px;
   height: 1.75rem;
   margin: -0.5rem 0 0 0.25rem;
@@ -224,6 +229,11 @@
     transform: translateY(-101%);
     @media (prefers-reduced-motion: no-preference) {
       animation: join 600ms calc(500ms + var(--turn) * 350ms) ease-in-out both;
+      @supports (animation-timeline: view()) {
+        animation: join ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover calc(30% + var(--turn) * 9%) cover calc(52% + var(--turn) * 9%);
+      }
     }
   }
 }
@@ -385,5 +395,62 @@
 @keyframes lift {
   to {
     transform: scaleY(0);
+  }
+}
+
+/* The title page is held in place, so the demo covers it. On short screens it scrolls away, so none of it is cut off. */
+@utility intro {
+  @media (min-height: 34rem) {
+    position: sticky;
+    top: 0;
+  }
+}
+/* Plays once when the page opens. The title is underneath from the start. */
+@utility title-column {
+  background: var(--ink);
+  transform: scaleX(0);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: open 700ms calc(150ms + var(--turn) * 45ms) var(--ease-sweep) backwards;
+  }
+}
+@keyframes open {
+  from {
+    transform: scaleX(1.03);
+    transform-origin: right;
+  }
+  to {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+@utility rise-edge {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    .rise-edge {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      position: absolute;
+      inset: auto 0 calc(100% - 1px);
+      height: 20svh;
+      pointer-events: none;
+      & span {
+        background: var(--paper);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        animation: rise linear both;
+        animation-timeline: scroll(root);
+        animation-range: calc(var(--turn) * 3svh) calc(35svh + var(--turn) * 5svh);
+        &:not(:last-child) {
+          margin-right: -1px;
+        }
+      }
+    }
+  }
+}
+@keyframes rise {
+  to {
+    transform: scaleY(1);
   }
 }

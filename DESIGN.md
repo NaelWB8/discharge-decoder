@@ -23,13 +23,17 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - Passed marks stay quiet so that problems stand out.
 - Marks never look like a person made them: no signatures, initials, handwriting, stamps or ticks.
 
+## Title page
+- "Discharge Decoder" fills the first screen on the note green, with what it does, one button and the notice. It is the
+  largest text on the site.
+- It stays in place while the demo slides up over it. On short screens it scrolls away as usual, so nothing is cut off.
+
 ## Opening
-- PO, TID and x 5 days, each with its meaning directly underneath. This is the largest text on the page, larger than the
-  headline. The words are fixed in `examples.ts` and never come from the AI.
-- At 1440 x 900 the first blocked line shows without scrolling.
+- PO, TID and x 5 days, each with its meaning directly underneath. After the title page this is the largest text. The words are fixed in `examples.ts` and never come from the AI.
+- At 1440 x 900 the first blocked line shows as soon as the demo has covered the title page.
 
 ## Layout
-- The demo follows straight after the opening.
+- The demo follows straight after the opening. The button on the title page goes to it.
 - Wide screens, from 900px: note, margin and plain language, about 4:1:6. The margin is never under 8rem, so "Blocked"
   and "Skipped" fit. No cards or shadows.
 - The note is one continuous green field. The only words of ours on it are a label naming it, such as "Original note".
@@ -116,9 +120,11 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 
 ## Motion
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
-rolls or changes size. Movement answers a click, a hover or scrolling. The opening is the only thing that plays by itself.
+rolls or changes size. Movement answers a click, a hover or scrolling. The title page is the only thing that plays by itself.
 The idea of columns came from mirkoromanelli.com. The code, colours and layout are this project's own.
 
+- Title page: dark columns open on the title once, in about 1.3s. Scrolling then brings the demo up over it, and its top
+  edge rises in columns.
 - New note, planted switch or "Ask the AI again": green columns close over the demo from the left and open on the new
   lines, 0.8s each. The request starts at once, and the counts above are never covered.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
@@ -128,7 +134,7 @@ The idea of columns came from mirkoromanelli.com. The code, colours and layout a
 - Buttons fill from the left on hover.
 - Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.
 - Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.
-- Opening: a dark stretch runs once down the short lines joining the shorthand to its meaning.
+- Opening: scrolling to it runs a dark stretch down the short lines joining the shorthand to its meaning.
 - Only the passed and blocked counts roll (NumberFlow, 300ms). Screen readers get the final numbers only.
 - With reduced motion all of this is off and everything appears at once. Browsers without scroll-driven animation show the
   finished state.
@@ -144,4 +150,4 @@ The idea of columns came from mirkoromanelli.com. The code, colours and layout a
 ## Avoid
 Default shadcn/ui look, text under 18px, pale grey text, rounded cards, cards inside cards, shadows, gradients, glow,
 glass, paper texture, badges, emoji, medical icons, uppercase labels, numbered sections, one coloured word in a headline,
-fading in on scroll, auto-playing motion beyond the opening, and red or yellow as decoration.
+fading in on scroll, auto-playing motion beyond the title page, and red or yellow as decoration.

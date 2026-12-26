@@ -1,5 +1,5 @@
 import { Marked } from "@/components/marked"
-import { BandEdge } from "@/components/sweep"
+import { Edge } from "@/components/sweep"
 import { explainProblems } from "@/lib/evidence"
 import { DISCHARGED, FOLLOW_UP_DAYS, PLANTED, daysBetween } from "@/lib/examples"
 
@@ -145,7 +145,7 @@ export function Mistakes() {
 export function RealMistake() {
   return (
     <section className="relative bg-foreground px-side py-14 text-paper split:py-24">
-      <BandEdge />
+      <Edge className="band-edge" />
       <h2 className={H2}>A mistake the AI made by itself</h2>
       <div className="mt-8 grid grid-cols-1 gap-y-8 split:mt-12 split:grid-cols-[var(--inner)]">
         <div>

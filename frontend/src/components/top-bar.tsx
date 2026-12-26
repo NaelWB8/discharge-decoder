@@ -32,15 +32,16 @@ export function TopBar() {
   }, [])
 
   return (
-    <div className="sticky top-0 z-20 flex items-center justify-between gap-8 overflow-x-auto border-b-2 border-foreground bg-paper px-side whitespace-nowrap">
-      <p className="text-lg font-bold max-split:hidden">Discharge Decoder</p>
-      <nav aria-label="Page" className="flex gap-6 font-semibold">
+    <nav aria-label="Page" className="sticky top-0 z-20 flex items-center justify-between gap-8 overflow-x-auto border-b-2 border-foreground bg-paper px-side whitespace-nowrap">
+      {/* No element has this id on purpose: browsers then go to the very top. */}
+      <a href="#top" className="bar-link text-lg font-bold max-split:hidden">Discharge Decoder</a>
+      <div className="flex gap-6 font-semibold">
         {LINKS.map(([id, label]) => (
           <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined} className="bar-link">
             {label}
           </a>
         ))}
-      </nav>
-    </div>
+      </div>
+    </nav>
   )
 }

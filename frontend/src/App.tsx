@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react"
 
 import { Challenge } from "@/components/challenge"
 import { Demo } from "@/components/demo"
+import { Intro } from "@/components/intro"
 import { Opening } from "@/components/opening"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Status, Waiting } from "@/components/status"
-import { COVERED_MS, Sweep, wantsLessMotion } from "@/components/sweep"
+import { COVERED_MS, Edge, Sweep, wantsLessMotion } from "@/components/sweep"
 import { Timeline } from "@/components/timeline"
 import { TopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
@@ -74,26 +75,19 @@ export default function App() {
 
   return (
     <>
-      <aside aria-label="Notice" className="bg-foreground px-side py-3 text-paper">
-        Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.
-      </aside>
+      <Intro />
 
-      {/* "contents" lets the bar stay on screen for the whole page, not just the header. */}
-      <header className="contents">
+      {/* Everything from here on is one sheet that slides up over the title page. */}
+      <div id="demo" className="relative z-10 scroll-mt-[-4.5rem] bg-paper">
+        <Edge className="rise-edge" />
         <TopBar />
-        <p className="px-side pt-4 text-lg font-bold split:hidden">Discharge Decoder</p>
-        <h1 className="mt-2 px-side split:mt-3 text-headline font-bold tracking-[-0.015em] text-balance">
-          Hospital discharge notes in plain language
-        </h1>
-        <div className="mt-4 split:mt-5 min-[84rem]:flex">
+        <main>
+        <div className="min-[84rem]:flex">
           <Opening />
           <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
             AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
           </p>
         </div>
-      </header>
-
-      <main>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-side pt-5 pb-5">
           <ToggleGroup
             aria-label="Sample notes"
@@ -151,9 +145,10 @@ export default function App() {
         <RealMistake />
         <Dates />
         <Limits />
-      </main>
+        </main>
 
-      <Footer />
+        <Footer />
+      </div>
     </>
   )
 }

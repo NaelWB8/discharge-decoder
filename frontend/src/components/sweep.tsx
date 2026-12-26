@@ -5,21 +5,27 @@ export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce
 
 const COLUMNS = Array.from({ length: 12 }, (_, i) => i)
 
-/** Columns close over the old note and open on the new one. The words underneath never move. */
-export function Sweep() {
+/** Twelve on wide screens, six on small ones. */
+export function Columns({ className }: { className: string }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-10 grid grid-cols-6 overflow-hidden split:grid-cols-12 motion-reduce:hidden">
       {COLUMNS.map((i) => (
-        <span key={i} className={`sweep-column ${i > 5 ? "max-split:hidden" : ""}`} style={{ "--turn": i } as React.CSSProperties} />
+        <span key={i} className={`${className} ${i > 5 ? "max-split:hidden" : ""}`} style={{ "--turn": i } as React.CSSProperties} />
       ))}
     </div>
   )
 }
 
-/** The top edge of a dark band, opening in columns as it scrolls in. It only ever covers empty space. */
-export function BandEdge() {
+/** Columns close over the old note and open on the new one. The words underneath never move. */
+export const Sweep = () => <Columns className="sweep-column" />
+
+/**
+ * An edge that moves in columns with the scroll. "band-edge" opens the dark band and only covers empty space.
+ * "rise-edge" is the demo's top edge as it comes up over the title page.
+ */
+export function Edge({ className }: { className: "band-edge" | "rise-edge" }) {
   return (
-    <div aria-hidden className="band-edge">
+    <div aria-hidden className={className}>
       {COLUMNS.map((i) => <span key={i} style={{ "--turn": i } as React.CSSProperties} />)}
     </div>
   )
