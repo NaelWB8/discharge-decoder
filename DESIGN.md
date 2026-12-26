@@ -46,6 +46,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
   skipped: the status word comes first. A reason is never hidden behind a tap.
 - On small screens "Ask the AI again" sits below the note, and pressing it moves back up to the result.
 - Lower sections use the same columns but each has its own shape:
+  - How it works: one line followed through four steps, The note, Gemini rewrites it, Python checks it and The verdict,
+    with an arrow from each to the next. Side by side from 1152px, stacked below that. The Python step is the only dark
+    one, because code makes the verdict. The verdict and reasons come from the checker each time, never from the page.
   - Next steps: one line running down the margin through time, with the day on the left and the step on the right. Solid
     leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
     before the line, in red.
@@ -146,6 +149,7 @@ inspired by verseatile.live. The code, colours and layout are this project's own
   lines, 0.8s each. The request starts at once, and the counts above are never covered.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
 - Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
+- How it works: the three arrows are drawn in order when the sentence changes. The words are there from the start.
 - Both checker sections: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
   the start.
 - Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.

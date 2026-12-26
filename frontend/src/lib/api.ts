@@ -82,6 +82,18 @@ export type Attempt = {
 
 export const getAttempt = (pick: number[]) => get<Attempt>(`/api/try?pick=${pick.join(",")}`)
 
+/** What how_it_works.py sends. The page only sends which of the two sentences to follow. */
+export type Example = {
+  line: string
+  labels: string[]
+  pick: number
+  sentence: string
+  planted: boolean
+  problems: string[]
+}
+
+export const getExample = (pick: number) => get<Example>(`/api/example?pick=${pick}`)
+
 /** What own_text.py sends back. */
 export type OwnCheck = { line: string; sentence: string; problems: string[] }
 

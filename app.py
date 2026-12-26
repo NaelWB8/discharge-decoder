@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import how_it_works
 from challenge import attempt, parse
 from checker import check, squash
 from own_text import Refused, compare
@@ -121,6 +122,11 @@ class Handler(BaseHTTPRequestHandler):
             if pick is None:
                 return self.reply_json(400, {"error": "Pick one of the set choices."})
             self.reply_json(200, attempt(pick))
+        elif url.path == "/api/example":
+            pick = how_it_works.parse(query.get("pick", ["0"])[0])
+            if pick is None:
+                return self.reply_json(400, {"error": "Pick one of the two sentences."})
+            self.reply_json(200, how_it_works.follow(pick))
         else:
             self.reply_json(404, {"error": "Not found."})
 

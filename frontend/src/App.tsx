@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Challenge } from "@/components/challenge"
 import { Demo } from "@/components/demo"
+import { HowItWorks } from "@/components/how-it-works"
 import { Intro } from "@/components/intro"
 import { Opening } from "@/components/opening"
 import { OwnText } from "@/components/own-text"
@@ -141,6 +142,7 @@ export default function App() {
           </div>
         </div>
 
+        <HowItWorks />
         <Timeline note={note} reading={reading} failed={Boolean(error)} />
         <Impact />
         <Challenge />

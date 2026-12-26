@@ -323,6 +323,26 @@
   }
 }
 
+/* The arrows in How it works, drawn one after another: across, or down when the steps are stacked. */
+@utility step-arrow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw 350ms calc(var(--turn) * 250ms) var(--ease-sweep) both;
+  }
+}
+@utility step-arrow-down {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-down 350ms calc(var(--turn) * 250ms) var(--ease-sweep) both;
+  }
+}
+@keyframes draw-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* Buttons fill from the left, like the columns. */
 @utility fill-hover {
   background-image: linear-gradient(var(--ink), var(--ink));

@@ -21,6 +21,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two, down to single words: pick "3 times a day" and `TID` lights up.
 - **Blocked sentences stay visible:** you see the note's own words and the reason for the block.
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
+- **How it works:** follow one line through four steps, from the note to the verdict. Switch between a matching sentence and a planted mistake, and the real checker decides each time.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
 - **Try your own text:** type one made-up note line and a plain version of it, and the same checker compares them. No AI is used, and the text isn't saved.
@@ -86,6 +87,7 @@ The Python tests need no key:
 .venv/bin/python test_accuracy.py
 .venv/bin/python test_generated.py
 .venv/bin/python test_own_text.py
+.venv/bin/python test_how_it_works.py
 ```
 
 `test_accuracy.py` and `test_generated.py` measure the checker. They use invented lines, and none of this is the accuracy of the whole app, which also depends on the AI.
