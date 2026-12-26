@@ -18,9 +18,9 @@ results = [attempt(p) for p in picks]
 expect("the note's own choices pass", attempt([0, 0, 0, 0])["problems"], [])
 expect("the note's own choices don't differ", attempt([0, 0, 0, 0])["differences"], [])
 
-# The page says exactly one wrong sentence gets through. Keep that true.
+# The page says none of the wrong sentences gets through. Keep that true.
 expect("wrong sentences that get through",
-       [r["pick"] for r in results if r["differences"] and not r["problems"]], [[0, 0, 1, 0]])
+       [r["pick"] for r in results if r["differences"] and not r["problems"]], [])
 
 expect("a good pick", parse("0,1,2,0"), [0, 1, 2, 0])
 for bad in ("", "0", "0,0,0", "0,0,0,0,0", "0,0,0,3", "-1,0,0,0", "a,0,0,0", "0, 0,0,0", "٠,0,0,0", "Take 5 mg"):

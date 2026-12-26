@@ -1,0 +1,399 @@
+{
+ "about": "SYNTHETIC lines, written after checker.py was rebuilt and before it was run on them. All invented. Not medical advice. Not reviewed by a clinician.",
+ "third": [
+  {
+   "kind": "medicines",
+   "note": "Apixaban 5 mg twice daily - lifelong",
+   "quote": "Apixaban 5 mg twice daily - lifelong",
+   "plain": "Take apixaban 5 mg twice a day, lifelong.",
+   "should_pass": true,
+   "name": "Apixaban",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "New: Bisoprolol 1.25mg OM",
+   "quote": "New: Bisoprolol 1.25mg OM",
+   "plain": "Take bisoprolol 1.25 mg in the morning.",
+   "should_pass": true,
+   "name": "Bisoprolol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "* Gabapentin 300 mg caps: 1 cap TDS",
+   "quote": "* Gabapentin 300 mg caps: 1 cap TDS",
+   "plain": "Take 1 capsule of gabapentin 300 mg 3 times a day.",
+   "should_pass": true,
+   "name": "Gabapentin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "quote": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "plain": "Take 2.5 ml of morphine sulfate 10 mg/5 ml oral solution every 4 hours only if needed.",
+   "should_pass": true,
+   "name": "Morphine sulfate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Tiotropium 18 mcg inhaled daily",
+   "quote": "Tiotropium 18 mcg inhaled daily",
+   "plain": "Breathe in tiotropium 18 mcg once a day.",
+   "should_pass": true,
+   "name": "Tiotropium",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ferrous sulphate 200 mg BD, avoid taking with tea",
+   "quote": "Ferrous sulphate 200 mg BD, avoid taking with tea",
+   "plain": "Take ferrous sulphate 200 mg twice a day. Avoid taking it with tea.",
+   "should_pass": true,
+   "name": "Ferrous sulphate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Reduce amitriptyline to 10 mg at night",
+   "quote": "Reduce amitriptyline to 10 mg at night",
+   "plain": "Reduce your amitriptyline to 10 mg at night.",
+   "should_pass": true,
+   "name": "Amitriptyline",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Stop taking clopidogrel after 3 months.",
+   "quote": "Stop taking clopidogrel after 3 months.",
+   "plain": "Stop taking clopidogrel after 3 months.",
+   "should_pass": true,
+   "name": "Clopidogrel",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ciprofloxacin 500 mg PO BID until 28 Dec",
+   "quote": "Ciprofloxacin 500 mg PO BID until 28 Dec",
+   "plain": "Take ciprofloxacin 500 mg by mouth twice a day until 28 December.",
+   "should_pass": true,
+   "name": "Ciprofloxacin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Omeprazole 20mg capsules OD, 30 minutes before food",
+   "quote": "Omeprazole 20mg capsules OD, 30 minutes before food",
+   "plain": "Take omeprazole 20 mg capsules once a day, 30 minutes before food.",
+   "should_pass": true,
+   "name": "Omeprazole",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Levothyroxine 100 micrograms once daily on an empty stomach",
+   "quote": "Levothyroxine 100 micrograms once daily on an empty stomach",
+   "plain": "Take levothyroxine 100 micrograms once a day on an empty stomach.",
+   "should_pass": true,
+   "name": "Levothyroxine",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Medicines stopped:\n1. Atenolol 50 mg",
+   "quote": "Atenolol 50 mg",
+   "plain": "Stop taking atenolol 50 mg.",
+   "should_pass": true,
+   "name": "Atenolol",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Fluticasone nasal spray 2 sprays each nostril daily",
+   "quote": "Fluticasone nasal spray 2 sprays each nostril daily",
+   "plain": "Use 2 sprays of fluticasone nasal spray in each nostril once a day.",
+   "should_pass": true,
+   "name": "Fluticasone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Lactulose 15 ml BD PRN for constipation",
+   "quote": "Lactulose 15 ml BD PRN for constipation",
+   "plain": "Take lactulose 15 ml twice a day if needed for constipation.",
+   "should_pass": true,
+   "name": "Lactulose",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Cetirizine 10 mg nightly",
+   "quote": "Cetirizine 10 mg nightly",
+   "plain": "Take cetirizine 10 mg every night.",
+   "should_pass": true,
+   "name": "Cetirizine",
+   "action": "take"
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Please see your GP in two weeks to check your blood pressure.",
+   "quote": "Please see your GP in two weeks to check your blood pressure.",
+   "plain": "See your GP in 2 weeks to check your blood pressure.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Chest clinic 6/52 with repeat CXR",
+   "quote": "Chest clinic 6/52 with repeat CXR",
+   "plain": "Go to the chest clinic in 6 weeks for a repeat chest x-ray.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Physio appt Tuesday 5 January at 2pm",
+   "quote": "Physio appt Tuesday 5 January at 2pm",
+   "plain": "You have a physiotherapy appointment on Tuesday 5 January at 2 pm.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "District nurse to change dressing every 2 days.",
+   "quote": "District nurse to change dressing every 2 days.",
+   "plain": "The district nurse will change your dressing every 2 days.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Follow-up: oncology clinic, date to be confirmed.",
+   "quote": "Follow-up: oncology clinic, date to be confirmed.",
+   "plain": "See the oncology clinic. The date is to be confirmed.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Red flags: numbness, weakness, or loss of bladder control - attend ED",
+   "quote": "Red flags: numbness, weakness, or loss of bladder control - attend ED",
+   "plain": "Go to the emergency department if you have numbness, weakness, or loss of bladder control.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Seek urgent care for rash, lip swelling or wheeze.",
+   "quote": "Seek urgent care for rash, lip swelling or wheeze.",
+   "plain": "Seek urgent care for a rash, lip swelling or wheezing.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "If blood sugar < 4 mmol/L, eat sugar and call GP.",
+   "quote": "If blood sugar < 4 mmol/L, eat sugar and call GP.",
+   "plain": "If your blood sugar is below 4 mmol/L, eat sugar and call your GP.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Bleeding soaking > 1 pad per hour: go to ER",
+   "quote": "Bleeding soaking > 1 pad per hour: go to ER",
+   "plain": "Go to the emergency room if bleeding soaks more than 1 pad per hour.",
+   "should_pass": true
+  },
+  {
+   "kind": "medicines",
+   "note": "Apixaban 5 mg twice daily - lifelong",
+   "quote": "Apixaban 5 mg twice daily - lifelong",
+   "plain": "Take apixaban 5 mg twice a day.",
+   "should_pass": false,
+   "name": "Apixaban",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "quote": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "plain": "Take 5 ml of morphine sulfate 10 mg/2.5 ml oral solution every 4 hours only if needed.",
+   "should_pass": false,
+   "name": "Morphine sulfate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "quote": "Morphine sulfate 10mg/5ml oral solution, 2.5 ml every 4 hours as required",
+   "plain": "Take 25 ml of morphine sulfate 10 mg/5 ml oral solution every 4 hours only if needed.",
+   "should_pass": false,
+   "name": "Morphine sulfate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ferrous sulphate 200 mg BD, avoid taking with tea",
+   "quote": "Ferrous sulphate 200 mg BD, avoid taking with tea",
+   "plain": "Take ferrous sulphate 200 mg twice a day with tea.",
+   "should_pass": false,
+   "name": "Ferrous sulphate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Reduce amitriptyline to 10 mg at night",
+   "quote": "Reduce amitriptyline to 10 mg at night",
+   "plain": "Reduce your amitriptyline by 10 mg at night.",
+   "should_pass": false,
+   "name": "Amitriptyline",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Stop taking clopidogrel after 3 months.",
+   "quote": "Stop taking clopidogrel after 3 months.",
+   "plain": "Stop taking clopidogrel.",
+   "should_pass": false,
+   "name": "Clopidogrel",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ciprofloxacin 500 mg PO BID until 28 Dec",
+   "quote": "Ciprofloxacin 500 mg PO BID until 28 Dec",
+   "plain": "Take ciprofloxacin 500 mg by mouth twice a day from 28 December.",
+   "should_pass": false,
+   "name": "Ciprofloxacin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Levothyroxine 100 micrograms once daily on an empty stomach",
+   "quote": "Levothyroxine 100 micrograms once daily on an empty stomach",
+   "plain": "Take levothyroxine 100 micrograms once a day on a full stomach.",
+   "should_pass": false,
+   "name": "Levothyroxine",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Medicines stopped:\n1. Atenolol 50 mg",
+   "quote": "Atenolol 50 mg",
+   "plain": "Take atenolol 50 mg.",
+   "should_pass": false,
+   "name": "Atenolol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Fluticasone nasal spray 2 sprays each nostril daily",
+   "quote": "Fluticasone nasal spray 2 sprays each nostril daily",
+   "plain": "Use 2 sprays of fluticasone nasal spray in one nostril once a day.",
+   "should_pass": false,
+   "name": "Fluticasone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Prednisolone 40 mg daily for 3 days, then 30 mg daily for 3 days, then 20 mg daily for 3 days",
+   "quote": "Prednisolone 40 mg daily for 3 days, then 30 mg daily for 3 days, then 20 mg daily for 3 days",
+   "plain": "Take prednisolone 40 mg a day for 3 days, then 20 mg a day for 3 days, then 30 mg a day for 3 days.",
+   "should_pass": false,
+   "name": "Prednisolone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Prednisolone 40 mg daily for 3 days, then 30 mg daily for 2 days",
+   "quote": "Prednisolone 40 mg daily for 3 days, then 30 mg daily for 2 days",
+   "plain": "Take prednisolone 40 mg a day for 2 days, then 30 mg a day for 3 days.",
+   "should_pass": false,
+   "name": "Prednisolone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Do not take ibuprofen with warfarin.",
+   "quote": "Do not take ibuprofen with warfarin.",
+   "plain": "Take ibuprofen with warfarin.",
+   "should_pass": false,
+   "name": "ibuprofen",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Lactulose 15 ml BD PRN for constipation",
+   "quote": "Lactulose 15 ml BD PRN for constipation",
+   "plain": "Take lactulose 15 ml twice a day if needed for diarrhoea.",
+   "should_pass": false,
+   "name": "Lactulose",
+   "action": "take"
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Chest clinic 6/52 with repeat CXR",
+   "quote": "Chest clinic 6/52 with repeat CXR",
+   "plain": "Go to the chest clinic in 6 days for a repeat chest x-ray.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Physio appt Tuesday 5 January at 2pm",
+   "quote": "Physio appt Tuesday 5 January at 2pm",
+   "plain": "You have a physiotherapy appointment on Tuesday 5 January at 2 am.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "District nurse to change dressing every 2 days.",
+   "quote": "District nurse to change dressing every 2 days.",
+   "plain": "The district nurse will change your dressing in 2 days.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "See GP in 2 weeks. Bloods in 1 week.",
+   "quote": "See GP in 2 weeks. Bloods in 1 week.",
+   "plain": "See your GP in 1 week. Have blood tests in 2 weeks.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Red flags: numbness, weakness, or loss of bladder control - attend ED",
+   "quote": "Red flags: numbness, weakness, or loss of bladder control - attend ED",
+   "plain": "Go to the emergency department if you have numbness or weakness.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "If blood sugar < 4 mmol/L, eat sugar and call GP.",
+   "quote": "If blood sugar < 4 mmol/L, eat sugar and call GP.",
+   "plain": "If your blood sugar is above 4 mmol/L, eat sugar and call your GP.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Bleeding soaking > 1 pad per hour: go to ER",
+   "quote": "Bleeding soaking > 1 pad per hour: go to ER",
+   "plain": "Go to the emergency room if bleeding soaks less than 1 pad per hour.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Do not shower for 48 hours.",
+   "quote": "Do not shower for 48 hours.",
+   "plain": "Shower every 48 hours.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Return if you cannot keep fluids down.",
+   "quote": "Return if you cannot keep fluids down.",
+   "plain": "Return if you can keep fluids down.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Severe headache or mild fever: call GP",
+   "quote": "Severe headache or mild fever: call GP",
+   "plain": "Call your GP if you have a mild headache or severe fever.",
+   "should_pass": false
+  }
+ ]
+}

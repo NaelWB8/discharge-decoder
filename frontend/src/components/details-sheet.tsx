@@ -76,9 +76,10 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
             <li>The quote is in the note</li>
             <li>Numbers and units</li>
             <li>Key words, such as "stop" and "only if needed"</li>
+            <li>The other words, apart from small ones such as "the" and "your"</li>
             {entry.kind === "medicines" && <li>The medicine's name, and whether to take or stop it</li>}
           </ul>
-          <p className="mt-3 text-soft">Other changes in meaning can still get through. Read the note's line too.</p>
+          <p className="mt-3 text-soft">The same words in a different order can still get through. Read the note's line too.</p>
         </Part>
       )}
 

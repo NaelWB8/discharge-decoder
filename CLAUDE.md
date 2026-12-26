@@ -10,11 +10,14 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - Out of scope: database, logins, photo upload, handwriting, voice, real patient notes.
 
 ## Python
-- `extract.py` asks the model, `checker.py` checks each sentence, `timeline.py` sorts the steps and works out dates, `challenge.py` runs the checker on "Try to fool the checker" sentences, `app.py` serves the page, `run.py` prints a live run of the three notes.
+- `extract.py` asks the model, `checker.py` checks each sentence, `words.py` holds the shorthand and words that count as the same, `reader.py` gives the AI one second try, `timeline.py` sorts the steps and works out dates, `challenge.py` runs the checker on "Try to fool the checker" sentences, `app.py` serves the page, `run.py` prints a live run of the three notes.
 - Keep the model call in one function (`call_model()` in `extract.py`) so the provider can be swapped. It tries `gemini-3.8-flash`, then `gemini-3.1-flash-lite`, then `gemini-3.5-flash-lite`, because the first is sometimes overloaded.
 - The key goes in `.env` as `GEMINI_API_KEY`. Never print or commit it.
-- Use `.venv/bin/python`. Run `test_checker.py`, `test_timeline.py` and `test_challenge.py` after any change; none needs a key.
-- `challenge.py` takes choice numbers only, never text. Keep it that way: it is not a paste box. The page and README say exactly one of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
+- Use `.venv/bin/python`. Run every `test_*.py` except `test_key.py` after any change; none needs a key.
+- The checker's rule: anything code can't account for blocks the sentence. In `words.py`, only join words that mean the same thing to a patient.
+- `accuracy_cases.json` holds the expected answers for `test_accuracy.py`. Never change one to get a better score. `test_generated.py` catches rules that are too strict or too loose; run it after touching `words.py`.
+- `KNOWN_MISS` in `test_accuracy.py` is the example of a miss on the page and in the README. If the checker learns to catch it, change all three.
+- `challenge.py` takes choice numbers only, never text. Keep it that way: it is not a paste box. The page and README say none of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
 - `test_notes.json` has three synthetic notes with the expected result, and four wrong sentences the checker must reject. Matching numbers alone won't catch every omission (see note-2).
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 

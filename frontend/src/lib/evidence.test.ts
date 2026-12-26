@@ -8,9 +8,9 @@ const marked = (text: string, patterns: RegExp[]) =>
 
 // The first four are the checker's real output for the planted mistakes.
 test("limit dropped", () => {
-  const e = explainProblems(["Numbers left out: 24 hour, 4 dose", "Left out 'a maximum'.", "Left out 'only if needed'."])
-  assert.deepEqual(e.reasons, ['The sentence leaves out "only if needed", the maximum, 4 doses and 24 hours.'])
-  assert.deepEqual(marked("Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.", e.inNote), ["PRN", "max", "4 doses", "24 hours"])
+  const e = explainProblems(["Numbers left out: 24 hour, 4 dose", "Left out 'a maximum'.", "Left out 'only if needed'.", "Words left out: fever"])
+  assert.deepEqual(e.reasons, ['The sentence leaves out "only if needed", the maximum, 4 doses, 24 hours and "fever".'])
+  assert.deepEqual(marked("Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.", e.inNote), ["PRN", "fever", "max", "4 doses", "24 hours"])
 })
 
 test("dose changed", () => {
@@ -21,15 +21,21 @@ test("dose changed", () => {
 })
 
 test("stop turned into take", () => {
-  const e = explainProblems(["Left out 'stop'."])
-  assert.deepEqual(e.reasons, ['The sentence leaves out "stop".'])
+  const e = explainProblems(["Left out 'stop'.", "Words not in the note: pain, stomach"])
+  assert.deepEqual(e.reasons, ['The sentence leaves out "stop".', 'The sentence adds "pain" and "stomach", which aren\'t in the note.'])
   assert.deepEqual(marked("STOP ibuprofen.", e.inNote), ["STOP"])
+  assert.deepEqual(marked("Take ibuprofen for stomach pain.", e.inSentence), ["stomach", "pain"])
 })
 
 test("date made up", () => {
-  const e = explainProblems(["Numbers not in the note: 2027, 5"])
-  assert.deepEqual(e.reasons, ["The sentence adds 5 and 2027, which aren't in the note."])
-  assert.deepEqual(marked("See your GP on 5 January 2027.", e.inSentence), ["5", "2027"])
+  const e = explainProblems(["Dates not in the note: 5 January 2027"])
+  assert.deepEqual(e.reasons, ["The sentence adds 5 January 2027, which isn't in the note."])
+  assert.deepEqual(marked("See your GP on 5 January 2027.", e.inSentence), ["5 January 2027"])
+})
+
+test("shorthand behind a missing key word is found", () => {
+  const e = explainProblems(["Left out 'under the tongue'.", "Left out 'for now'.", "Numbers left out: 2 time"])
+  assert.deepEqual(marked("HOLD lorazepam 1 mg SL BD", e.inNote), ["HOLD", "SL", "BD"])
 })
 
 test("numbers hidden in shorthand are found", () => {

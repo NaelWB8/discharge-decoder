@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 from challenge import attempt, parse
 from checker import check, squash
-from extract import extract
+from reader import read
 from timeline import build, timing
 
 HERE = Path(__file__).parent
@@ -56,7 +56,7 @@ def plant_mistakes(note, extracted):
 def read_note(note_id, fresh=False, plant=False):
     note = NOTES[note_id]
     if fresh or note_id not in cache:
-        cache[note_id] = extract(note["text"])
+        cache[note_id] = read(note["text"])
     extracted = cache[note_id]
     result = check(note["text"], plant_mistakes(note, extracted) if plant else extracted)
 
@@ -76,9 +76,7 @@ def read_note(note_id, fresh=False, plant=False):
         "accepted": {k: [with_lines(i) for i in v] for k, v in result["accepted"].items()},
         "rejected": rejected,
         "timeline": steps,
-        # Lines behind a rejected item are already shown with that item.
-        "skipped": [line for line in result["uncovered"]
-                    if not any(overlaps(line, r["item"]["quote"]) for r in rejected)],
+        "skipped": result["uncovered"],
     }
 
 

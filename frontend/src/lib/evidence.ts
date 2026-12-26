@@ -10,16 +10,32 @@ const KEYWORDS: Record<string, string> = {
   before: "before",
   after: "after",
   "with food": "with (?:food|meals?)",
-  morning: "morning",
-  night: "night|bedtime",
+  morning: "morning|mane|om",
+  night: "night|bedtime|nocte|nightly|qhs|hs",
   above: "above|over|higher than|more than",
   below: "below|under|lower than|less than",
-  daily: "(?:once )?(?:daily|a day|per day)|(?:[a-z]+ times? )?(?:a|per) day|every day|bid|tid|qid",
+  daily: "(?:once )?(?:daily|a day|per day)|(?:[a-z]+ times? )?(?:a|per) day|every day|[bt]i?d|q[id]d|[tq]ds|od|qd",
+  "at least": "at least|minimum",
+  "for now": "hold|held|withhold|for now|until",
+  weekly: "(?:once )?(?:weekly|a week|per week|every week)",
+  monthly: "(?:once )?(?:monthly|a month|per month|every month)",
+  afternoon: "afternoon",
+  evening: "evening",
+  "by mouth": "by mouth|po|orally|oral",
+  "under the tongue": "under (?:the|your) tongue|sl|sublingual",
+  "under the skin": "under (?:the|your) skin|sc|subcut",
+  "into a muscle": "into (?:a|the|your) muscle|im",
+  "into a vein": "into (?:a|the|your) vein|iv",
+  "into the rectum": "into (?:the|your) rectum|pr",
+  injection: "inject(?:ion)?",
+  inhaled: "inhaled?|breathe in|puffs?|inhaler",
+  "do not stop": "do not stop|don't stop|never stop",
+  not: "not|don't|no|avoid|never|without|cannot|can't",
 }
 
 /** How each unit in checker.py's UNITS can be written after a number. */
 const UNITS: Record<string, string> = {
-  pill: "(?:pill|tablet)s?",
+  pill: "(?:pill|tab(?:let)?)s?",
   celsius: "(?:°\\s*c?|c|degrees?(?: celsius| c)?)",
   hour: "hours?",
   day: "days?",
@@ -27,15 +43,29 @@ const UNITS: Record<string, string> = {
   month: "months?",
   time: "times?",
   dose: "doses?",
+  mcg: "(?:mcg|ug|micrograms?)",
+  mg: "(?:mg|milligrams?)",
+  g: "(?:g|grams?)",
+  fahrenheit: "(?:°\\s*)?(?:f|fahrenheit)",
+  minute: "min(?:ute)?s?",
+  year: "years?",
+  unit: "units?|iu",
+  capsule: "cap(?:sule)?s?",
+  puff: "puffs?",
+  drop: "drops?",
+  spray: "sprays?",
+  patch: "patch(?:es)?",
 }
 
 const SPECIAL: Record<string, string> = {
-  "2 time": "bid|twice",
-  "3 time": "tid",
-  "4 time": "qid",
+  "2 time": "bi?d|twice",
+  "3 time": "tid|tds",
+  "4 time": "qid|qds",
 }
 
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
 const whole = (source: string) => new RegExp(`(?<![\\w.])(?:${source})(?!\\w)`, "i")
 
@@ -50,11 +80,15 @@ function quantityPattern(quantity: string) {
   return whole(ways.join("|"))
 }
 
+const COUNTED = new Set("pill hour day week month year minute time dose unit capsule puff drop spray patch".split(" "))
+
 function sayQuantity(quantity: string) {
   const [number, unit = ""] = quantity.split(" ")
   if (unit === "celsius") return `${number} C`
-  const plural = number !== "1" && unit in UNITS
-  return `${number} ${unit}${plural ? "s" : ""}`.trim()
+  if (unit === "fahrenheit") return `${number} F`
+  const plural = number !== "1" && COUNTED.has(unit)
+  const name = unit === "patch" && plural ? "patche" : unit
+  return `${number} ${name}${plural ? "s" : ""}`.trim()
 }
 
 const sayKeyword = (name: string) => (name === "a maximum" ? "the maximum" : `"${name}"`)
@@ -82,12 +116,19 @@ export function explainProblems(problems: string[]): Evidence {
 
   for (const problem of problems) {
     const numbers = problem.match(/^Numbers (left out|not in the note): (.+)$/)
+    const words = problem.match(/^(Words|Dates) (left out|not in the note): (.+)$/)
     const word = problem.match(/^(Left out|Added) '(.+)'\.$/)
     if (numbers) {
       const left = numbers[1] === "left out"
       for (const q of numbers[2].split(", ").sort(byNumber)) {
         ;(left ? missing : added).push(sayQuantity(q))
         ;(left ? inNote : inSentence).push(quantityPattern(q))
+      }
+    } else if (words) {
+      const left = words[2] === "left out"
+      for (const w of words[3].split(", ")) {
+        ;(left ? missing : added).push(words[1] === "Dates" ? w : `"${w}"`)
+        ;(left ? inNote : inSentence).push(whole(escape(w)))
       }
     } else if (word && KEYWORDS[word[2]]) {
       const left = word[1] === "Left out"
@@ -113,9 +154,9 @@ const SHORTHAND: [RegExp, RegExp][] = [
   [whole("po"), whole("by mouth")],
   [whole("q\\d+h"), whole("every \\d+ hours")],
   [whole("prn"), whole("(?:only )?(?:if|as|when) needed")],
-  [whole("bid"), whole("(?:2|two) times (?:a day|daily)|twice (?:a day|daily)")],
-  [whole("tid"), whole("(?:3|three) times (?:a day|daily)")],
-  [whole("qid"), whole("(?:4|four) times (?:a day|daily)")],
+  [whole("bi?d"), whole("(?:2|two) times (?:a day|daily)|twice (?:a day|daily)")],
+  [whole("tid|tds"), whole("(?:3|three) times (?:a day|daily)")],
+  [whole("qid|qds"), whole("(?:4|four) times (?:a day|daily)")],
   [whole("x \\d+ days"), whole("for \\d+ days")],
   [whole("max"), whole("no more than|(?:a )?maximum(?: of)?|up to")],
   [whole("f/u"), whole("follow[- ]up(?: visit)?|see")],
@@ -138,10 +179,8 @@ function findOnce(text: string, pattern: RegExp): Span | null {
   return found.length === 1 ? { start: found[0].index, end: found[0].index + found[0][0].length } : null
 }
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-
 /** The unit names above, plus those that are only ever written one way. */
-const ANY_UNIT = new RegExp(`(?<![\\w.])(\\d+(?:\\.\\d+)?)\\s*(${[...Object.values(UNITS), "mg", "mcg", "g", "ml"].join("|")})(?!\\w)`, "gi")
+const ANY_UNIT = new RegExp(`(?<![\\w.])(\\d+(?:\\.\\d+)?)\\s*(${[...Object.values(UNITS), "ml"].join("|")})(?!\\w)`, "gi")
 
 function quantitiesIn(line: string) {
   return [...line.matchAll(ANY_UNIT)].map(([, number, written]) => {

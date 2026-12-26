@@ -12,22 +12,22 @@ export const PLANTED = [
     name: "Limit dropped",
     note: "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.",
     wrong: "Take paracetamol 500 mg every 6 hours.",
-    problems: ["Numbers left out: 24 hour, 4 dose", "Left out 'a maximum'.", "Left out 'only if needed'."],
+    problems: ["Numbers left out: 24 hour, 4 dose", "Left out 'a maximum'.", "Left out 'only if needed'.", "Words left out: fever"],
     rule: "Words such as \"only if needed\" and \"no more than\" can't be dropped.",
   },
   {
     name: "Stop turned into take",
     note: "STOP ibuprofen.",
     wrong: "Take ibuprofen for stomach pain.",
-    problems: ["Left out 'stop'."],
+    problems: ["Left out 'stop'.", "Words not in the note: pain, stomach"],
     rule: "If the note says \"stop\", the sentence must too.",
   },
   {
     name: "Date made up",
     note: "F/u with GP.",
     wrong: "See your GP on 5 January 2027.",
-    problems: ["Numbers not in the note: 2027, 5"],
-    rule: "The AI can't add a number the note doesn't have.",
+    problems: ["Dates not in the note: 5 January 2027"],
+    rule: "The AI can't add a date the note doesn't have.",
   },
 ]
 

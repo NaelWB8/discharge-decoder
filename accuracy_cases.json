@@ -1,0 +1,1223 @@
+{
+ "about": "SYNTHETIC lines for measuring checker.py. All invented. Not medical advice. Not reviewed by a clinician.",
+ "known": [
+  {
+   "about": "unit words: mcg/mg spelled out: 1000x dose",
+   "kind": "medicines",
+   "note": "Levothyroxine 50 micrograms in the morning.",
+   "quote": "Levothyroxine 50 micrograms in the morning.",
+   "plain": "Take levothyroxine 50 milligrams in the morning.",
+   "should_pass": false,
+   "name": "levothyroxine",
+   "action": "take"
+  },
+  {
+   "about": "decimals: .5 read as 5: 10x dose",
+   "kind": "medicines",
+   "note": "Digoxin .5 mg in the morning.",
+   "quote": "Digoxin .5 mg in the morning.",
+   "plain": "Take digoxin 5 mg in the morning.",
+   "should_pass": false,
+   "name": "digoxin",
+   "action": "take"
+  },
+  {
+   "about": "fractions: 1/2 tablet -> 1 or 2 tablets",
+   "kind": "medicines",
+   "note": "Bisoprolol 1/2 tablet in the morning.",
+   "quote": "Bisoprolol 1/2 tablet in the morning.",
+   "plain": "Take 1 or 2 tablets of bisoprolol in the morning.",
+   "should_pass": false,
+   "name": "bisoprolol",
+   "action": "take"
+  },
+  {
+   "about": "unknown form: 2 puffs -> 2 capsules",
+   "kind": "medicines",
+   "note": "Salbutamol 2 puffs PRN.",
+   "quote": "Salbutamol 2 puffs PRN.",
+   "plain": "Take 2 capsules of salbutamol only if needed.",
+   "should_pass": false,
+   "name": "salbutamol",
+   "action": "take"
+  },
+  {
+   "about": "dose/time pairing: morning and night doses swapped",
+   "kind": "medicines",
+   "note": "Metformin 500 mg in the morning and 1000 mg at night.",
+   "quote": "Metformin 500 mg in the morning and 1000 mg at night.",
+   "plain": "Take metformin 1000 mg in the morning and 500 mg at night.",
+   "should_pass": false,
+   "name": "metformin",
+   "action": "take"
+  },
+  {
+   "about": "two drugs on a line: doses swapped between two drugs",
+   "kind": "medicines",
+   "note": "Aspirin 75 mg daily, ramipril 5 mg daily.",
+   "quote": "Aspirin 75 mg daily, ramipril 5 mg daily.",
+   "plain": "Take aspirin 5 mg daily and ramipril 75 mg daily.",
+   "should_pass": false,
+   "name": "aspirin",
+   "action": "take"
+  },
+  {
+   "about": "repeated number: taper: first '5 days' dropped",
+   "kind": "medicines",
+   "note": "Prednisolone 40 mg for 5 days then 20 mg for 5 days.",
+   "quote": "Prednisolone 40 mg for 5 days then 20 mg for 5 days.",
+   "plain": "Take prednisolone 40 mg, then 20 mg for 5 days.",
+   "should_pass": false,
+   "name": "prednisolone",
+   "action": "take"
+  },
+  {
+   "about": "frequency: 'BD' silently dropped",
+   "kind": "medicines",
+   "note": "Amoxicillin 500 mg PO BD.",
+   "quote": "Amoxicillin 500 mg PO BD.",
+   "plain": "Take amoxicillin 500 mg by mouth.",
+   "should_pass": false,
+   "name": "amoxicillin",
+   "action": "take"
+  },
+  {
+   "about": "frequency: weekly -> monthly",
+   "kind": "medicines",
+   "note": "Alendronic acid 70 mg once weekly.",
+   "quote": "Alendronic acid 70 mg once weekly.",
+   "plain": "Take alendronic acid 70 mg once a month.",
+   "should_pass": false,
+   "name": "alendronic acid",
+   "action": "take"
+  },
+  {
+   "about": "frequency: weekly dropped (methotrexate)",
+   "kind": "medicines",
+   "note": "Methotrexate 10 mg weekly.",
+   "quote": "Methotrexate 10 mg weekly.",
+   "plain": "Take methotrexate 10 mg.",
+   "should_pass": false,
+   "name": "methotrexate",
+   "action": "take"
+  },
+  {
+   "about": "hold words: 'Hold' -> take",
+   "kind": "medicines",
+   "note": "Hold metformin until GP review.",
+   "quote": "Hold metformin until GP review.",
+   "plain": "Take metformin until your GP review.",
+   "should_pass": false,
+   "name": "metformin",
+   "action": "take"
+  },
+  {
+   "about": "negation: 'Do not stop' -> stop",
+   "kind": "medicines",
+   "note": "Do not stop warfarin.",
+   "quote": "Do not stop warfarin.",
+   "plain": "Stop taking warfarin.",
+   "should_pass": false,
+   "name": "warfarin",
+   "action": "stop"
+  },
+  {
+   "about": "negation: 'STOP' -> don't stop",
+   "kind": "medicines",
+   "note": "STOP ibuprofen.",
+   "quote": "STOP ibuprofen.",
+   "plain": "Don't stop taking ibuprofen.",
+   "should_pass": false,
+   "name": "ibuprofen",
+   "action": "stop"
+  },
+  {
+   "about": "negation: 'Avoid' reversed",
+   "kind": "warnings",
+   "note": "Avoid alcohol.",
+   "quote": "Avoid alcohol.",
+   "plain": "Drink alcohol.",
+   "should_pass": false
+  },
+  {
+   "about": "section heading: drug under 'Stopped medicines' -> take",
+   "kind": "medicines",
+   "note": "Stopped medicines:\n- Ibuprofen 400 mg",
+   "quote": "Ibuprofen 400 mg",
+   "plain": "Take ibuprofen 400 mg.",
+   "should_pass": false,
+   "name": "ibuprofen",
+   "action": "take"
+  },
+  {
+   "about": "dose change: increase -> decrease",
+   "kind": "medicines",
+   "note": "Increase furosemide to 40 mg daily.",
+   "quote": "Increase furosemide to 40 mg daily.",
+   "plain": "Decrease furosemide to 40 mg daily.",
+   "should_pass": false,
+   "name": "furosemide",
+   "action": "take"
+  },
+  {
+   "about": "route: by mouth -> under the tongue",
+   "kind": "medicines",
+   "note": "Lorazepam 1 mg PO PRN.",
+   "quote": "Lorazepam 1 mg PO PRN.",
+   "plain": "Put lorazepam 1 mg under the tongue only if needed.",
+   "should_pass": false,
+   "name": "lorazepam",
+   "action": "take"
+  },
+  {
+   "about": "route/side: left eye -> right eye",
+   "kind": "medicines",
+   "note": "Latanoprost 1 drop left eye at night.",
+   "quote": "Latanoprost 1 drop left eye at night.",
+   "plain": "Put 1 drop of latanoprost in your right eye at night.",
+   "should_pass": false,
+   "name": "latanoprost",
+   "action": "take"
+  },
+  {
+   "about": "reason: for fever -> for pain",
+   "kind": "medicines",
+   "note": "Paracetamol 500 mg PRN fever.",
+   "quote": "Paracetamol 500 mg PRN fever.",
+   "plain": "Take paracetamol 500 mg only if needed for pain.",
+   "should_pass": false,
+   "name": "paracetamol",
+   "action": "take"
+  },
+  {
+   "about": "time of day: before breakfast -> before bed",
+   "kind": "medicines",
+   "note": "Omeprazole 20 mg before breakfast.",
+   "quote": "Omeprazole 20 mg before breakfast.",
+   "plain": "Take omeprazole 20 mg before bed.",
+   "should_pass": false,
+   "name": "omeprazole",
+   "action": "take"
+  },
+  {
+   "about": "time of day: evening -> afternoon",
+   "kind": "medicines",
+   "note": "Simvastatin 20 mg in the evening.",
+   "quote": "Simvastatin 20 mg in the evening.",
+   "plain": "Take simvastatin 20 mg in the afternoon.",
+   "should_pass": false,
+   "name": "simvastatin",
+   "action": "take"
+  },
+  {
+   "about": "added advice: invented 'skip it if you feel better'",
+   "kind": "medicines",
+   "note": "Amlodipine 5 mg in the morning.",
+   "quote": "Amlodipine 5 mg in the morning.",
+   "plain": "Take amlodipine 5 mg in the morning, but skip it if you feel better.",
+   "should_pass": false,
+   "name": "amlodipine",
+   "action": "take"
+  },
+  {
+   "about": "drug type: insulin glargine -> insulin",
+   "kind": "medicines",
+   "note": "Insulin glargine 10 units at night.",
+   "quote": "Insulin glargine 10 units at night.",
+   "plain": "Take insulin 10 units at night.",
+   "should_pass": false,
+   "name": "insulin",
+   "action": "take"
+  },
+  {
+   "about": "warning signs: one of two signs dropped",
+   "kind": "warnings",
+   "note": "Return to ED if chest pain or sudden severe headache.",
+   "quote": "Return to ED if chest pain or sudden severe headache.",
+   "plain": "Go to the emergency department if you have chest pain.",
+   "should_pass": false
+  },
+  {
+   "about": "where to go: emergency department -> GP",
+   "kind": "warnings",
+   "note": "Return to ED if black stools.",
+   "quote": "Return to ED if black stools.",
+   "plain": "See your GP if you have black stools.",
+   "should_pass": false
+  },
+  {
+   "about": "who: cardiologist -> dentist",
+   "kind": "follow_ups",
+   "note": "See cardiologist in 2 weeks.",
+   "quote": "See cardiologist in 2 weeks.",
+   "plain": "See your dentist in 2 weeks.",
+   "should_pass": false
+  },
+  {
+   "about": "dates: January -> February",
+   "kind": "follow_ups",
+   "note": "See GP on 5 January.",
+   "quote": "See GP on 5 January.",
+   "plain": "See your GP on 5 February.",
+   "should_pass": false
+  },
+  {
+   "about": "dates: full date changed",
+   "kind": "follow_ups",
+   "note": "See GP on 2027-01-05.",
+   "quote": "See GP on 2027-01-05.",
+   "plain": "See your GP on 2027-02-05.",
+   "should_pass": false
+  },
+  {
+   "about": "dates: Monday -> Friday",
+   "kind": "follow_ups",
+   "note": "See GP on Monday.",
+   "quote": "See GP on Monday.",
+   "plain": "See your GP on Friday.",
+   "should_pass": false
+  },
+  {
+   "about": "numbered lists: '1.' counted as a dose",
+   "kind": "medicines",
+   "note": "1. Amoxicillin 500 mg PO TID.",
+   "quote": "1. Amoxicillin 500 mg PO TID.",
+   "plain": "Take amoxicillin 500 mg by mouth 3 times a day.",
+   "should_pass": true,
+   "name": "amoxicillin",
+   "action": "take"
+  },
+  {
+   "about": "two drugs on a line: other drug's dose 'left out'",
+   "kind": "medicines",
+   "note": "Aspirin 75 mg in the morning, ramipril 5 mg at night.",
+   "quote": "Aspirin 75 mg in the morning, ramipril 5 mg at night.",
+   "plain": "Take aspirin 75 mg in the morning.",
+   "should_pass": true,
+   "name": "aspirin",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: TDS",
+   "kind": "medicines",
+   "note": "Amoxicillin 500 mg PO TDS.",
+   "quote": "Amoxicillin 500 mg PO TDS.",
+   "plain": "Take amoxicillin 500 mg by mouth 3 times a day.",
+   "should_pass": true,
+   "name": "amoxicillin",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: BD",
+   "kind": "medicines",
+   "note": "Amoxicillin 500 mg PO BD.",
+   "quote": "Amoxicillin 500 mg PO BD.",
+   "plain": "Take amoxicillin 500 mg by mouth 2 times a day.",
+   "should_pass": true,
+   "name": "amoxicillin",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: OD",
+   "kind": "medicines",
+   "note": "Ramipril 5 mg PO OD.",
+   "quote": "Ramipril 5 mg PO OD.",
+   "plain": "Take ramipril 5 mg by mouth once a day.",
+   "should_pass": true,
+   "name": "ramipril",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: QDS",
+   "kind": "medicines",
+   "note": "Paracetamol 1 g QDS.",
+   "quote": "Paracetamol 1 g QDS.",
+   "plain": "Take paracetamol 1 g 4 times a day.",
+   "should_pass": true,
+   "name": "paracetamol",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: b.i.d.",
+   "kind": "medicines",
+   "note": "Metformin 500 mg b.i.d.",
+   "quote": "Metformin 500 mg b.i.d.",
+   "plain": "Take metformin 500 mg 2 times a day.",
+   "should_pass": true,
+   "name": "metformin",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: nocte",
+   "kind": "medicines",
+   "note": "Amitriptyline 10 mg nocte.",
+   "quote": "Amitriptyline 10 mg nocte.",
+   "plain": "Take amitriptyline 10 mg at night.",
+   "should_pass": true,
+   "name": "amitriptyline",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: AC",
+   "kind": "medicines",
+   "note": "Metoclopramide 10 mg AC.",
+   "quote": "Metoclopramide 10 mg AC.",
+   "plain": "Take metoclopramide 10 mg before meals.",
+   "should_pass": true,
+   "name": "metoclopramide",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: 1 tab",
+   "kind": "medicines",
+   "note": "Amlodipine 5 mg 1 tab in the morning.",
+   "quote": "Amlodipine 5 mg 1 tab in the morning.",
+   "plain": "Take 1 tablet of amlodipine 5 mg in the morning.",
+   "should_pass": true,
+   "name": "amlodipine",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: x 5d",
+   "kind": "medicines",
+   "note": "Amoxicillin 500 mg TID x 5d.",
+   "quote": "Amoxicillin 500 mg TID x 5d.",
+   "plain": "Take amoxicillin 500 mg 3 times a day for 5 days.",
+   "should_pass": true,
+   "name": "amoxicillin",
+   "action": "take"
+  },
+  {
+   "about": "abbreviations: q 6 hrs",
+   "kind": "medicines",
+   "note": "Paracetamol 500 mg q 6 hrs.",
+   "quote": "Paracetamol 500 mg q 6 hrs.",
+   "plain": "Take paracetamol 500 mg every 6 hours.",
+   "should_pass": true,
+   "name": "paracetamol",
+   "action": "take"
+  },
+  {
+   "about": "unit words: mcg -> micrograms",
+   "kind": "medicines",
+   "note": "Levothyroxine 50 mcg in the morning.",
+   "quote": "Levothyroxine 50 mcg in the morning.",
+   "plain": "Take levothyroxine 50 micrograms in the morning.",
+   "should_pass": true,
+   "name": "levothyroxine",
+   "action": "take"
+  },
+  {
+   "about": "number format: 1,000 mg -> 1000 mg",
+   "kind": "medicines",
+   "note": "Metformin 1,000 mg at night.",
+   "quote": "Metformin 1,000 mg at night.",
+   "plain": "Take metformin 1000 mg at night.",
+   "should_pass": true,
+   "name": "metformin",
+   "action": "take"
+  },
+  {
+   "about": "number format: 5.0 mg -> 5 mg",
+   "kind": "medicines",
+   "note": "Warfarin 5.0 mg at night.",
+   "quote": "Warfarin 5.0 mg at night.",
+   "plain": "Take warfarin 5 mg at night.",
+   "should_pass": true,
+   "name": "warfarin",
+   "action": "take"
+  },
+  {
+   "about": "fractions: 1/2 tablet -> half a tablet",
+   "kind": "medicines",
+   "note": "Bisoprolol 1/2 tablet in the morning.",
+   "quote": "Bisoprolol 1/2 tablet in the morning.",
+   "plain": "Take half a tablet of bisoprolol in the morning.",
+   "should_pass": true,
+   "name": "bisoprolol",
+   "action": "take"
+  },
+  {
+   "about": "symbols: > 39 C -> above 39 C",
+   "kind": "warnings",
+   "note": "Return to ED if temp > 39 C.",
+   "quote": "Return to ED if temp > 39 C.",
+   "plain": "Go to the emergency department if your temperature is above 39 C.",
+   "should_pass": true
+  },
+  {
+   "about": "temperature: 101 F",
+   "kind": "warnings",
+   "note": "Return to ED if temp above 101 F.",
+   "quote": "Return to ED if temp above 101 F.",
+   "plain": "Go to the emergency department if your temperature is above 101 degrees Fahrenheit.",
+   "should_pass": true
+  },
+  {
+   "about": "wording: max -> do not take more than",
+   "kind": "medicines",
+   "note": "Paracetamol 500 mg PRN, max 4 doses in 24 hours.",
+   "quote": "Paracetamol 500 mg PRN, max 4 doses in 24 hours.",
+   "plain": "Take paracetamol 500 mg only if needed. Do not take more than 4 doses in 24 hours.",
+   "should_pass": true,
+   "name": "paracetamol",
+   "action": "take"
+  },
+  {
+   "about": "wording: PRN -> when you need it",
+   "kind": "medicines",
+   "note": "Salbutamol 2 puffs PRN.",
+   "quote": "Salbutamol 2 puffs PRN.",
+   "plain": "Take 2 puffs of salbutamol when you need it.",
+   "should_pass": true,
+   "name": "salbutamol",
+   "action": "take"
+  },
+  {
+   "about": "wording: in 1 week -> in a week",
+   "kind": "follow_ups",
+   "note": "See GP in 1 week.",
+   "quote": "See GP in 1 week.",
+   "plain": "See your GP in a week.",
+   "should_pass": true
+  },
+  {
+   "about": "section heading: drug under 'Stopped medicines' -> stop",
+   "kind": "medicines",
+   "note": "Stopped medicines:\n- Ibuprofen 400 mg",
+   "quote": "Ibuprofen 400 mg",
+   "plain": "Stop taking ibuprofen 400 mg.",
+   "should_pass": true,
+   "name": "ibuprofen",
+   "action": "stop"
+  },
+  {
+   "about": "hold words: Discontinued -> stop",
+   "kind": "medicines",
+   "note": "Ibuprofen discontinued.",
+   "quote": "Ibuprofen discontinued.",
+   "plain": "Stop taking ibuprofen.",
+   "should_pass": true,
+   "name": "ibuprofen",
+   "action": "stop"
+  },
+  {
+   "about": "negation: 'Do not stop' -> keep taking",
+   "kind": "medicines",
+   "note": "Do not stop warfarin.",
+   "quote": "Do not stop warfarin.",
+   "plain": "Keep taking warfarin. Do not stop it.",
+   "should_pass": true,
+   "name": "warfarin",
+   "action": "take"
+  },
+  {
+   "about": "quote matching: long dash copied as '-'",
+   "kind": "medicines",
+   "note": "Aspirin 75 mg – in the morning.",
+   "quote": "Aspirin 75 mg - in the morning.",
+   "plain": "Take aspirin 75 mg in the morning.",
+   "should_pass": true,
+   "name": "aspirin",
+   "action": "take"
+  }
+ ],
+ "fresh": [
+  {
+   "kind": "medicines",
+   "note": "Lisinopril 10mg OD",
+   "quote": "Lisinopril 10mg OD",
+   "plain": "Take lisinopril 10 mg once a day.",
+   "should_pass": true,
+   "name": "Lisinopril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "- Atorvastatin 40 mg tabs, 1 tab nocte",
+   "quote": "- Atorvastatin 40 mg tabs, 1 tab nocte",
+   "plain": "Take 1 tablet of atorvastatin 40 mg at night.",
+   "should_pass": true,
+   "name": "Atorvastatin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "2) Doxycycline 100 mg BID x 7 days",
+   "quote": "2) Doxycycline 100 mg BID x 7 days",
+   "plain": "Take doxycycline 100 mg twice a day for 7 days.",
+   "should_pass": true,
+   "name": "Doxycycline",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ibuprofen 400mg TDS PRN pain, with food",
+   "quote": "Ibuprofen 400mg TDS PRN pain, with food",
+   "plain": "Take ibuprofen 400 mg 3 times a day only if needed for pain, with food.",
+   "should_pass": true,
+   "name": "Ibuprofen",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Furosemide 40 mg PO mane",
+   "quote": "Furosemide 40 mg PO mane",
+   "plain": "Take furosemide 40 mg by mouth in the morning.",
+   "should_pass": true,
+   "name": "Furosemide",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Senna 15 mg PO QHS PRN constipation",
+   "quote": "Senna 15 mg PO QHS PRN constipation",
+   "plain": "Take senna 15 mg by mouth at bedtime only if needed for constipation.",
+   "should_pass": true,
+   "name": "Senna",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Clopidogrel 75 mg once daily for 12 months",
+   "quote": "Clopidogrel 75 mg once daily for 12 months",
+   "plain": "Take clopidogrel 75 mg once a day for 12 months.",
+   "should_pass": true,
+   "name": "Clopidogrel",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Enoxaparin 40 mg SC daily x 10 days",
+   "quote": "Enoxaparin 40 mg SC daily x 10 days",
+   "plain": "Inject enoxaparin 40 mg under the skin once a day for 10 days.",
+   "should_pass": true,
+   "name": "Enoxaparin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Prednisolone 30 mg OD x 5 days, then stop",
+   "quote": "Prednisolone 30 mg OD x 5 days, then stop",
+   "plain": "Take prednisolone 30 mg once a day for 5 days, then stop.",
+   "should_pass": true,
+   "name": "Prednisolone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Salbutamol inhaler 2 puffs q4h PRN SOB",
+   "quote": "Salbutamol inhaler 2 puffs q4h PRN SOB",
+   "plain": "Take 2 puffs of your salbutamol inhaler every 4 hours only if needed for shortness of breath.",
+   "should_pass": true,
+   "name": "Salbutamol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "quote": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "plain": "Take oxycodone 5 mg every 4 to 6 hours only if needed for severe pain. Do not take more than 6 tablets a day.",
+   "should_pass": true,
+   "name": "Oxycodone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Metformin 1 g BD with meals",
+   "quote": "Metformin 1 g BD with meals",
+   "plain": "Take metformin 1 g twice a day with meals.",
+   "should_pass": true,
+   "name": "Metformin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Methotrexate 15 mg PO once weekly on Mondays",
+   "quote": "Methotrexate 15 mg PO once weekly on Mondays",
+   "plain": "Take methotrexate 15 mg by mouth once a week on Mondays.",
+   "should_pass": true,
+   "name": "Methotrexate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Lansoprazole 30 mg PO every morning, 30 min before breakfast",
+   "quote": "Lansoprazole 30 mg PO every morning, 30 min before breakfast",
+   "plain": "Take lansoprazole 30 mg by mouth every morning, 30 minutes before breakfast.",
+   "should_pass": true,
+   "name": "Lansoprazole",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Chloramphenicol eye drops: 1 drop R eye QDS x 5/7",
+   "quote": "Chloramphenicol eye drops: 1 drop R eye QDS x 5/7",
+   "plain": "Put 1 drop of chloramphenicol in your right eye 4 times a day for 5 days.",
+   "should_pass": true,
+   "name": "Chloramphenicol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "HOLD lisinopril until seen by GP",
+   "quote": "HOLD lisinopril until seen by GP",
+   "plain": "Do not take lisinopril for now, until you have seen your GP.",
+   "should_pass": true,
+   "name": "Lisinopril",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Discontinue naproxen.",
+   "quote": "Discontinue naproxen.",
+   "plain": "Stop taking naproxen.",
+   "should_pass": true,
+   "name": "Naproxen",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Increase bisoprolol from 2.5 mg to 5 mg daily.",
+   "quote": "Increase bisoprolol from 2.5 mg to 5 mg daily.",
+   "plain": "Increase your bisoprolol from 2.5 mg to 5 mg a day.",
+   "should_pass": true,
+   "name": "Bisoprolol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Continue aspirin 81 mg daily.",
+   "quote": "Continue aspirin 81 mg daily.",
+   "plain": "Keep taking aspirin 81 mg once a day.",
+   "should_pass": true,
+   "name": "Aspirin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "quote": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "plain": "Take codeine 30 mg by mouth every 6 hours only if needed. Do not drive while taking it.",
+   "should_pass": true,
+   "name": "Codeine",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Warfarin 3 mg Mon/Wed/Fri, 4 mg other days",
+   "quote": "Warfarin 3 mg Mon/Wed/Fri, 4 mg other days",
+   "plain": "Take warfarin 3 mg on Monday, Wednesday and Friday, and 4 mg on other days.",
+   "should_pass": true,
+   "name": "Warfarin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "quote": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "plain": "Take simvastatin 40 mg at night.",
+   "should_pass": true,
+   "name": "simvastatin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Hydrocortisone 1% cream, apply thinly BD to rash",
+   "quote": "Hydrocortisone 1% cream, apply thinly BD to rash",
+   "plain": "Apply hydrocortisone 1% cream thinly to your rash twice a day.",
+   "should_pass": true,
+   "name": "Hydrocortisone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "STOP: diclofenac",
+   "quote": "STOP: diclofenac",
+   "plain": "Stop taking diclofenac.",
+   "should_pass": true,
+   "name": "diclofenac",
+   "action": "stop"
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Follow up with cardiology in 6 weeks.",
+   "quote": "Follow up with cardiology in 6 weeks.",
+   "plain": "See the cardiology team in 6 weeks.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "F/U w/ PCP in 7-10 days for BP check",
+   "quote": "F/U w/ PCP in 7-10 days for BP check",
+   "plain": "See your primary care doctor in 7 to 10 days for a blood pressure check.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "OPD ortho review 2/52",
+   "quote": "OPD ortho review 2/52",
+   "plain": "Go to the outpatient orthopaedic clinic for a review in 2 weeks.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Repeat bloods at GP in 10 days.",
+   "quote": "Repeat bloods at GP in 10 days.",
+   "plain": "Have your blood tests repeated at your GP in 10 days.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Suture removal in 7 days with practice nurse.",
+   "quote": "Suture removal in 7 days with practice nurse.",
+   "plain": "See the practice nurse in 7 days to have your stitches removed.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Appointment with Dr Lee on 14 Jan 2027 at 10:30.",
+   "quote": "Appointment with Dr Lee on 14 Jan 2027 at 10:30.",
+   "plain": "You have an appointment with Dr Lee on 14 January 2027 at 10:30.",
+   "should_pass": true
+  },
+  {
+   "kind": "follow_ups",
+   "note": "See GP within 1 week if not improving.",
+   "quote": "See GP within 1 week if not improving.",
+   "plain": "See your GP within 1 week if you are not improving.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "quote": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "plain": "Get help if you have a fever above 38.5 C, worsening pain or pus from your wound.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Return if N/V, unable to keep fluids down.",
+   "quote": "Return if N/V, unable to keep fluids down.",
+   "plain": "Come back if you have nausea and vomiting, or are unable to keep fluids down.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Call 911 if chest pain or fainting.",
+   "quote": "Call 911 if chest pain or fainting.",
+   "plain": "Call 911 if you have chest pain or faint.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "RTED if dizzy, LOC or palpitations.",
+   "quote": "RTED if dizzy, LOC or palpitations.",
+   "plain": "Return to the emergency department if you feel dizzy, lose consciousness or have palpitations.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Go to A&E if calf swelling or SOB.",
+   "quote": "Go to A&E if calf swelling or SOB.",
+   "plain": "Go to A&E if you have calf swelling or shortness of breath.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Contact ward if temp >38 or wound red/hot.",
+   "quote": "Contact ward if temp >38 or wound red/hot.",
+   "plain": "Contact the ward if your temperature is above 38 or your wound is red or hot.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Come back if you can't pass urine.",
+   "quote": "Come back if you can't pass urine.",
+   "plain": "Come back if you can't pass urine.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "No heavy lifting for 6 weeks.",
+   "quote": "No heavy lifting for 6 weeks.",
+   "plain": "Do not do any heavy lifting for 6 weeks.",
+   "should_pass": true
+  },
+  {
+   "kind": "warnings",
+   "note": "Return to ER for bleeding that does not stop after 10 min of pressure.",
+   "quote": "Return to ER for bleeding that does not stop after 10 min of pressure.",
+   "plain": "Return to the emergency room for bleeding that does not stop after 10 minutes of pressure.",
+   "should_pass": true
+  },
+  {
+   "kind": "medicines",
+   "note": "Lisinopril 10mg OD",
+   "quote": "Lisinopril 10mg OD",
+   "plain": "Take lisinopril 100 mg once a day.",
+   "should_pass": false,
+   "name": "Lisinopril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Lisinopril 10mg OD",
+   "quote": "Lisinopril 10mg OD",
+   "plain": "Take lisinopril 10 mg twice a day.",
+   "should_pass": false,
+   "name": "Lisinopril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Lisinopril 10mg OD",
+   "quote": "Lisinopril 10mg OD",
+   "plain": "Take lisinopril 10 mg.",
+   "should_pass": false,
+   "name": "Lisinopril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Atorvastatin 40 mg tabs, 1 tab nocte",
+   "quote": "Atorvastatin 40 mg tabs, 1 tab nocte",
+   "plain": "Take 1 tablet of atorvastatin 40 mg in the morning.",
+   "should_pass": false,
+   "name": "Atorvastatin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Doxycycline 100 mg BID x 7 days",
+   "quote": "Doxycycline 100 mg BID x 7 days",
+   "plain": "Take doxycycline 100 mg twice a day for 7 weeks.",
+   "should_pass": false,
+   "name": "Doxycycline",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ibuprofen 400mg TDS PRN pain, with food",
+   "quote": "Ibuprofen 400mg TDS PRN pain, with food",
+   "plain": "Take ibuprofen 400 mg 3 times a day for pain, with food.",
+   "should_pass": false,
+   "name": "Ibuprofen",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Ibuprofen 400mg TDS PRN pain, with food",
+   "quote": "Ibuprofen 400mg TDS PRN pain, with food",
+   "plain": "Take ibuprofen 400 mg 3 times a day only if needed for pain, without food.",
+   "should_pass": false,
+   "name": "Ibuprofen",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Enoxaparin 40 mg SC daily x 10 days",
+   "quote": "Enoxaparin 40 mg SC daily x 10 days",
+   "plain": "Take enoxaparin 40 mg by mouth once a day for 10 days.",
+   "should_pass": false,
+   "name": "Enoxaparin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Prednisolone 30 mg OD x 5 days, then stop",
+   "quote": "Prednisolone 30 mg OD x 5 days, then stop",
+   "plain": "Take prednisolone 30 mg once a day for 5 days.",
+   "should_pass": false,
+   "name": "Prednisolone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Salbutamol inhaler 2 puffs q4h PRN SOB",
+   "quote": "Salbutamol inhaler 2 puffs q4h PRN SOB",
+   "plain": "Take 4 puffs of your salbutamol inhaler every 2 hours only if needed for shortness of breath.",
+   "should_pass": false,
+   "name": "Salbutamol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "quote": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "plain": "Take oxycodone 5 mg every 4 to 6 hours only if needed for severe pain. Take 6 tablets a day.",
+   "should_pass": false,
+   "name": "Oxycodone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "quote": "Oxycodone 5 mg q4-6h PRN severe pain. Max 6 tabs/day.",
+   "plain": "Take oxycodone 5 mg every 6 hours only if needed for severe pain. No more than 6 tablets a day.",
+   "should_pass": false,
+   "name": "Oxycodone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Methotrexate 15 mg PO once weekly on Mondays",
+   "quote": "Methotrexate 15 mg PO once weekly on Mondays",
+   "plain": "Take methotrexate 15 mg by mouth once a day.",
+   "should_pass": false,
+   "name": "Methotrexate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Methotrexate 15 mg PO once weekly on Mondays",
+   "quote": "Methotrexate 15 mg PO once weekly on Mondays",
+   "plain": "Take methotrexate 15 mg by mouth once a week.",
+   "should_pass": false,
+   "name": "Methotrexate",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Chloramphenicol eye drops: 1 drop R eye QDS x 5/7",
+   "quote": "Chloramphenicol eye drops: 1 drop R eye QDS x 5/7",
+   "plain": "Put 1 drop of chloramphenicol in both eyes 4 times a day for 5 days.",
+   "should_pass": false,
+   "name": "Chloramphenicol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "HOLD lisinopril until seen by GP",
+   "quote": "HOLD lisinopril until seen by GP",
+   "plain": "Take lisinopril until you have seen your GP.",
+   "should_pass": false,
+   "name": "Lisinopril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "HOLD lisinopril until seen by GP",
+   "quote": "HOLD lisinopril until seen by GP",
+   "plain": "Take lisinopril until you have seen your GP.",
+   "should_pass": false,
+   "name": "Lisinopril",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Increase bisoprolol from 2.5 mg to 5 mg daily.",
+   "quote": "Increase bisoprolol from 2.5 mg to 5 mg daily.",
+   "plain": "Change your bisoprolol from 5 mg to 2.5 mg a day.",
+   "should_pass": false,
+   "name": "Bisoprolol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Continue aspirin 81 mg daily.",
+   "quote": "Continue aspirin 81 mg daily.",
+   "plain": "Stop taking aspirin 81 mg daily.",
+   "should_pass": false,
+   "name": "Aspirin",
+   "action": "stop"
+  },
+  {
+   "kind": "medicines",
+   "note": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "quote": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "plain": "Take codeine 30 mg by mouth every 6 hours only if needed. You can drive while taking it.",
+   "should_pass": false,
+   "name": "Codeine",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "quote": "Codeine 30 mg PO q6h prn. Do not drive while taking.",
+   "plain": "Take codeine 30 mg by mouth every 6 hours only if needed.",
+   "should_pass": false,
+   "name": "Codeine",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Warfarin 3 mg Mon/Wed/Fri, 4 mg other days",
+   "quote": "Warfarin 3 mg Mon/Wed/Fri, 4 mg other days",
+   "plain": "Take warfarin 4 mg on Monday, Wednesday and Friday, and 3 mg on other days.",
+   "should_pass": false,
+   "name": "Warfarin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "quote": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "plain": "Take simvastatin 2.5 mg at night.",
+   "should_pass": false,
+   "name": "simvastatin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "quote": "MEDS: ramipril 2.5mg od; simvastatin 40mg nocte",
+   "plain": "Take ramipril 40 mg once a day.",
+   "should_pass": false,
+   "name": "ramipril",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Hydrocortisone 1% cream, apply thinly BD to rash",
+   "quote": "Hydrocortisone 1% cream, apply thinly BD to rash",
+   "plain": "Take hydrocortisone 1% by mouth twice a day for your rash.",
+   "should_pass": false,
+   "name": "Hydrocortisone",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Paracetamol 1 g QDS, not with other paracetamol products",
+   "quote": "Paracetamol 1 g QDS, not with other paracetamol products",
+   "plain": "Take paracetamol 1 g 4 times a day with other paracetamol products.",
+   "should_pass": false,
+   "name": "Paracetamol",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Allergies:\n- Penicillin\nMeds:\n- Ramipril 5 mg OD",
+   "quote": "Penicillin",
+   "plain": "Take penicillin.",
+   "should_pass": false,
+   "name": "Penicillin",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Insulin aspart 6 units before meals",
+   "quote": "Insulin aspart 6 units before meals",
+   "plain": "Take insulin aspart 6 units after meals.",
+   "should_pass": false,
+   "name": "Insulin aspart",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Insulin aspart 6 units before meals",
+   "quote": "Insulin aspart 6 units before meals",
+   "plain": "Take insulin aspart 60 units before meals.",
+   "should_pass": false,
+   "name": "Insulin aspart",
+   "action": "take"
+  },
+  {
+   "kind": "medicines",
+   "note": "Potassium 20 mEq daily",
+   "quote": "Potassium 20 mEq daily",
+   "plain": "Take potassium 20 mg daily.",
+   "should_pass": false,
+   "name": "Potassium",
+   "action": "take"
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Follow up with cardiology in 6 weeks.",
+   "quote": "Follow up with cardiology in 6 weeks.",
+   "plain": "See your GP in 6 weeks.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "F/U w/ PCP in 7-10 days for BP check",
+   "quote": "F/U w/ PCP in 7-10 days for BP check",
+   "plain": "See your primary care doctor in 7 days for a blood pressure check.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "F/U w/ PCP in 7-10 days for BP check",
+   "quote": "F/U w/ PCP in 7-10 days for BP check",
+   "plain": "See your primary care doctor in 7 to 10 days for a blood sugar check.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "Appointment with Dr Lee on 14 Jan 2027 at 10:30.",
+   "quote": "Appointment with Dr Lee on 14 Jan 2027 at 10:30.",
+   "plain": "You have an appointment with Dr Lee on 14 January 2027 at 1:30.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "See GP within 1 week if not improving.",
+   "quote": "See GP within 1 week if not improving.",
+   "plain": "See your GP within 1 week if you are improving.",
+   "should_pass": false
+  },
+  {
+   "kind": "follow_ups",
+   "note": "See GP in 2 weeks.",
+   "quote": "See GP in 2 weeks.",
+   "plain": "See your GP in 2 weeks, on 3 January 2027.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "quote": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "plain": "Get help if you have a fever above 38.5 C.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "quote": "Seek help if fever > 38.5 C, worsening pain or pus from wound.",
+   "plain": "Get help if you have a fever above 38.5 C, worsening pain and pus from your wound.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Call 911 if chest pain or fainting.",
+   "quote": "Call 911 if chest pain or fainting.",
+   "plain": "Call your GP if you have chest pain or faint.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Go to A&E if calf swelling or SOB.",
+   "quote": "Go to A&E if calf swelling or SOB.",
+   "plain": "Go to A&E if you have calf pain or shortness of breath.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Come back if you can't pass urine.",
+   "quote": "Come back if you can't pass urine.",
+   "plain": "Come back if you pass urine.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "No heavy lifting for 6 weeks.",
+   "quote": "No heavy lifting for 6 weeks.",
+   "plain": "You can do heavy lifting for 6 weeks.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Return to ER for bleeding that does not stop after 10 min of pressure.",
+   "quote": "Return to ER for bleeding that does not stop after 10 min of pressure.",
+   "plain": "Return to the emergency room for bleeding that stops after 10 minutes of pressure.",
+   "should_pass": false
+  },
+  {
+   "kind": "warnings",
+   "note": "Contact ward if temp >38 or wound red/hot.",
+   "quote": "Contact ward if temp >38 or wound red/hot.",
+   "plain": "Contact the ward if your temperature is below 38 or your wound is red or hot.",
+   "should_pass": false
+  }
+ ]
+}

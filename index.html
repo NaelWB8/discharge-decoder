@@ -486,9 +486,9 @@ pickTerm("prn");
 // The bad outputs in test_notes.json, with the checker's own reasons (see test_checker.py).
 const MISTAKES = [
   ["Dose changed", "Amlodipine 5 mg tablet. Take 1 pill in the morning.", "Take 50 mg of amlodipine in the morning.", "Numbers not in the note: 50 mg. Numbers left out: 1 pill, 5 mg."],
-  ["Limit dropped", "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.", "Take paracetamol 500 mg every 6 hours.", "Numbers left out: 24 hour, 4 dose. Left out 'a maximum' and 'only if needed'."],
-  ["Stop turned into take", "STOP ibuprofen.", "Take ibuprofen for stomach pain.", "Left out 'stop'."],
-  ["Date made up", "F/u with GP.", "See your GP on 5 January 2027.", "Numbers not in the note: 2027, 5."],
+  ["Limit dropped", "Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.", "Take paracetamol 500 mg every 6 hours.", "Numbers left out: 24 hour, 4 dose. Left out 'a maximum' and 'only if needed'. Words left out: fever."],
+  ["Stop turned into take", "STOP ibuprofen.", "Take ibuprofen for stomach pain.", "Left out 'stop'. Words not in the note: pain, stomach."],
+  ["Date made up", "F/u with GP.", "See your GP on 5 January 2027.", "Dates not in the note: 5 January 2027."],
 ];
 function pickMistake(n) {
   const [, note, wrong, why] = MISTAKES[n];

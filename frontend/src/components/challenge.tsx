@@ -37,8 +37,8 @@ export function Challenge() {
       <div className="px-side">
         <h2 className="text-section font-bold text-balance">Try to fool the checker</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
-          Change the sentence below. The same code that checks the AI will check yours. No AI is used here. One wrong
-          sentence gets past it. Can you find it?
+          Change the sentence below. The same code that checks the AI will check yours. No AI is used here. An earlier
+          version missed "for pain" where the note says fever. Now it blocks all 80 wrong sentences you can make.
         </p>
 
         {attempt && (
@@ -102,8 +102,8 @@ function Result({ attempt: { line, sentence, problems, differences } }: { attemp
               <p className="text-plain font-bold text-blocked max-split:hidden">You fooled the checker</p>
               <p className="text-lg font-bold text-blocked split:hidden">You fooled the checker.</p>
               <p className="mt-2 max-w-[58ch] text-lg">
-                {differences.join(" ")} The checker compares numbers and a fixed list of key words, so it can't see this.
-                That's why the note's own line always stays beside the plain one.
+                {differences.join(" ")} The checker missed it. That's why the note's own line
+                always stays beside the plain one.
               </p>
             </>
           )}

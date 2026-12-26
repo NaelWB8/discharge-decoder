@@ -22,7 +22,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Blocked sentences stay visible:** you see the note's own words and the reason for the block.
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
-- **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. One of the 80 wrong sentences gets through, and the page says why.
+- **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
 
 ## How it works
@@ -30,13 +30,17 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 1. **Gemini reads the note** and returns medicines, follow-ups and warning signs. Each one comes with a quote from the note. ([`extract.py`](extract.py))
 2. **Code checks every sentence.** There is no AI in this step. ([`checker.py`](checker.py))
    - The quote must be in the note.
-   - Numbers and units must match in both directions.
-   - Key words such as "stop", "only if needed", "a maximum" and "before" must match in both directions.
-   - The medicine's name must be there, and take or stop must agree with the note.
-3. **Code works out the dates** by counting from the discharge date, and lists what is missing. ([`timeline.py`](timeline.py))
-4. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
+   - Numbers, units and dates must match in both directions, and do the same job: "every 6 hours" isn't "for 6 hours".
+   - Each dose must stay with its own time.
+   - Key words such as "stop", "only if needed", "a maximum" and "before" must match, and so must how it's taken.
+   - Every other word must match too, apart from small ones such as "the". Shorthand and everyday words for the same thing count as equal. The lists are in [`words.py`](words.py).
+   - The medicine's name must be there, and take or stop must agree with the note and the heading above it.
+   - Anything code can't account for blocks the sentence.
+3. **The AI gets one second try** at anything blocked or skipped. It is used only if it passes the same check. ([`reader.py`](reader.py))
+4. **Code works out the dates** by counting from the discharge date, and lists what is missing. ([`timeline.py`](timeline.py))
+5. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
 
-The checker compares the whole line that a quote comes from. If the AI trims "only if needed" off its quote, the sentence is still blocked.
+The checker compares the whole instruction that a quote comes from. If the AI trims "only if needed" off its quote, the sentence is still blocked.
 
 ### A real mistake it caught
 
@@ -75,7 +79,17 @@ The Python tests need no key:
 .venv/bin/python test_checker.py
 .venv/bin/python test_timeline.py
 .venv/bin/python test_challenge.py
+.venv/bin/python test_reader.py
+.venv/bin/python test_accuracy.py
+.venv/bin/python test_generated.py
 ```
+
+The last two measure the checker. They use invented lines, and none of this is the accuracy of the whole app, which also depends on the AI.
+
+- `test_accuracy.py`: 186 hand-written sentences, 97 wrong and 89 right.
+- `test_generated.py`: 5,000 lines with exactly one thing changed in each, and the same 5,000 unchanged.
+
+The checker blocks every wrong sentence and passes every right one in both. The same people wrote the checker and these tests, so expect it to do worse on real notes.
 
 To change the page, use Node 22 or later:
 
@@ -88,8 +102,9 @@ npm run build
 
 ## Limits
 
-- **It can miss a change in meaning.** If the numbers and key words still match, a wrong sentence can pass, such as "for pain" where the note says fever. Always read the original line too.
-- **It has only been tested on three invented notes.** No clinician has reviewed them.
+- **It can miss a change in meaning.** It compares words and doesn't understand them. If a note says swelling spreads "from foot to knee", a sentence saying "from knee to foot" still passes. Always read the original line too.
+- **It has only been tested on three invented notes and invented single lines.** No clinician has reviewed them.
+- **It can block a good sentence.** Shorthand or wording it doesn't know is blocked, and you see the note's own words.
 - **It reads typed English notes.** It doesn't read handwriting.
 - **You can't paste your own note.** The demo uses Gemini's free tier, where reviewers may read what is sent.
 

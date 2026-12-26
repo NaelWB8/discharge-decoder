@@ -85,7 +85,7 @@ export default function App() {
         <div className="min-[84rem]:flex">
           <Opening />
           <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
-            AI rewrites the instructions. Code blocks a sentence if its numbers or key words don't match the note.
+            AI rewrites the instructions. Code blocks a sentence if its numbers or words don't match the note.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-side pt-5 pb-5">
@@ -129,8 +129,8 @@ export default function App() {
             {!error && <p>Underlined words have a partner on the other side. Point at, tap or tab to one to see both.</p>}
             {!error && <p className="split:hidden">Code made the marks beside each line, not the AI.</p>}
             {!error && <p className="max-w-[60ch] text-pretty max-split:mt-2">
-              "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through,
-              so read the original line too.
+              "Passed" means the quotes, numbers and words matched. The same words in a different order can still get
+              through, so read the original line too.
             </p>}
             <Button variant="plain" className="text-foreground not-first:mt-4 split:hidden" disabled={loading} focusableWhenDisabled onClick={retry}>
               Ask the AI again

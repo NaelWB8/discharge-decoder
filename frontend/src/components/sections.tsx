@@ -224,8 +224,9 @@ export function Dates() {
 /** Shape: each limit on the left, what it means for the reader on the right. */
 export function Limits() {
   const limits = [
-    ["It can miss a change in meaning.", "If the numbers and key words still match, a wrong sentence can pass. Always read the original line too."],
-    ["It has only been tested on three invented notes.", "No clinician has reviewed them."],
+    ["It can miss a change in meaning.", "It compares words, and it doesn't understand them. If a note says swelling spreads \"from foot to knee\", a sentence saying \"from knee to foot\" still passes. Always read the original line too."],
+    ["It can block a good sentence.", "If it doesn't know a word or some shorthand, it blocks the sentence and shows the note's own words."],
+    ["It has only been tested on invented notes.", "There are three full notes and some single lines. No clinician has reviewed them."],
     ["It reads typed English notes.", "It doesn't read handwriting."],
     ["You can't paste your own note here.", "The demo uses a free AI service whose inputs may be read by reviewers."],
     ["It gives no medical advice.", "This is a reading demo. Ask your doctor or pharmacist about your own care."],
