@@ -69,6 +69,8 @@ Then start the app and open http://localhost:8765:
 .venv/bin/python app.py
 ```
 
+On Windows, use `py` instead of `python3`, and `.venv\Scripts\python` instead of `.venv/bin/python`.
+
 The built page is included, so you don't need Node. If the first Gemini model is busy, the app tries two others. The page names the model that answered.
 
 ### Tests
