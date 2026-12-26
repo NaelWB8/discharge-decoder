@@ -16,6 +16,10 @@ Made for ForgeHacks December 2026, in the AI for Social Good track.
 
 These studies didn't test Discharge Decoder.
 
+## Who it's for
+
+It's for patients going home from hospital, and the family members helping them. It shows the original line, the reason for each block and what the note leaves out, so they know what to ask a pharmacist or doctor. It hasn't been tested with patients.
+
 ## What it does
 
 For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days."
@@ -71,7 +75,9 @@ During testing, Gemini 3.5 Flash-Lite wrote "Take 1 pill of Amoxicillin 500 mg b
 
 ## Run it
 
-You need Python 3.11 or newer and a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
+**No Gemini key?** Get the code and, with only Python 3.11 or newer installed, run `python3 app.py` (`py app.py` on Windows). Then open http://localhost:8765. "How it works" and "Try to fool the checker" use the real checker and need no key. Only the live demo needs one.
+
+For everything, including the live demo, you also need a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
 
 [Google's terms](https://ai.google.dev/gemini-api/terms) say you must be 18 or over to use the Gemini API. If you offer the app to people in the EEA, the UK or Switzerland, you must use the paid tier.
 
@@ -165,6 +171,10 @@ npm run build
 - **It reads typed English notes.** It doesn't read handwriting.
 - **Your own note is sent to Google Gemini.** Use a made-up one: people at Google may read what is sent to its free tier, and the app can't tell if you type a real name. The app itself doesn't save or print the note.
 - **"Decode your own note" takes up to 1,500 characters of plain English text.** It asks you to change symbols the checker can't read, such as "?" or "+". ([`own_note.py`](own_note.py)) "Passed" means the words and numbers matched. It doesn't mean the sentence is safe to follow.
+
+## Built during the hackathon
+
+All of it. Work started within the hackathon period, and no earlier code or designs were used.
 
 ## Built with
 
