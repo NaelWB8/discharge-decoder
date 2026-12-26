@@ -6,6 +6,10 @@ Made for ForgeHacks December 2026, in the AI for Social Good track.
 
 > **This is a reading demo with invented notes. It gives no medical advice.** Ask your doctor or pharmacist about your own care.
 
+![The invented chest infection note beside its plain version. The amoxicillin line passed. A planted paracetamol sentence is blocked because it leaves out "only if needed", the limit of 4 doses in 24 hours and "fever".](docs/demo.png)
+
+*The note is on the left and plain language is on the right. The blocked sentence is a planted mistake, not one the AI wrote.*
+
 ## The problem
 
 - **Patients can leave without understanding.** In a US study of 395 patients aged 65 and over, about 96% said they understood why they had been in hospital. About 60% could accurately describe their diagnosis. ([Horwitz et al., 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3836871/))
@@ -28,7 +32,17 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Try your own text:** type one made-up note line and a plain version of it, and the same checker compares them. No AI is used, and the text isn't saved.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
 
+| Follow one line to the verdict | Try to fool the checker |
+|---|---|
+| [![How it works: a planted mistake goes from the note to Blocked](docs/how-it-works.png)](docs/how-it-works.png) | [![Choosing 1000 mg where the note says 500 mg gets the sentence blocked](docs/fool-the-checker.png)](docs/fool-the-checker.png) |
+
+[![Next steps: what to do now, then a GP visit on a date worked out by code, with Google Calendar buttons](docs/next-steps.png)](docs/next-steps.png)
+
+*Next steps, with a follow-up date worked out by code.*
+
 ## How it works
+
+![Diagram of the app: a sample note goes to Gemini, then code checks each sentence. Blocked or skipped lines get one second try. Passed, blocked and skipped lines then go to the date code and the page.](docs/architecture.png)
 
 1. **Gemini reads the note** and returns medicines, follow-ups and warning signs. Each one comes with a quote from the note. ([`extract.py`](extract.py))
 2. **Code checks every sentence.** There is no AI in this step. ([`checker.py`](checker.py))
@@ -153,6 +167,5 @@ Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadc
 
 ## Credits
 
-- The idea of letting code supply the figures comes from [Prakira](https://devpost.com/software/prakira).
 - The typefaces are Geist and Geist Mono, under the [SIL Open Font License](frontend/public/OFL.txt). The older page at `/classic` uses Public Sans, under the [same licence](OFL.txt).
 - Licences for the bundled libraries are in [`LICENSES.txt`](frontend/dist/LICENSES.txt). The one for code adapted from shadcn/ui is in [`UI-LICENSES.txt`](frontend/public/UI-LICENSES.txt).

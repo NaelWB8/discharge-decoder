@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Source of architecture.png. Open at 1200 x 1010 and take a screenshot to remake it. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>How Discharge Decoder works</title>
+<style>
+  @font-face { font-family: Geist; src: url(../frontend/src/assets/geist.woff2); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url(../frontend/src/assets/geist-mono.woff2); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1200px; height: 1010px; background: #fff; color: #17211d; font: 20px/1.4 Geist, sans-serif; font-feature-settings: "ss09", "ss05"; }
+  h1 { position: absolute; left: 40px; top: 32px; font-size: 44px; line-height: 1.05; letter-spacing: -.03em; }
+  .lede { position: absolute; left: 40px; top: 88px; color: #45524c; }
+  .box { position: absolute; padding: 18px 20px; border: 2px solid #17211d; background: #fff; }
+  .box b { display: block; font-size: 24px; line-height: 1.25; margin-bottom: 4px; }
+  .file { display: block; margin-top: 8px; color: #45524c; font-size: 18px; }
+  .note { background: #cfddd3; border-color: #cfddd3; }
+  .mono { font-family: "Geist Mono", monospace; }
+  .code { background: #17211d; color: #fff; }
+  .code .file { color: #cfddd3; }
+  .bad { background: #fcefed; border-color: #fcefed; box-shadow: inset 10px 0 #a3271c; padding-left: 30px; }
+  .bad b { color: #a3271c; }
+  .say { position: absolute; font-size: 18px; line-height: 1.3; color: #45524c; }
+  svg { position: absolute; inset: 0; }
+</style>
+<h1>How Discharge Decoder works</h1>
+<p class="lede">Gemini writes the sentences. The dark boxes are Python code, with no AI.</p>
+
+<div class="box note" style="left:40px;top:170px;width:320px;height:190px"><b>Sample note</b><span class="mono" style="font-size:18px">Amoxicillin 500 mg PO TID x 5 days.</span><span class="file">One of three invented notes</span></div>
+<div class="box" style="left:440px;top:170px;width:320px;height:190px"><b>Gemini rewrites it</b>A plain sentence for each line, with a quote from the note<span class="file">extract.py</span></div>
+<div class="box code" style="left:840px;top:170px;width:320px;height:190px"><b>Code checks it</b>Numbers, units, dates, key words and every other word<span class="file">checker.py, words.py</span></div>
+<p class="say" style="left:470px;top:414px;width:520px">Blocked or skipped: Gemini gets one second try, used only if it passes the same check (reader.py)</p>
+
+<div class="box" style="left:40px;top:520px;width:346px;height:150px"><b>Passed</b>The plain sentence is shown beside its line</div>
+<div class="box bad" style="left:427px;top:520px;width:346px;height:150px"><b>Blocked</b>The note's own words are shown, with the reason</div>
+<div class="box bad" style="left:814px;top:520px;width:346px;height:150px"><b>Skipped</b>A line the AI left out is shown before the rest</div>
+
+<div class="box code" style="left:40px;top:730px;width:540px;height:112px"><b>Code works out the dates and reminders</b><span class="file" style="margin-top:0">timeline.py, reminders.py</span></div>
+<div class="box" style="left:660px;top:730px;width:500px;height:112px"><b>The page shows every line</b><span class="file" style="margin-top:0">app.py, frontend/ (React)</span></div>
+
+<div class="box" style="left:40px;top:890px;width:1120px;height:84px;border-style:dashed;padding-top:14px"><strong>"Try to fool the checker", "Try your own text" and "How it works"</strong> call the same checker directly. Nothing typed there is sent to Gemini.</div>
+
+<svg viewBox="0 0 1200 1010" fill="none" stroke="#17211d" stroke-width="3">
+  <defs><marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1l8 5-8 5" stroke="#17211d" stroke-width="2.2"/></marker></defs>
+  <g marker-end="url(#a)">
+    <path d="M360 265H436"/><path d="M760 265H836"/>
+    <path d="M940 360V396H600V364"/>
+    <path d="M1080 360V490H213V516"/><path d="M600 490V516"/><path d="M987 490V516"/>
+    <path d="M310 700V726"/><path d="M580 786H656"/>
+  </g>
+  <path d="M213 670V700M600 670V700M987 670V700M213 700H987"/>
+</svg>
+</html>
