@@ -223,8 +223,8 @@ Every button does something. "Clear" is not available while the note box is empt
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
 rolls or changes size. The one exception is a pressed button, which shrinks as a whole. Movement answers a click, a hover or a new
 answer. The dots on the title page are the only thing that moves by itself.
-The idea of columns came from mirkoromanelli.com. The pills, sliding arrows, tight headings and stepped title were
-inspired by verseatile.live. The code, colours and layout are this project's own.
+The pills, sliding arrows, tight headings and stepped title were inspired by verseatile.live. The code, colours and layout are
+this project's own.
 
 - A new result: the verdicts are all in before any is shown, and the page says so. They then appear one by one, each in the
   place already kept for it, so nothing moves. Going back to a result shows everything at once.
