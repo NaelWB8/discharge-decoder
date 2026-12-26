@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 const LINKS = [
+  ["about", "What this is"],
   ["how", "How it works"],
   ["next", "Next steps"],
   ["try", "Fool the checker"],
@@ -36,7 +37,7 @@ export function TopBar() {
   return (
     <nav aria-label="Page" className="sticky top-0 z-20 flex items-center justify-between gap-8 overflow-x-auto border-b-2 border-foreground bg-paper px-side whitespace-nowrap">
       {/* No element has this id on purpose: browsers then go to the very top. */}
-      <a href="#top" className="bar-link text-lg font-bold max-[72rem]:hidden">Discharge Decoder</a>
+      <a href="#top" className="bar-link text-lg font-bold max-[80rem]:hidden">Discharge Decoder</a>
       <div className="flex gap-6 font-semibold split:gap-5 min-[64rem]:gap-6">
         {LINKS.map(([id, label]) => (
           <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined} className="bar-link">

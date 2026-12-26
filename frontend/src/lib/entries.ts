@@ -1,4 +1,4 @@
-import type { Item, Kind, Note, Reading } from "./api"
+import type { Item, Kind, Note, Reading, Reminder } from "./api"
 
 /**
  * One line of the demo.
@@ -20,6 +20,8 @@ export type Entry = {
   stop: boolean
   date: string | null
   timing: Item["timing"]
+  /** Only on a medicine that passed and isn't a planted mistake. */
+  reminder: Reminder | null
 }
 
 /** A passed quote can run across parts of two lines, and then the API names no line. */
@@ -59,6 +61,7 @@ export function toDemo(note: Note, reading: Reading) {
       stop: item.action === "stop",
       date: (step ?? item).date ?? null,
       timing: (step ?? item).timing ?? null,
+      reminder: (!problems && !item.planted && item.reminder) || null,
     }
   }
 
@@ -80,7 +83,7 @@ export function toDemo(note: Note, reading: Reading) {
       const line = note.lines.findIndex((l, i) => tidy(l) === source && !used.has(i))
       if (line >= 0) used.add(line)
       return { key: `skipped-${n}`, status: "skipped", kind: null, source, plain: null, name: "", planted: false,
-        problems: [], stop: false, date: null, timing: null }
+        problems: [], stop: false, date: null, timing: null, reminder: null }
     })
     // First, not last: a skipped "STOP" matters more than anything the AI did explain.
     groups.unshift({ title: "Not explained", help: false, entries, missing: [] })

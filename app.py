@@ -14,9 +14,10 @@ from urllib.parse import parse_qs, urlparse
 
 import how_it_works
 from challenge import attempt, parse
-from checker import check, squash
+from checker import check, discharge_date, squash
 from own_text import Refused, compare
 from reader import read
+from reminders import reminder
 from timeline import build, timing
 
 HERE = Path(__file__).parent
@@ -68,6 +69,9 @@ def read_note(note_id, fresh=False, plant=False):
     steps = build(note["text"], result)
     for item in result["accepted"]["follow_ups"]:
         item["timing"] = timing(note["text"], item["quote"])
+    for item in result["accepted"]["medicines"]:
+        item["reminder"] = reminder(note["text"], item)
+    discharged = discharge_date(note["text"])
 
     lines = note["text"].splitlines()
 
@@ -78,6 +82,7 @@ def read_note(note_id, fresh=False, plant=False):
     rejected = [{**r, "item": with_lines(r["item"])} for r in result["rejected"]]
     return {
         "model": extracted["model"],
+        "discharged": discharged.isoformat() if discharged else None,
         "accepted": {k: [with_lines(i) for i in v] for k, v in result["accepted"].items()},
         "rejected": rejected,
         "timeline": steps,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
+import { About } from "@/components/about"
 import { Challenge } from "@/components/challenge"
 import { Demo } from "@/components/demo"
 import { HowItWorks } from "@/components/how-it-works"
@@ -93,11 +94,13 @@ export default function App() {
       <Intro />
 
       {/* Everything from here on is one sheet that slides up over the title page. */}
-      <div id="demo" className="relative z-10 scroll-mt-[-4.5rem] bg-paper">
+      <div className="relative z-10 bg-paper">
         <Edge className="rise-edge" />
         <TopBar />
         <main>
-        <div className="min-[84rem]:flex">
+        <About />
+        {/* The bar at the top is 3.25rem and scroll-padding leaves 4.5rem, so this closes the gap. */}
+        <div id="demo" className="scroll-mt-[-1.25rem] min-[84rem]:flex">
           <Opening />
           <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
             AI rewrites the instructions. Code blocks a sentence if its numbers or words don't match the note.

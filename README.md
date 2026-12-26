@@ -23,6 +23,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **How it works:** follow one line through four steps, from the note to the verdict. Switch between a matching sentence and a planted mistake, and the real checker decides each time.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
+- **Google Calendar:** add follow-up dates and regular medicines, such as "3 times a day for 5 days". You choose the clock times, because the note doesn't give them. Medicines taken only if needed can't be added.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
 - **Try your own text:** type one made-up note line and a plain version of it, and the same checker compares them. No AI is used, and the text isn't saved.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
@@ -40,7 +41,8 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
    - Anything code can't account for blocks the sentence.
 3. **The AI gets one second try** at anything blocked or skipped. It is used only if it passes the same check. ([`reader.py`](reader.py))
 4. **Code works out the dates** by counting from the discharge date, and lists what is missing. ([`timeline.py`](timeline.py))
-5. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
+5. **Code decides which medicines can go in a calendar**, from the note's own line. ([`reminders.py`](reminders.py)) The page then makes a link that opens Google Calendar with the event filled in. There is no sign-in, and nothing is saved until you press Save there.
+6. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
 
 The checker compares the whole instruction that a quote comes from. If the AI trims "only if needed" off its quote, the sentence is still blocked.
 
@@ -109,6 +111,7 @@ The Python tests need no key. On Windows, use `.venv\Scripts\python` instead of 
 ```bash
 .venv/bin/python test_checker.py
 .venv/bin/python test_timeline.py
+.venv/bin/python test_reminders.py
 .venv/bin/python test_challenge.py
 .venv/bin/python test_reader.py
 .venv/bin/python test_accuracy.py

@@ -3,6 +3,9 @@ export type Note = { id: string; title: string; lines: string[] }
 
 export type Kind = "medicines" | "follow_ups" | "warnings"
 
+/** From reminders.py. days is null when the note gives no end. */
+export type Reminder = { times: number; days: number | null } | { why: "as_needed" | "stop" | "unclear" }
+
 export type Item = {
   /** Medicines only. */
   name?: string
@@ -14,6 +17,8 @@ export type Item = {
   planted?: boolean
   date?: string | null
   timing?: "date" | "unclear" | "none" | null
+  /** Medicines that passed only. */
+  reminder?: Reminder
 }
 
 export type Step = {
@@ -25,6 +30,8 @@ export type Step = {
 
 export type Reading = {
   model: string
+  /** The discharge date in the note. */
+  discharged: string | null
   accepted: Record<Kind, Item[]>
   rejected: { kind: Kind; item: Item; problems: string[] }[]
   timeline: { dated: Step[]; missing: { code: string; text: string }[] }
