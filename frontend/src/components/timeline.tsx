@@ -108,7 +108,7 @@ function Stop({ title, next, solid, children }: StopProps) {
     <li className="copy relative max-split:pl-10">
       <h3 className="px-side text-2xl leading-[1.3] font-bold split:pr-8 split:text-plain">{title}</h3>
       <div aria-hidden className="max-split:absolute max-split:inset-y-0 max-split:left-(--side) split:relative">
-        <span className={`absolute top-4 -bottom-4 left-[8.5px] border-l-[3px] split:left-1/2 split:-translate-x-1/2 ${RAIL[next]}`} />
+        <span className={`rail absolute top-4 -bottom-4 left-[8.5px] border-l-[3px] split:left-1/2 split:-translate-x-1/2 ${RAIL[next]}`} />
         <span
           className={`absolute top-1.5 left-0 size-5 rounded-full border-[3px] border-foreground split:left-1/2 split:-translate-x-1/2 ${solid ? "bg-foreground" : "bg-paper"}`}
         />

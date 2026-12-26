@@ -115,6 +115,13 @@
     @apply bg-background font-sans text-base text-foreground;
     overflow-wrap: break-word;
   }
+  html {
+    /* Room for the bar that stays at the top, for links and for keyboard focus. */
+    scroll-padding-top: 4.5rem;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
@@ -223,5 +230,160 @@
 @keyframes join {
   to {
     transform: translateY(101%);
+  }
+}
+
+/* Motion. One rule for all of it: shapes and lines move, words don't. */
+@theme {
+  --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* COVERED_MS in sweep.tsx: the last column has closed (11 x 18 + 280 = 478ms) and the first hasn't opened (528ms). */
+@utility sweep-column {
+  background: var(--note);
+  transform: scaleX(0);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sweep 800ms calc(var(--turn) * 18ms) both;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+    animation-timing-function: var(--ease-sweep);
+  }
+  35% {
+    transform: scaleX(1.03);
+    transform-origin: left;
+  }
+  35.1%,
+  66% {
+    transform: scaleX(1.03);
+    transform-origin: right;
+    animation-timing-function: var(--ease-sweep);
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+/* The details panel. */
+@utility uncover {
+  clip-path: inset(0);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: clip-path 420ms var(--ease-sweep);
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    clip-path: inset(100% 0 0 0);
+    @variant split {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+}
+
+/* The join between a line and its sentence darkens from the note towards the plain side. */
+@utility run {
+  clip-path: inset(-8px 100% -8px 0);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: clip-path 300ms var(--ease-sweep);
+  }
+}
+@utility run-lit {
+  clip-path: inset(-8px 0 -8px 0);
+}
+
+/* The same join, drawn once when a new test sentence is checked. */
+@utility draw {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw 450ms var(--ease-sweep) both;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Buttons fill from the left, like the columns. */
+@utility fill-hover {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-size 300ms var(--ease-sweep), color 200ms, background-color 150ms;
+  }
+  @media (hover: hover) {
+    &:hover:not([data-disabled]) {
+      background-size: 100% 100%;
+      color: var(--paper);
+    }
+  }
+}
+
+@utility bar-link {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  box-shadow: inset 0 0 0 var(--ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+  outline-offset: -3px;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: box-shadow 250ms var(--ease-sweep);
+  }
+  &:hover,
+  &[aria-current] {
+    box-shadow: inset 0 -6px 0 var(--ink);
+  }
+}
+
+/* Tied to the scroll position, so nothing plays by itself. Browsers without support show the finished state. */
+@utility band-edge {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rail {
+      animation: rail linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .band-edge {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 3.5rem;
+      view-timeline: --band;
+      pointer-events: none;
+      & span {
+        background: var(--paper);
+        &:not(:last-child) {
+          margin-right: -1px;
+        }
+        transform-origin: top;
+        animation: lift linear both;
+        animation-timeline: --band;
+        animation-range: cover calc(5% + var(--turn) * 2%) cover calc(30% + var(--turn) * 2%);
+      }
+    }
+  }
+}
+@keyframes rail {
+  from {
+    clip-path: inset(0 -3px 100% -3px);
+  }
+  to {
+    clip-path: inset(0 -3px 0 -3px);
+  }
+}
+@keyframes lift {
+  to {
+    transform: scaleY(0);
   }
 }

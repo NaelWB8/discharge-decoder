@@ -115,12 +115,25 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 - Everything is square, except the switch. Buttons are at least 48px tall.
 
 ## Motion
-- One effect, in the opening only: a dark stretch runs once down the short lines joining the shorthand to its meaning.
-  The lines are always there, so reduced motion loses nothing. It never repeats.
-- The details panel fades in over 150ms. With reduced motion it appears at once.
-- Highlights appear at once. Doses and dates never animate.
-- Only the passed and blocked counts roll (NumberFlow, 300ms), when a new answer arrives. Screen readers get the final
-  numbers only. With reduced motion they change at once.
+One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
+rolls or changes size. Movement answers a click, a hover or scrolling. The opening is the only thing that plays by itself.
+The idea of columns came from mirkoromanelli.com. The code, colours and layout are this project's own.
+
+- New note, planted switch or "Ask the AI again": green columns close over the demo from the left and open on the new
+  lines, 0.8s each. The request starts at once, and the counts above are never covered.
+- Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.
+- Picking a line darkens its join from the note towards the plain side. Highlights appear at once.
+- Try to fool the checker: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
+  the start.
+- Buttons fill from the left on hover.
+- Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.
+- Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.
+- Opening: a dark stretch runs once down the short lines joining the shorthand to its meaning.
+- Only the passed and blocked counts roll (NumberFlow, 300ms). Screen readers get the final numbers only.
+- With reduced motion all of this is off and everything appears at once. Browsers without scroll-driven animation show the
+  finished state.
+- Left out on purpose: a custom cursor, buttons that pull towards the pointer, blurred text and a loading screen. They make
+  a page harder to use for someone who is stressed, older or has shaky hands.
 
 ## Words
 - Short, plain sentences. Say who wrote what: the note, the AI, or code.
@@ -131,4 +144,4 @@ A blocked sentence is never the largest text on its line. Lower on the page, wro
 ## Avoid
 Default shadcn/ui look, text under 18px, pale grey text, rounded cards, cards inside cards, shadows, gradients, glow,
 glass, paper texture, badges, emoji, medical icons, uppercase labels, numbered sections, one coloured word in a headline,
-fading in on scroll, auto-playing motion, and red or yellow as decoration.
+fading in on scroll, auto-playing motion beyond the opening, and red or yellow as decoration.

@@ -95,7 +95,7 @@ function Result({ attempt: { line, sentence, problems, differences } }: { attemp
           <p className="text-soft">The note says</p>
           <p className="mt-1 font-mono leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
         </div>
-        <div className="max-split:hidden"><Mark status={passed ? "passed" : "blocked"} joined lit={false} /></div>
+        <div className="max-split:hidden"><Mark key={sentence} status={passed ? "passed" : "blocked"} joined lit={false} draw /></div>
         <div className={`px-side py-5 split:min-h-60 split:pl-8 ${bad ? "bg-blocked-bg" : ""}`}>
           {fooled && (
             <>

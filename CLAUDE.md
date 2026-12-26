@@ -21,13 +21,14 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 ## UI stack
 - Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. `design/sample.html` is the sample for the earlier look, kept for the record.
 - Base: shadcn/ui on Base UI, only button, switch, toggle group and sheet, restyled (`checkbox.tsx` is no longer used). Add a part only when a screen needs it.
-- No other UI libraries except NumberFlow, for the passed and blocked counts only. Never use it for doses or dates, because rolling digits would briefly show wrong ones. The opening's one effect and all the marks are CSS and hand-written SVG. Don't add `motion`.
+- No other UI libraries except NumberFlow, for the passed and blocked counts only. Never use it for doses or dates, because rolling digits would briefly show wrong ones. All motion and all the marks are CSS and hand-written SVG. Don't add `motion`, GSAP or a smooth-scroll library.
 - Text sizes under 18px are removed from the theme. `cn()` drops `text-plain` or `text-headline` when a text colour is passed with it, so don't merge those.
 - Develop: run `app.py`, then `npm run dev` in `frontend/`. Before committing: `npm test`, `npm run lint` and `npm run build`. `frontend/dist` is committed so judges need only Python.
 - `app.py` serves the build at `/` and the old page (`index.html`) at `/classic`. The old page also takes over at `/` if the build is missing.
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
+- Motion rules are in `DESIGN.md`: shapes move, words don't. `sweep.tsx` covers the demo when the note changes, and `App.tsx` holds the old answer until it is covered. `COVERED_MS` must match the `sweep` animation in `index.css`.
 - `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with.
 - `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
 - `src/lib/examples.ts` holds the opening phrase and the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.

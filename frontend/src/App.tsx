@@ -5,7 +5,9 @@ import { Demo } from "@/components/demo"
 import { Opening } from "@/components/opening"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
 import { Status, Waiting } from "@/components/status"
+import { COVERED_MS, Sweep, wantsLessMotion } from "@/components/sweep"
 import { Timeline } from "@/components/timeline"
+import { TopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -14,6 +16,7 @@ import { getNotes, getReading, type Note, type Reading } from "@/lib/api"
 const FIRST_NOTE = "note-2-jargon" // the one with the most shorthand
 
 type Request = { noteId: string; plant: boolean; fresh: boolean }
+type Shown = { note?: Note; reading: Reading | null; failed: boolean }
 type Answer = { request: Request; reading?: Reading; error?: string }
 
 export default function App() {
@@ -42,8 +45,27 @@ export default function App() {
   const error = notesError || (!loading && answer?.error) || ""
   const note = notes.find((n) => n.id === request.noteId)
 
+  // While the columns close, the demo keeps showing what it had. The new answer is fetched and counted straight away.
+  const shown: Shown = { note, reading, failed: Boolean(error) }
+  const [held, setHeld] = useState<Shown | null>(null)
+  const [sweeps, setSweeps] = useState(0)
+  const demo = held ?? shown
+
+  useEffect(() => {
+    const timer = setTimeout(() => setHeld(null), COVERED_MS)
+    return () => clearTimeout(timer)
+  }, [sweeps])
+
+  function ask(next: Request) {
+    if (!wantsLessMotion()) {
+      setHeld(demo)
+      setSweeps(sweeps + 1)
+    }
+    setRequest(next)
+  }
+
   const status = useRef<HTMLDivElement>(null)
-  const askAgain = () => setRequest({ ...request, fresh: true })
+  const askAgain = () => ask({ ...request, fresh: true })
   function retry() {
     if (notesError) return location.reload()
     askAgain()
@@ -56,17 +78,10 @@ export default function App() {
         Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.
       </aside>
 
-      <header>
-        <div className="flex items-baseline justify-between gap-8 px-side pt-4">
-          <p className="text-lg font-bold">Discharge Decoder</p>
-          <nav aria-label="Page" className="flex gap-6 font-semibold max-split:hidden">
-            <a className="underline underline-offset-4" href="#next">Next steps</a>
-            <a className="underline underline-offset-4" href="#try">Fool the checker</a>
-            <a className="underline underline-offset-4" href="#mistakes">Mistakes</a>
-            <a className="underline underline-offset-4" href="#dates">Dates</a>
-            <a className="underline underline-offset-4" href="#limits">Limits</a>
-          </nav>
-        </div>
+      {/* "contents" lets the bar stay on screen for the whole page, not just the header. */}
+      <header className="contents">
+        <TopBar />
+        <p className="px-side pt-4 text-lg font-bold split:hidden">Discharge Decoder</p>
         <h1 className="mt-2 px-side split:mt-3 text-headline font-bold tracking-[-0.015em] text-balance">
           Hospital discharge notes in plain language
         </h1>
@@ -83,7 +98,7 @@ export default function App() {
           <ToggleGroup
             aria-label="Sample notes"
             value={[request.noteId]}
-            onValueChange={([noteId]) => noteId && setRequest({ ...request, noteId, fresh: false })}
+            onValueChange={([noteId]) => noteId && ask({ ...request, noteId, fresh: false })}
           >
             {notes.map((n) => (
               <ToggleGroupItem key={n.id} value={n.id}>{n.title}</ToggleGroupItem>
@@ -92,7 +107,7 @@ export default function App() {
           <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 font-semibold">
             <Switch
               checked={request.plant}
-              onCheckedChange={(plant) => setRequest({ ...request, plant, fresh: false })}
+              onCheckedChange={(plant) => ask({ ...request, plant, fresh: false })}
             />
             Plant known mistakes
           </label>
@@ -108,7 +123,12 @@ export default function App() {
         </div>
 
         <Status last={answer?.reading ?? null} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
-        {(note || !error) && <Demo note={note} reading={reading} waiting={<Waiting failed={Boolean(error)} />} />}
+        {(demo.note || !demo.failed) && (
+          <div className="relative">
+            <Demo note={demo.note} reading={demo.reading} waiting={<Waiting failed={demo.failed} />} />
+            {sweeps > 0 && <Sweep key={sweeps} />}
+          </div>
+        )}
         <div className={`copy border-t-2 border-foreground py-6 text-soft ${error ? "split:hidden" : ""}`}>
           <div className="px-side split:col-start-3 split:pl-8">
             {reading && note && <p>Plain language written by {reading.model}.</p>}
