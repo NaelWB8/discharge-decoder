@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "inline-flex min-h-12 items-center justify-center gap-2.5 pill border-2 border-primary px-6 py-2 text-base font-semibold data-disabled:cursor-default data-disabled:text-soft",
+  "inline-flex min-h-12 items-center justify-center gap-2.5 pill border-2 border-primary px-[min(1.5rem,7vw)] py-2 wrap-anywhere text-base font-semibold data-disabled:cursor-default data-disabled:text-soft",
   {
     variants: {
       variant: {

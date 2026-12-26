@@ -48,7 +48,8 @@ export function Demo({ note, reading, waiting, id = "", shown = Infinity }: Prop
       )}
 
       {demo?.groups.map((group, g) => (
-        <section key={group.title} aria-labelledby={`${id}group-${g}`}>
+        // Only the first note's groups are named regions. Two regions called "Now" would sound the same.
+        <section key={group.title} aria-labelledby={id ? undefined : `group-${g}`}>
           {/* The note is one unbroken sheet, so our own headings go on the plain side. */}
           <div className="copy">
             <div className="bg-note px-side pt-5 text-soft max-split:hidden split:pr-8">{g === 0 && "Original note"}</div>

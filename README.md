@@ -26,6 +26,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Google Calendar:** add follow-up dates and regular medicines, such as "3 times a day for 5 days". You choose the clock times, because the note doesn't give them. Medicines taken only if needed can't be added.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
 - **Decode your own note:** type or paste a whole made-up note and get the same result as the samples. The text is sent to Google Gemini. The app doesn't save it.
+- **Live steps:** while Gemini works, the page shows what is really happening, such as which model is busy and which is being tried next. A step lights up only when the server reports it.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
 
 ## How it works
@@ -39,7 +40,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
    - Every other word must match too, apart from small ones such as "the". Shorthand and everyday words for the same thing count as equal. The lists are in [`words.py`](words.py).
    - The medicine's name must be there, and take or stop must agree with the note and the heading above it.
    - Anything code can't account for blocks the sentence.
-3. **The AI gets one second try** at anything blocked or skipped. It is used only if it passes the same check. ([`reader.py`](reader.py))
+3. **The AI gets one second try** at anything blocked or skipped. It is used only if it passes the same check, and the page says when it happens. ([`reader.py`](reader.py))
 4. **Code works out the dates** by counting from the discharge date, and lists what is missing. ([`timeline.py`](timeline.py))
 5. **Code decides which medicines can go in a calendar**, from the note's own line. ([`reminders.py`](reminders.py)) The page then makes a link that opens Google Calendar with the event filled in. There is no sign-in, and nothing is saved until you press Save there.
 6. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.

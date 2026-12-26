@@ -7,7 +7,6 @@ alphabet or "?DVT", and it is slow over very long words. So the note is turned a
 any of those, and so is any sentence Gemini writes with them.
 """
 import re
-import time
 import unicodedata
 
 import checker
@@ -112,13 +111,6 @@ def check(note, answer):
 
 def decode(note, tell=quiet, ask=extract, ask_again=extract_again):
     """(Gemini's answer after any second try, what code found). tell() hears of each stage as it happens."""
-    def timed(call, *args):
-        started = time.monotonic()
-        answer = _screened(call(*args, tell=tell))
-        tell("answered", model=answer["model"], seconds=round(time.monotonic() - started, 1),
-             sentences=sum(len(answer[kind]) for kind in KINDS))
-        return answer
-
-    answer = read(note, tell=tell, ask=lambda text: timed(ask, text),
-                  ask_again=lambda text, result, model: timed(ask_again, text, result, model))
+    answer = read(note, tell=tell, ask=lambda *args: _screened(ask(*args, tell=tell)),
+                  ask_again=lambda *args: _screened(ask_again(*args, tell=tell)))
     return answer, check(note, answer)

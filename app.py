@@ -8,6 +8,7 @@ Gemini inputs may be read by Google's reviewers, so the page asks for made-up no
 is sent to Gemini and nowhere else: it is never saved, printed or put in an address.
 """
 import json
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -16,6 +17,7 @@ import how_it_works
 import own_note
 from challenge import attempt, parse
 from checker import check, discharge_date, squash
+from extract import extract, extract_again
 from reader import read
 from reminders import reminder
 from timeline import build, timing
@@ -59,10 +61,12 @@ def plant_mistakes(note, extracted):
     return planted
 
 
-def read_note(note_id, fresh=False, plant=False):
+def read_note(note_id, fresh=False, plant=False, tell=None):
+    """tell() hears of each stage as it happens. A saved answer has none."""
     note = NOTES[note_id]
     if fresh or note_id not in cache:
-        cache[note_id] = read(note["text"])
+        live = {"tell": tell, "ask": partial(extract, tell=tell), "ask_again": partial(extract_again, tell=tell)} if tell else {}
+        cache[note_id] = read(note["text"], **live)
     extracted = cache[note_id]
     result = check(note["text"], plant_mistakes(note, extracted) if plant else extracted)
     return for_the_page(note["text"], result, extracted["model"])
@@ -152,6 +156,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print("Reading failed:", type(e).__name__, e)
                 self.reply_json(502, {"error": why_it_failed(e)})
+        elif url.path == "/api/live":
+            note_id = query.get("note", [""])[0]
+            if note_id not in NOTES:
+                return self.reply_json(404, {"error": "No such sample note."})
+            # If the page moves on, the answer is still finished and kept for when it comes back.
+            self.stream(lambda tell: {"reading": read_note(note_id, "fresh" in query, "plant" in query, tell)}, finish=True)
         elif url.path == "/api/try":
             pick = parse(query.get("pick", ["0,0,0,0"])[0])
             if pick is None:
@@ -189,33 +199,41 @@ class Handler(BaseHTTPRequestHandler):
             note = own_note.readable(data.get("note"))
         except own_note.Refused as e:
             return self.reply_json(400, {"error": str(e)})
-        self.decode(note)
 
-    def decode(self, note):
-        """One line of JSON for each thing that happens, sent the moment it happens. The last is "done" or "failed"."""
+        def work(tell):
+            tell("received", lines=sum(1 for line in note.splitlines() if line.strip()))
+            answer, result = own_note.decode(note, tell)
+            return {"lines": note.splitlines(), "reading": for_the_page(note, result, answer["model"])}
+        self.stream(work)
+
+    def stream(self, work, finish=False):
+        """One line of JSON for each thing that happens, sent the moment it happens. The last is "done" or "failed".
+
+        work(tell) returns what goes with "done". If the page stops listening, work stops too, unless finish is set."""
         def tell(stage, **details):
             try:
                 self.wfile.write(json.dumps({"stage": stage, **details}).encode() + b"\n")
             except OSError:
-                raise Gone from None
+                if not finish:
+                    raise Gone from None
 
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
+        self.close_connection = True  # that is how the page knows it has everything
         try:
-            tell("received", lines=sum(1 for line in note.splitlines() if line.strip()))
             try:
-                answer, result = own_note.decode(note, tell)
-                tell("done", lines=note.splitlines(), reading=for_the_page(note, result, answer["model"]))
+                tell("done", **work(tell))
             except Gone:
                 raise
             except Exception as e:
-                print("Decoding failed:", type(e).__name__)  # never the message, which could hold the note
+                # The message could hold a typed note, so it is printed for the samples only.
+                print("Reading failed:", type(e).__name__, e if finish else "")
                 tell("failed", error=why_it_failed(e))
         except Gone:
-            print("Decoding stopped: the page is no longer waiting.")
+            print("Stopped: the page is no longer waiting.")
 
     def reply_json(self, status, data):
         self.reply(status, json.dumps(data).encode(), "application/json")

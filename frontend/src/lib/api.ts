@@ -47,25 +47,17 @@ async function get<T>(url: string): Promise<T> {
   let response: Response
   let data: unknown
   try {
-    // extract.py can try three models for about 20 seconds each.
-    response = await fetch(url, { signal: AbortSignal.timeout(90_000) })
+    response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
     data = await response.json()
   } catch (error) {
     const slow = error instanceof DOMException && error.name === "TimeoutError"
-    throw new Error(slow ? "The AI took too long to answer. Try again." : UNREACHABLE, { cause: error })
+    throw new Error(slow ? "The app took too long to answer. Try again." : UNREACHABLE, { cause: error })
   }
   if (!response.ok) throw new Error((data as { error?: string }).error ?? UNREACHABLE)
   return data as T
 }
 
 export const getNotes = () => get<Note[]>("/api/notes")
-
-export function getReading(noteId: string, plant: boolean, fresh: boolean) {
-  const query = new URLSearchParams({ note: noteId })
-  if (plant) query.set("plant", "1")
-  if (fresh) query.set("fresh", "1")
-  return get<Reading>(`/api/read?${query}`)
-}
 
 /** What challenge.py sends. The page only ever sends choice numbers, never text. */
 export type Attempt = {
@@ -92,7 +84,7 @@ export type Example = {
 
 export const getExample = (pick: number) => get<Example>(`/api/example?pick=${pick}`)
 
-/** What app.py sends while it decodes a typed note: one of these each time something really happens. */
+/** What app.py sends while a note is read: one of these each time something really happens. */
 export type Update =
   | { stage: "received"; lines: number }
   | { stage: "asking"; model: string }
@@ -103,22 +95,20 @@ export type Update =
   | { stage: "second"; blocked: number; skipped: number }
   | { stage: "second_failed" }
   | { stage: "second_checked" }
-  | { stage: "done"; lines: string[]; reading: Reading }
+  | { stage: "done"; /** Only for a typed note. */ lines?: string[]; reading: Reading }
   | { stage: "failed"; error: string }
 
-/**
- * Sends a typed note and passes on each update the moment it arrives. The last one is "done" or "failed".
- * The note goes in the body, never the address, so it stays out of the browser's history and the terminal.
- */
-export async function decodeNote(note: string, onUpdate: (update: Update) => void, signal: AbortSignal) {
+// extract.py can try three models for about 20 seconds each, then ask one of them again.
+const LONGEST = 100_000
+
+/** Passes on each update the moment it arrives. The last one is "done" or "failed". */
+async function follow(url: string, onUpdate: (update: Update) => void, init: RequestInit = {}, left?: AbortSignal) {
+  const wait = new AbortController()
+  const timer = setTimeout(() => wait.abort(), LONGEST)
+  left?.addEventListener("abort", () => wait.abort())
   let ended = false
   try {
-    const response = await fetch("/api/decode", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ note }),
-      signal,
-    })
+    const response = await fetch(url, { ...init, signal: wait.signal })
     if (!response.ok) throw new Refused(((await response.json()) as { error?: string }).error ?? UNREACHABLE)
     const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
     let rest = ""
@@ -134,8 +124,25 @@ export async function decodeNote(note: string, onUpdate: (update: Update) => voi
       }
     }
   } catch (error) {
-    if (error instanceof Refused || signal.aborted) throw error
-    throw new Error(UNREACHABLE, { cause: error })
+    if (error instanceof Refused) throw error
+    throw new Error(wait.signal.aborted ? "The AI took too long to answer. Try again." : UNREACHABLE, { cause: error })
+  } finally {
+    clearTimeout(timer)
   }
   if (!ended) throw new Error(UNREACHABLE)
 }
+
+export function readSample(noteId: string, plant: boolean, fresh: boolean, onUpdate: (update: Update) => void) {
+  const query = new URLSearchParams({ note: noteId })
+  if (plant) query.set("plant", "1")
+  if (fresh) query.set("fresh", "1")
+  return follow(`/api/live?${query}`, onUpdate)
+}
+
+/** The note goes in the body, never the address, so it stays out of the browser's history and the terminal. */
+export const decodeNote = (note: string, onUpdate: (update: Update) => void, left: AbortSignal) =>
+  follow("/api/decode", onUpdate, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note }),
+  }, left)

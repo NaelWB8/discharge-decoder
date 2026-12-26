@@ -60,7 +60,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     says why it has no button.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
   - Decode your own note: one wide note box, then the same result and next steps as the samples, in the same columns. The
-    request to use a made-up note, and that Google gets the text, come before the box. The result keeps its own copy of the
+    request to use a made-up note, and that Google gets the text, come before the box. Then five live steps, like those in
+    How it works: Your note, Asking Gemini, Gemini answered, Python checks each line and Verdict. Side by side from 1280px,
+    stacked below that. They stay on the page afterwards, with the time Gemini took. The result keeps its own copy of the
     note, so changing the box doesn't change it. With no clear discharge date it says that no dates were worked out.
   - Try to fool the checker: a form with set choices and no text box. The result underneath uses the same note, margin and
     plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
@@ -78,9 +80,14 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - A blocked or skipped line shows the note's own words on the plain side too, in monospace.
 
 ## Waiting and errors
-- While waiting, show the real note, and say in words that the plain version will appear beside it and there is nothing to
-  type. No empty bars: they looked like boxes to type in. No shimmer, progress bar or percentage, because nothing is
-  measured. The words appear only after 250ms.
+- While waiting, show the real note, and where the plain version will be, what is really happening: "Gemini reads", "Code
+  checks", and "Second try" only if there is one. Each step changes only when `app.py` reports it, never on a timer. No
+  shimmer, progress bar or percentage. The seconds shown are the real time since the request was sent. Say that there is
+  nothing to type: earlier empty bars looked like boxes. The words appear only after 250ms.
+- Afterwards a line beside the counts says how long Gemini and the check took. A saved answer has no such line.
+- A step that hasn't happened has a dashed outline, softer text and the words "Not yet". The one under way has a thick
+  outline and "Happening now", a finished one says "Done", and one that failed is red and says "Stopped here" and why.
+  Words and outlines say it as well as colour, and the softer text still has 4.5:1 contrast.
 - If the key is missing or refused, or a package isn't installed, the error says so. Waiting wouldn't help.
 - After "Ask the AI again", a line beside the counts says which model answered, when, how long it took, and whether the
   wording changed. Without it, the same words coming back look as if nothing happened.
@@ -162,6 +169,10 @@ inspired by verseatile.live. The code, colours and layout are this project's own
 - How it works: the three arrows are drawn in order when the sentence changes. The words are there from the start.
 - Try to fool the checker: the join is drawn from the note, then arrives or stops at the red bar. The word is there from
   the start.
+- Live steps: when a step is reported done, a slanted band of light crosses its box once, behind the words, and the arrow to
+  the next one is drawn. It is a flat shape, with no glow. If several finish together, the bands follow one another.
+- Decode your own note: the check is over before any verdict is shown, and the page says so. The verdicts then appear one by
+  one, each in the place already kept for it, so nothing moves.
 - Buttons fill from the left on hover. In text links, a thicker line is drawn along the underline.
 - Scrolling draws the line in Next steps, and opens the top edge of the dark band in columns. Neither covers any words.
 - Section links scroll smoothly. The bar at the top stays on screen and underlines the section being read.

@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react"
 
 import { Arrow } from "@/components/arrow"
 import { Demo } from "@/components/demo"
+import { LiveSteps } from "@/components/live-steps"
+import { wantsLessMotion } from "@/components/sweep"
 import { Timeline } from "@/components/timeline"
 import { Button } from "@/components/ui/button"
 import { decodeNote, Refused, type Note, type Reading } from "@/lib/api"
 import { count, NO_DISCHARGE_DATE, summary } from "@/lib/entries"
+import { advance, say, START, type Progress } from "@/lib/progress"
 import { useSlow } from "@/lib/use-slow"
 
 /** The same as in own_note.py. test_own_note.py compares it, and the example below. */
@@ -19,21 +22,28 @@ Meds:
 F/u GP in 2 weeks.
 Return to ED if SOB or facial swelling.`
 
+const sayResult = (reading: Reading) =>
+  count(reading).passed + count(reading).blocked
+    ? summary(reading)
+    : "Gemini found no instructions in this text, so there was nothing to check."
+
 type Result = { note: Note; reading: Reading }
 
 /**
- * Shape: one large note box, then the same result as the samples. The note goes to app.py, which sends it to Gemini.
+ * Shape: one large note box, the five live steps, then the same result as the samples. The note goes to app.py, which sends it to Gemini.
  * It is never put in the address or saved, so refreshing the page clears it.
  */
 export function OwnNote() {
   const [text, setText] = useState("")
   const [result, setResult] = useState<Result | null>(null)
   const [refused, setRefused] = useState("")
-  const [failed, setFailed] = useState("")
+  /** What app.py has reported so far. Null before the first note. */
+  const [progress, setProgress] = useState<Progress | null>(null)
   const [busy, setBusy] = useState(false)
   const [filled, setFilled] = useState("")
   const slow = useSlow(busy)
   const box = useRef<HTMLTextAreaElement>(null)
+  const steps = useRef<HTMLDivElement>(null)
   const running = useRef<AbortController | null>(null)
   const runs = useRef(0)
   const over = text.length > LIMIT
@@ -46,7 +56,7 @@ export function OwnNote() {
     setBusy(false)
     setResult(null)
     setRefused("")
-    setFailed("")
+    setProgress(null)
     setFilled("")
   }
 
@@ -62,20 +72,30 @@ export function OwnNote() {
     const run = (running.current = new AbortController())
     const id = `own-${++runs.current}`
     setBusy(true)
+    setProgress(START)
+    requestAnimationFrame(() => steps.current?.scrollIntoView({ block: "nearest" }))
     try {
       await decodeNote(text, (update) => {
         if (run.signal.aborted) return
-        if (update.stage === "done") setResult({ note: { id, title: "Your note", lines: update.lines }, reading: update.reading })
-        if (update.stage === "failed") setFailed(update.error)
+        if (update.stage === "done") setResult({ note: { id, title: "Your note", lines: update.lines ?? [] }, reading: update.reading })
+        setProgress((p) => advance(p ?? START, update))
       }, run.signal)
     } catch (e) {
       if (run.signal.aborted) return
       if (e instanceof Refused) {
+        setProgress(null) // it never set off
         setRefused(e.message)
         box.current?.focus()
-      } else setFailed((e as Error).message)
+      } else setProgress((p) => advance(p ?? START, { stage: "failed", error: (e as Error).message }))
     }
     setBusy(false)
+  }
+
+  function stop() {
+    running.current?.abort()
+    setBusy(false)
+    setProgress((p) => p && { ...p, stopped: true })
+    steps.current?.focus() // the button that was pressed is about to go
   }
 
   return (
@@ -83,7 +103,7 @@ export function OwnNote() {
       <form
         noValidate
         aria-labelledby="own-title"
-        className="px-side pb-14 split:pb-20"
+        className="px-side pb-12"
         onSubmit={(e) => {
           e.preventDefault()
           void decode()
@@ -145,14 +165,24 @@ export function OwnNote() {
             Clear
           </Button>
         </div>
-        <p role="status" className="sr-only">{filled}</p>
+        <p role="status" className="sr-only">
+          {filled || (result ? `Finished. ${sayResult(result.reading)}` : progress && say(progress))}
+        </p>
         {/* Always mounted, so screen readers hear it change. */}
         <div role="alert">
           {refused && <p className="sr-only">{refused}</p>}
-          {failed && <p className="mt-6 bg-blocked-bg px-5 py-4 text-lg font-bold text-blocked">{failed}</p>}
         </div>
-        {slow && <p role="status" className="mt-6 text-lg font-bold">Gemini is reading your note. This can take over a minute when it is busy.</p>}
       </form>
+
+      <div ref={steps} tabIndex={-1} className="scroll-mb-6 -outline-offset-4">
+        {progress && <LiveSteps key={runs.current} progress={progress} reading={result?.reading ?? null} />}
+        {busy && (
+          <div className="-mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 px-side pb-12">
+            <Button variant="plain" onClick={stop}>Stop</Button>
+            <p className="max-w-[52ch] text-soft">This can take over a minute when Gemini is busy. The app tries up to three models.</p>
+          </div>
+        )}
+      </div>
 
       {result && <Decoded key={result.note.id} {...result} />}
     </section>
@@ -163,14 +193,15 @@ export function OwnNote() {
 function Decoded({ note, reading }: Result) {
   const n = count(reading)
   const nothing = n.passed + n.blocked === 0
+  const total = n.passed + n.blocked + n.skipped
+  const shown = useOneByOne(total)
 
   return (
     <div>
       <div className="border-t-2 border-foreground px-side py-5">
         <h3 className="text-2xl leading-[1.3] font-bold">The result</h3>
-        <p role="status" className="mt-1 text-lg font-semibold">
-          {nothing ? "Gemini found no instructions in this text, so there was nothing to check." : summary(reading)}
-        </p>
+        <p className="mt-1 text-lg font-semibold">{sayResult(reading)}</p>
+        {!nothing && <p className="mt-1 text-lg">The check has already finished. The lines appear one by one so that you can follow them.</p>}
         {!nothing && !reading.discharged && (
           <p className="mt-1 text-lg">{NO_DISCHARGE_DATE} To get them, add a line such as "Discharge date: 2026-12-27".</p>
         )}
@@ -193,8 +224,24 @@ function Decoded({ note, reading }: Result) {
           </div>
         }
         id="own-"
+        shown={shown}
       />
-      {!nothing && <Timeline note={note} reading={reading} failed={false} id="own-next" title="Next steps for your note" />}
+      {!nothing && (
+        <div className={shown < total ? "invisible" : ""}>
+          <Timeline note={note} reading={reading} failed={false} id="own-next" title="Next steps for your note" />
+        </div>
+      )}
     </div>
   )
+}
+
+/** Counts up to total, one line at a time. Every verdict is already in: this only makes them easier to follow. */
+function useOneByOne(total: number) {
+  const [shown, setShown] = useState(() => (wantsLessMotion() ? total : 0))
+  useEffect(() => {
+    if (shown >= total) return
+    const timer = setTimeout(() => setShown(shown + 1), shown ? Math.min(400, 4000 / total) : 1000)
+    return () => clearTimeout(timer)
+  }, [shown, total])
+  return shown >= total ? Infinity : shown
 }

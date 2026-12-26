@@ -258,6 +258,39 @@ with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
     found = updates("Rest\nRest at home.", [answer(warnings=[("Rest at home.", "Rest at home."), ("Rest", "Rest.")])])
     expect("the right lines", [i["lines"] for i in found[-1]["reading"]["accepted"]["warnings"]], [[1], [0]])
 
+    # The samples report the same stages. A saved answer has none, because nothing was asked.
+    def sample(replies, extra=""):
+        script[:], sent[:] = replies, []
+        link, reply = request(None, None, f"/api/live?note=note-3-gaps{extra}", "GET")
+        found = [json.loads(line) for line in reply.read().splitlines()]
+        link.close()
+        return found
+    IBU = answer([("Ibuprofen", "stop", "STOP ibuprofen.", "Stop taking ibuprofen.")])
+    app.cache.clear()
+    found = sample([BUSY, answer(), IBU])
+    expect("a sample's stages", stages(found), ["asking 0", "no_answer 0", "asking 1", "answered 1", "checking", "checked",
+                                                "second", "asking 1", "answered 1", "second_checked", "done"])
+    expect("a sample's result", last(found)[0], ["Stop taking ibuprofen."])
+    expect("a saved answer", (stages(sample([])), sent), (["done"], []))
+    expect("planted mistakes don't ask again", (stages(sample([], "&plant=1")), sent), (["done"], []))
+    expect("asked again, and failed", stages(sample([BUSY] * 3, "&fresh=1"))[-1], "failed")
+    expect("the saved answer survives that", stages(sample([])), ["done"])
+    expect("an unknown sample", status(None, None, "/api/live?note=x", "GET"), 404)
+    app.cache.clear()
+    go = threading.Event()
+    script[:] = [lambda: go.wait(10) and answer(), IBU]
+    link, reply = request(None, None, "/api/live?note=note-3-gaps", "GET")
+    reply.readline()
+    link.sock and link.sock.close()
+    reply.close()
+    link.close()
+    go.set()
+    for _ in range(50):
+        if app.cache:
+            break
+        time.sleep(0.1)
+    expect("a sample is finished and kept when the page moves on", list(app.cache), ["note-3-gaps"])
+
     # What the server turns away. None of it reaches Gemini.
     sent.clear()
     good = json.dumps({"note": NOTE})

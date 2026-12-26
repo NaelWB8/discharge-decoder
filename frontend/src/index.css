@@ -343,6 +343,31 @@
   }
 }
 
+/* A slanted band of light that crosses a step once, when app.py reports it done. It passes behind the words, which stay
+   still, and every colour it uses keeps them readable. */
+@utility shine {
+  display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 45%;
+    min-width: 7rem;
+    background: linear-gradient(90deg, var(--shine) 0 62%, transparent 62% 74%, var(--shine) 74% 86%, transparent 86%);
+    transform: translateX(-130%) skewX(-20deg);
+    animation: shine 900ms calc(100ms + var(--turn, 0) * 300ms) var(--ease-sweep) both;
+  }
+}
+@keyframes shine {
+  from {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(360%) skewX(-20deg);
+  }
+}
+
 /* Buttons fill from the left, like the columns. */
 @utility fill-hover {
   background-image: linear-gradient(var(--ink), var(--ink));

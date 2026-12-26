@@ -17,12 +17,13 @@ import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { countChanged, type Renewed } from "@/lib/entries"
 import { useSlow } from "@/lib/use-slow"
-import { getNotes, getReading, type Note, type Reading } from "@/lib/api"
+import { getNotes, readSample, type Note, type Reading } from "@/lib/api"
+import { advance, START, type Progress } from "@/lib/progress"
 
 const FIRST_NOTE = "note-2-jargon" // the one with the most shorthand
 
 type Request = { noteId: string; plant: boolean; fresh: boolean }
-type Shown = { note?: Note; reading: Reading | null; failed: boolean }
+type Shown = { note?: Note; reading: Reading | null; error: string; progress: Progress }
 type Answer = { request: Request; reading?: Reading; error?: string; renewed?: Renewed }
 
 export default function App() {
@@ -30,6 +31,8 @@ export default function App() {
   const [notesError, setNotesError] = useState("")
   const [request, setRequest] = useState<Request>({ noteId: FIRST_NOTE, plant: true, fresh: false })
   const [answer, setAnswer] = useState<Answer | null>(null)
+  /** What app.py has reported for a request. Updates for an earlier one are dropped. */
+  const [live, setLive] = useState<{ request: Request; progress: Progress } | null>(null)
 
   useEffect(() => {
     getNotes().then(setNotes, (e: Error) => setNotesError(e.message))
@@ -38,19 +41,21 @@ export default function App() {
   useEffect(() => {
     let current = true // an answer for a note that was left behind is ignored
     const started = performance.now()
-    getReading(request.noteId, request.plant, request.fresh).then(
-      (reading) => {
-        if (!current) return
-        if (!request.fresh) return setAnswer({ request, reading })
-        const at = new Date().toLocaleTimeString("en-GB")
-        const seconds = (performance.now() - started) / 1000
-        setAnswer((last) => {
-          const same = last?.reading && last.request.noteId === request.noteId && last.request.plant === request.plant
-          return { request, reading, renewed: { at, seconds, changed: same ? countChanged(last.reading!, reading) : null } }
-        })
-      },
-      (e: Error) => current && setAnswer({ request, error: e.message })
-    )
+    function show(reading: Reading) {
+      if (!request.fresh) return setAnswer({ request, reading })
+      const at = new Date().toLocaleTimeString("en-GB")
+      const seconds = (performance.now() - started) / 1000
+      setAnswer((last) => {
+        const same = last?.reading && last.request.noteId === request.noteId && last.request.plant === request.plant
+        return { request, reading, renewed: { at, seconds, changed: same ? countChanged(last.reading!, reading) : null } }
+      })
+    }
+    readSample(request.noteId, request.plant, request.fresh, (update) => {
+      if (!current) return
+      setLive((l) => ({ request, progress: advance(l?.request === request ? l.progress : START, update) }))
+      if (update.stage === "done") show(update.reading)
+      if (update.stage === "failed") setAnswer({ request, error: update.error })
+    }).catch((e: Error) => current && setAnswer({ request, error: e.message }))
     return () => {
       current = false
     }
@@ -59,11 +64,12 @@ export default function App() {
   const loading = answer?.request !== request
   const asking = useSlow(loading)
   const reading = (!loading && answer?.reading) || null
+  const progress = live?.request === request ? live.progress : START
   const error = notesError || (!loading && answer?.error) || ""
   const note = notes.find((n) => n.id === request.noteId)
 
   // While the columns close, the demo keeps showing what it had. The new answer is fetched and counted straight away.
-  const shown: Shown = { note, reading, failed: Boolean(error) }
+  const shown: Shown = { note, reading, error, progress }
   const [held, setHeld] = useState<Shown | null>(null)
   const [sweeps, setSweeps] = useState(0)
   const demo = held ?? shown
@@ -134,10 +140,10 @@ export default function App() {
           </Button>
         </div>
 
-        <Status last={answer?.reading ?? null} renewed={answer?.renewed} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
-        {(demo.note || !demo.failed) && (
-          <div className="relative">
-            <Demo note={demo.note} reading={demo.reading} waiting={<Waiting failed={demo.failed} />} />
+        <Status last={answer?.reading ?? null} renewed={answer?.renewed} progress={progress} loading={loading} error={error} hasNote={Boolean(note)} onRetry={retry} ref={status} />
+        {(demo.note || !demo.error) && (
+          <div className="relative" aria-busy={loading}>
+            <Demo note={demo.note} reading={demo.reading} waiting={<Waiting progress={demo.progress} error={demo.error} />} />
             {sweeps > 0 && <Sweep key={sweeps} />}
           </div>
         )}

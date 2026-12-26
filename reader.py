@@ -29,7 +29,14 @@ def read(note_text, ask=extract, ask_again=extract_again, tell=quiet):
     """The model's items, with blocked ones replaced where the second try passed.
 
     tell() is called as each stage starts or ends, so that a page can show what is really happening."""
-    first = ask(note_text)
+    def timed(call, *args):
+        started = time.monotonic()
+        answer = call(*args)
+        tell("answered", model=answer["model"], seconds=round(time.monotonic() - started, 1),
+             sentences=sum(len(answer[kind]) for kind in KINDS))
+        return answer
+
+    first = timed(ask, note_text)
     tell("checking")
     started = time.monotonic()
     result = check(note_text, first)
@@ -38,7 +45,7 @@ def read(note_text, ask=extract, ask_again=extract_again, tell=quiet):
         return first
     tell("second", blocked=len(result["rejected"]), skipped=len(result["uncovered"]))
     try:
-        second = check(note_text, ask_again(note_text, result, first["model"]))["accepted"]
+        second = check(note_text, timed(ask_again, note_text, result, first["model"]))["accepted"]
     except Exception as e:  # the first answer still stands
         print("Second try failed:", type(e).__name__)
         tell("second_failed")
