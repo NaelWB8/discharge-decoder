@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { DISCHARGED, FOLLOW_UP_DAYS, OPENING, PLANTED, daysBetween } from "./examples.ts"
+import { DECODED, DISCHARGED, FOLLOW_UP_DAYS, OPENING, PLANTED, daysBetween } from "./examples.ts"
 
 const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.meta.url), "utf8"))
 
@@ -31,4 +31,9 @@ test("the opening phrase is in the sample note, and its plain version is what th
   assert.ok(medicine.quote.includes(OPENING.note))
   const expected = `${medicine.directions} for ${medicine.duration}`.replace(",", "").replace("three", "3")
   assert.equal(OPENING.plain, expected)
+})
+
+test("the decoded line on the title page is in the sample note", () => {
+  const note = file.notes.find((n: { id: string }) => n.id === "note-2-jargon")
+  assert.ok(note.text.includes(DECODED.note))
 })

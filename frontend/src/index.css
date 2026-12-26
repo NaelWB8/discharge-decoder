@@ -20,18 +20,20 @@
 /* Every value here comes from DESIGN.md. */
 :root {
   color-scheme: light;
-  --ink: #17211d;
-  --soft: #45524c;
-  --page: #ffffff;
-  --note: #cfddd3;
-  --paper: #ffffff;
+  --ink: #10231b;
+  --soft: #3f5249;
+  --page: #fbfcf8;
+  --note: #c9e9d6;
+  --paper: #fbfcf8;
+  --action: #ffb930;
+  --action-hover: #ffc95c;
   --focus: #1c4a94;
-  --marker: #ffe680;
+  --marker: #ffe27a;
   --blocked: #a3271c;
-  --blocked-bg: #fcefed;
-  --line: #b4c2ba;
-  --join: #5f7a6c;
-  --linked: #eef3f0;
+  --blocked-bg: #fcebe8;
+  --line: #b5cdbf;
+  --join: #4c7d66;
+  --linked: #eef7f1;
 
   /* Names shadcn/ui parts expect. */
   --background: var(--page);
@@ -48,7 +50,11 @@
   /* Page edge, then the note, the margin and the plain version, about 4:1:6. */
   --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
   --wide: calc(100% - 2 * var(--side));
+  /* How far a panel reaches past the text inside it, so its text still lines up with the page edge. */
+  --out: min(1.75rem, var(--side) - 0.5rem);
+  --wide-px: (100vw - 2 * var(--side));
   --shorthand: min(18vw, 7rem);
+  --title: min(var(--wide-px) * 0.216, 36svh);
   /* The same columns, for something already inside the page edge. */
   --inner: 36% max(8rem, 9%) minmax(0, 1fr);
   --copy: calc(var(--side) + var(--wide) * 0.36) max(8rem, var(--wide) * 0.09) minmax(0, 1fr);
@@ -57,6 +63,8 @@
 @variant split {
   :root {
     --shorthand: min(7.3vw, 7rem);
+    /* 31.5rem is everything above and below the title, and its two lines are 1.76 times its size. */
+    --title: min(var(--wide-px) * 0.216, max(6rem, (100svh - 31.5rem) / 1.76));
   }
 }
 
@@ -68,6 +76,8 @@
   --color-note: var(--note);
   --color-paper: var(--paper);
   --color-marker: var(--marker);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-linked: var(--linked);
   --color-join: var(--join);
   --color-blocked: var(--blocked);
@@ -95,14 +105,16 @@
   --text-section: clamp(2rem, 3.4vw, 3rem);
   --text-section--line-height: 1.05;
   --text-section--letter-spacing: -0.03em;
+  --text-section--font-weight: 500;
   --text-headline: min(14vw, clamp(2.5rem, 3.7vw, 4.5rem));
   --text-headline--line-height: 1.05;
   --text-headline--letter-spacing: -0.03em;
 
   /* The title page. Limited by both sides of the screen, so both words always fit. */
-  --text-title: min((100vw - 2 * var(--side)) * 0.216, 36svh);
+  --text-title: var(--title);
   --text-title--line-height: 0.88;
   --text-title--letter-spacing: -0.045em;
+  --text-title--font-weight: 500;
 
   /* The largest words after the title page. Tied to the width so that a word never breaks. */
   --text-shorthand: var(--shorthand);
@@ -110,6 +122,8 @@
   --text-shorthand--letter-spacing: -0.03em;
 
   --radius-md: 0px;
+  --radius-panel: 1.75rem;
+  --radius-box: 1.25rem;
   /* In rem, so larger browser text gets the stacked layout too. 56.25rem is 900px. */
   --breakpoint-split: 56.25rem;
 }
@@ -141,6 +155,26 @@
   padding-inline: var(--side);
 }
 
+/* A rounded panel that reaches a little past its text on both sides. */
+@utility panel {
+  margin-inline: calc(var(--side) - var(--out));
+  padding-inline: var(--out);
+}
+
+/* A round-ended bar down the left of some text. */
+@utility bar-left {
+  position: relative;
+  padding-left: calc(var(--bar, 4px) + 1rem);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--bar, 4px);
+    border-radius: 99px;
+    background: var(--bar-color, var(--ink));
+  }
+}
+
 /* The three columns every section lines up with. */
 @utility copy {
   display: grid;
@@ -156,6 +190,7 @@
   padding: 0.08em 0.2em;
   margin-inline: -0.2em;
   font-weight: 700;
+  border-radius: 0.35em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: var(--marker);
@@ -165,6 +200,7 @@
 @utility mark-line {
   color: var(--ink);
   padding-block: 0.15em;
+  border-radius: 0.35em;
   box-shadow: 0.25em 0 0 var(--marker), -0.25em 0 0 var(--marker);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -204,12 +240,14 @@
 
 /* One picked pair. Neither changes the width of the text, so nothing moves. */
 @utility mark-word {
+  border-radius: 0.25em;
   background: var(--marker);
   color: var(--ink);
   text-decoration: underline 3px;
   text-underline-offset: 0.22em;
 }
 @utility picked-word {
+  border-radius: 0.25em;
   background: var(--ink);
   color: var(--paper);
   box-decoration-break: clone;
@@ -222,6 +260,7 @@
   position: relative;
   overflow: clip; /* "hidden" would make this the scroller that view() follows */
   width: 4px;
+  border-radius: 99px;
   height: 1.75rem;
   margin: -0.5rem 0 0 0.25rem;
   background: var(--join);
@@ -308,10 +347,16 @@
   clip-path: inset(-8px 0 -8px 0);
 }
 
-/* The same join, drawn once when a new test sentence is checked. */
+/* The same join, drawn once when a sentence is checked. In the demo each line waits for the one above it. */
 @utility draw {
   @media (prefers-reduced-motion: no-preference) {
-    animation: draw 450ms var(--ease-sweep) both;
+    animation: draw 450ms var(--wait, 0ms) var(--ease-sweep) both;
+  }
+}
+/* The red bar that stops a line. It comes down after every line has been drawn. */
+@utility land {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-down 250ms var(--land, 450ms) var(--ease-sweep) both;
   }
 }
 @keyframes draw {
@@ -369,6 +414,17 @@
     }
   }
 }
+/* The sample note that was just picked. Never on a button with a dose in its label. */
+@utility pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pop 260ms ease-out;
+  }
+}
+@keyframes pop {
+  45% {
+    scale: 1.05;
+  }
+}
 @utility arrow {
   @media (prefers-reduced-motion: no-preference) {
     transition: translate 300ms var(--ease-sweep);
@@ -397,16 +453,26 @@
   display: flex;
   min-height: 3.25rem;
   align-items: center;
-  box-shadow: inset 0 0 0 var(--ink);
+  position: relative;
   text-decoration: underline 1px;
   text-underline-offset: 0.3em;
   outline-offset: -3px;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: box-shadow 250ms var(--ease-sweep);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    border-radius: 6px 6px 0 0;
+    background: var(--ink);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 250ms var(--ease-sweep);
+    }
   }
-  &:hover,
-  &[aria-current] {
-    box-shadow: inset 0 -6px 0 var(--ink);
+  &:hover::after,
+  &[aria-current]::after {
+    transform: none;
   }
 }
 
@@ -458,7 +524,7 @@
 
 /* The title page is held in place, so the demo covers it. On short screens it scrolls away, so none of it is cut off. */
 @utility intro {
-  @media (min-height: 34rem) {
+  @media (min-height: 47rem) or ((min-width: 22rem) and (min-height: 42rem)) {
     position: sticky;
     top: 0;
   }
@@ -485,7 +551,7 @@
   display: none;
 }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  @media (prefers-reduced-motion: no-preference) and ((min-height: 47rem) or ((min-width: 22rem) and (min-height: 42rem))) {
     .rise-edge {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
@@ -495,8 +561,7 @@
       pointer-events: none;
       & span {
         background: var(--paper);
-        transform: scaleY(0);
-        transform-origin: bottom;
+        clip-path: inset(100% 0 0 round 1.5rem 1.5rem 0 0);
         animation: rise linear both;
         animation-timeline: scroll(root);
         animation-range: calc(var(--turn) * 3svh) calc(35svh + var(--turn) * 5svh);
@@ -509,6 +574,6 @@
 }
 @keyframes rise {
   to {
-    transform: scaleY(1);
+    clip-path: inset(0 0 0 round 1.5rem 1.5rem 0 0);
   }
 }

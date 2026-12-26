@@ -16,6 +16,10 @@ type Props = {
   waiting: ReactNode
 }
 
+/** The first line is drawn as the columns open, and each one after it starts a little later. */
+const FIRST_MS = 300
+const NEXT_MS = 80
+
 /** The note on the left, plain language on the right, and code's mark for each line in the margin between them. */
 export function Demo({ note, reading, waiting }: Props) {
   const [linked, setLinked] = useState<string | null>(null)
@@ -23,11 +27,15 @@ export function Demo({ note, reading, waiting }: Props) {
   const [open, setOpen] = useState(false)
 
   const demo = note && reading ? toDemo(note, reading) : null
+  const order = demo?.groups.flatMap((group) => group.entries.map((entry) => entry.key)) ?? []
+  // Counts the answers, so the lines are drawn again for each one.
+  const [drawn, setDrawn] = useState({ reading, times: 0 })
+  if (drawn.reading !== reading) setDrawn({ reading, times: drawn.times + 1 })
   const lit = open ? selected?.key : linked
   const unlink = (key: string) => setLinked((now) => (now === key ? null : now))
 
   return (
-    <div>
+    <div className="pb-4 split:pb-6">
       {!demo && (
         <Row
           note={
@@ -39,6 +47,7 @@ export function Demo({ note, reading, waiting }: Props) {
             )
           }
           plain={waiting}
+          alone
         />
       )}
 
@@ -46,7 +55,7 @@ export function Demo({ note, reading, waiting }: Props) {
         <section key={group.title} aria-labelledby={`group-${g}`}>
           {/* The note is one unbroken sheet, so our own headings go on the plain side. */}
           <div className="copy">
-            <div className="bg-note px-side pt-5 text-soft max-split:hidden split:pr-8">{g === 0 && "Original note"}</div>
+            <div className={`${NOTE} pt-5 text-soft max-split:hidden ${g === 0 ? "split:rounded-t-panel" : ""}`}>{g === 0 && "Original note"}</div>
             <div className="max-split:hidden" />
             <h2
               id={`group-${g}`}
@@ -60,6 +69,8 @@ export function Demo({ note, reading, waiting }: Props) {
             <Line
               key={entry.key}
               entry={entry}
+              drawing={drawn.times}
+              draw={{ wait: FIRST_MS + order.indexOf(entry.key) * NEXT_MS, land: FIRST_MS + order.length * NEXT_MS + 400 }}
               lit={lit === entry.key}
               // One follow-up: say what it's missing right there.
               missing={group.entries.length === 1 && i === 0 ? group.missing : []}
@@ -79,7 +90,7 @@ export function Demo({ note, reading, waiting }: Props) {
 
       {demo && (
         <div className="copy">
-          <div className="bg-note px-side py-4 split:py-6 split:pr-8"><NoteLines lines={demo.rest} /></div>
+          <div className={`${NOTE} py-4 split:rounded-b-panel split:py-6`}><NoteLines lines={demo.rest} /></div>
           <div className="max-split:hidden" />
           <div className="max-split:order-first max-split:border-t-2 max-split:border-foreground max-split:px-side max-split:py-3 split:mr-(--side) split:ml-8 split:pt-6">
             <div className="split:border-t-2 split:border-foreground split:pt-3">
@@ -100,14 +111,17 @@ export function Demo({ note, reading, waiting }: Props) {
 const NoteLines = ({ lines }: { lines: string[] }) =>
   lines.map((line, i) => <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>)
 
-type RowProps = { note: ReactNode; mark?: ReactNode; plain: ReactNode; tone?: string }
+/** Behind the note's words: one panel per line on phones, one unbroken sheet on wide screens. */
+const NOTE = "panel bg-note max-split:rounded-box split:mr-0 split:pr-8"
 
-function Row({ note, mark, plain, tone = "" }: RowProps) {
+type RowProps = { note: ReactNode; mark?: ReactNode; plain: ReactNode; tone?: string; alone?: boolean }
+
+function Row({ note, mark, plain, tone = "", alone = false }: RowProps) {
   return (
     <div className="copy">
-      <div className="bg-note px-side py-4 empty:max-split:hidden split:py-6 split:pr-8">{note}</div>
+      <div className={`${NOTE} py-4 empty:max-split:hidden split:py-6 ${alone ? "split:rounded-panel" : ""}`}>{note}</div>
       {mark ?? <div className="max-split:hidden" />}
-      <div className={`px-side py-4 split:py-5 split:pl-8 ${tone}`}>{plain}</div>
+      <div className={`px-side py-4 split:panel split:my-2 split:ml-0 split:rounded-panel split:py-5 split:pl-8 ${tone}`}>{plain}</div>
     </div>
   )
 }
@@ -116,6 +130,9 @@ const Missing = ({ items }: { items: string[] }) => items.map((m) => <p key={m} 
 
 type LineProps = {
   entry: Entry
+  /** Changes with every answer. */
+  drawing: number
+  draw: { wait: number; land: number }
   lit: boolean
   missing: string[]
   onLink: () => void
@@ -123,7 +140,7 @@ type LineProps = {
   onSelect: () => void
 }
 
-function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
+function Line({ entry, drawing, draw, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
   const passed = entry.status === "passed"
   const why = explainProblems(entry.problems)
   const words = passed && entry.plain ? linkWords(entry.source, entry.plain, entry.name) : null
@@ -144,11 +161,11 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
       onClick={onLink}
       data-linked={lit || undefined}
       // On small screens the tint covers the status word too, and the bar runs down the edge.
-      className={passed ? "" : `max-split:bg-blocked-bg ${entry.status === "blocked" ? "max-split:border-l-[12px] max-split:border-blocked" : ""}`}
+      className={passed ? "" : `max-split:mx-2 max-split:my-3 max-split:overflow-clip max-split:rounded-panel max-split:bg-blocked-bg max-split:pt-2 ${entry.status === "blocked" ? "max-split:border-l-[12px] max-split:border-blocked" : ""}`}
     >
       <Row
         tone={tone}
-        mark={<Mark status={entry.status} joined={Boolean(entry.source)} lit={lit} />}
+        mark={<Mark key={drawing} status={entry.status} joined={Boolean(entry.source)} lit={lit} draw={draw} />}
         note={
           entry.source && (
             <p className="font-mono leading-[1.6]">
@@ -205,7 +222,7 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
             </button>
 
             <div className="min-[72rem]:col-span-2">
-              {passed && <Mark status="passed" joined={Boolean(entry.source)} lit={lit} inline />}
+              {passed && <Mark key={drawing} status="passed" joined={Boolean(entry.source)} lit={lit} draw={draw} inline />}
               {passed && !entry.source && <p className="mt-2 max-w-[58ch]">{noSource(entry)}</p>}
             {entry.date && (
               <p className="mt-2">

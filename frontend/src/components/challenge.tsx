@@ -33,7 +33,7 @@ export function Challenge() {
   return (
     <section id="try" className="scroll-mt-0 border-t-2 border-foreground py-14 split:py-20">
       <div className="px-side">
-        <h2 className="text-section font-bold text-balance">Try to fool the checker</h2>
+        <h2 className="text-section text-balance">Try to fool the checker</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
           Change the sentence below. The same code that checks the AI will check yours. No AI is used here. An earlier
           version missed "for pain" where the note says fever. Now it blocks all 80 wrong sentences you can make.
@@ -59,7 +59,7 @@ export function Challenge() {
           </div>
         )}
         {error && (
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 bg-blocked-bg px-5 py-4">
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-box bg-blocked-bg px-5 py-4">
             <p role="alert" className="text-lg font-bold text-blocked">{error}</p>
             <Button variant="plain" onClick={() => setTries(tries + 1)}>Try again</Button>
           </div>

@@ -19,7 +19,7 @@ export function DetailsSheet({ entry, model, open, onClose }: Props) {
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       {entry && (
         <SheetContent>
-          <SheetTitle className={`pr-24 text-section font-bold ${entry.status === "passed" ? "" : "text-blocked"}`}>
+          <SheetTitle className={`pr-24 text-section ${entry.status === "passed" ? "" : "text-blocked"}`}>
             {STATUS[entry.status].title}
           </SheetTitle>
           <SheetDescription className="mt-2">{STATUS[entry.status].text}</SheetDescription>
@@ -36,7 +36,7 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
     <>
       <Part title="The note says">
         {entry.source ? (
-          <p className="-mx-3 bg-note px-3 py-2 font-mono leading-[1.6]">
+          <p className="rounded-box bg-note px-4 py-3 font-mono leading-[1.6]">
             <Marked text={entry.source} find={inNote} className="mark" />
           </p>
         ) : (

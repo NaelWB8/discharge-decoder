@@ -33,7 +33,7 @@ export function HowItWorks() {
 
   return (
     <section id="how" className="scroll-mt-0 border-t-2 border-foreground px-side py-14 split:py-20">
-      <h2 className="text-section font-bold text-balance">How it works</h2>
+      <h2 className="text-section text-balance">How it works</h2>
       <p className="mt-3 max-w-[62ch] text-lg text-pretty">
         Follow one line from the note to the verdict. Python code makes the verdict, not the AI.
       </p>
@@ -49,7 +49,7 @@ export function HowItWorks() {
         </div>
       )}
       {error && (
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 bg-blocked-bg px-5 py-4">
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-box bg-blocked-bg px-5 py-4">
           <p role="alert" className="text-lg font-bold text-blocked">{error}</p>
           <Button variant="plain" onClick={() => setTries(tries + 1)}>Try again</Button>
         </div>
@@ -76,12 +76,12 @@ function Steps({ example: { line, sentence, planted, problems } }: { example: Ex
         {passed ? "Passed. This doesn't mean the sentence is safe to follow." : `Blocked. ${reasons.join(" ")}`}
       </p>
       {/* The key draws the arrows again for each sentence. The words are there from the start. */}
-      <ol key={sentence} className="mt-8 grid grid-cols-1 min-[72rem]:grid-cols-4">
+      <ol key={sentence} className="mt-8 grid grid-cols-1 min-[72rem]:grid-cols-4 min-[72rem]:gap-x-3">
         <Step label="The note" turn={0} className="bg-note">
           <p className="font-mono leading-[1.6]">{line}</p>
         </Step>
 
-        <Step label="Gemini rewrites it" turn={1} className="border-2 border-foreground min-[72rem]:border-r-0 min-[72rem]:border-l-0">
+        <Step label="Gemini rewrites it" turn={1} className="border-2 border-foreground">
           {planted && <p className="text-soft">Planted mistake, not written by the AI:</p>}
           <p className="text-lg font-medium text-pretty">
             {passed ? sentence : (
@@ -138,7 +138,7 @@ function Step({ label, turn, className, children }: { label: string; turn?: numb
           </span>
         )}
       </div>
-      <div className={`flex-1 px-5 py-5 ${className}`}>{children}</div>
+      <div className={`flex-1 rounded-panel px-5 py-5 ${className}`}>{children}</div>
       {turn !== undefined && (
         <svg aria-hidden style={style} viewBox="0 0 16 36" fill="none" className="step-arrow-down mt-2 ml-5 h-9 w-4 stroke-foreground min-[72rem]:hidden" strokeWidth={2}>
           <path d="M8 0V34M1.5 27.5L8 34.5L14.5 27.5" />

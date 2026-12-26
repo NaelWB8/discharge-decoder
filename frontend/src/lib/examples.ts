@@ -41,6 +41,12 @@ export function daysBetween(start: string, days: number) {
   return Array.from({ length: days + 1 }, (_, n) => new Date(y, m - 1, d + n))
 }
 
+// The line on the title page and in "What is this website?". examples.test.ts checks the note's words.
+export const DECODED = {
+  note: "Amoxicillin 500 mg PO TID x 5 days.",
+  plain: "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days.",
+}
+
 // Shown at the top of the page: each piece of shorthand with its meaning. The phrase is from note-2-jargon.
 const PARTS = [
   { short: "PO", means: "by mouth" },

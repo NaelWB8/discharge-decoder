@@ -40,7 +40,7 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
   const filled = slots.every(Boolean) && Boolean(first)
   const repeated = new Set(slots.filter(Boolean)).size < slots.filter(Boolean).length
   const ready = filled && !repeated ? [...slots].sort() : null
-  const field = "mt-1 block min-h-12 border-2 border-foreground bg-paper px-3 text-lg"
+  const field = "mt-1 block min-h-12 border-2 rounded-full border-foreground bg-paper px-5 text-lg"
 
   return (
     <div className="mt-4">
@@ -54,7 +54,7 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
         {open ? "Close calendar reminders" : "Add reminders to Google Calendar"}
         <span className="sr-only"> for {entry.name}</span>
       </button>
-      <div id={id} hidden={!open} className="mt-4 max-w-[62ch] border-l-4 border-foreground pl-4">
+      <div id={id} hidden={!open} className="mt-4 bar-left max-w-[62ch]">
         <p>
           The note doesn't give clock times. Choose {reminder.times === 1 ? "one that fits" : `${reminder.times} that fit`} the
           instruction above, or ask your pharmacist.
