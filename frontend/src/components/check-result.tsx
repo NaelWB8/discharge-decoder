@@ -15,7 +15,7 @@ type Props = {
   sticky?: boolean
 }
 
-/** One test sentence after the real check, in the same note, margin and plain columns as the demo. */
+/** One test sentence after the real check, on the same card as a line of the demo. */
 export function CheckResult({ line, sentence, problems, differences = [], label, sticky = false }: Props) {
   const passed = problems.length === 0
   const fooled = passed && differences.length > 0
@@ -28,35 +28,35 @@ export function CheckResult({ line, sentence, problems, differences = [], label,
       <p role="status" className="sr-only">{`${verdict}. ${fooled ? differences.join(" ") : reasons.join(" ")}`}</p>
       <p
         aria-hidden
-        className={`${sticky ? "sticky bottom-2 z-10" : ""} mx-2 mt-4 mb-2 rounded-full border-2 border-foreground px-5 py-3 text-[1.375rem] leading-tight font-extrabold split:hidden ${bad ? "bg-blocked-bg text-blocked" : "bg-paper"}`}
+        className={`${sticky ? "sticky bottom-2 z-10" : ""} mt-8 mb-3 rounded-full px-6 py-3 text-[1.375rem] leading-tight font-bold split:hidden ${bad ? "card-blocked text-blocked" : "card"}`}
       >
         {verdict}
       </p>
-      <div className="copy split:mt-10">
-        <div className="panel rounded-panel bg-note py-4 split:my-2 split:mr-0 split:py-6 split:pr-8">
-          <p className="text-soft">The note says</p>
-          <p className="mt-1 font-mono leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
+      <div className="card line-grid px-4 py-5 split:mt-12 split:px-8 split:py-9">
+        <div className="card-note px-5 py-4">
+          <p className="text-small text-soft">The note says</p>
+          <p className="mt-0.5 font-mono text-small leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
         </div>
-        <div className="max-split:hidden"><Mark key={sentence} status={passed ? "passed" : "blocked"} joined lit={false} draw={{ wait: 0, land: 450 }} /></div>
-        <div className={`panel rounded-panel py-5 max-split:mt-2 split:my-2 split:ml-0 split:min-h-60 split:pl-8 ${bad ? "bg-blocked-bg" : ""}`}>
+        <Mark status={passed ? "passed" : "blocked"} className="max-split:hidden split:self-center split:text-center" />
+        <div className={`flex flex-col justify-center split:min-h-56 ${bad ? "card-blocked px-5 py-4 max-split:mt-3 split:px-6 split:py-5" : "max-split:mt-4 max-split:px-1 split:py-3 split:pl-2"}`}>
           {fooled && (
             <>
-              <p className="text-plain font-bold text-blocked max-split:hidden">You fooled the checker</p>
-              <p className="text-lg font-bold text-blocked split:hidden">You fooled the checker.</p>
-              <p className="mt-2 max-w-[58ch] text-lg">
+              <p className="card-title text-blocked max-split:hidden">You fooled the checker</p>
+              <p className="font-bold text-blocked split:hidden">You fooled the checker.</p>
+              <p className="mt-2 max-w-[36rem]">
                 {differences.join(" ")} The checker missed it. That's why the note's own line
                 always stays beside the plain one.
               </p>
             </>
           )}
-          {!passed && <p className="max-w-[58ch] text-lg font-semibold">{reasons.join(" ")}</p>}
-          <p className={`${bad ? "mt-4" : ""} text-soft`}>{label}</p>
+          {!passed && <p className="max-w-[36rem] font-semibold">{reasons.join(" ")}</p>}
+          <p className={`${bad ? "mt-3" : ""} text-small text-soft`}>{label}</p>
           {bad ? (
-            <p className="mt-1 max-w-[58ch]">
+            <p className="max-w-[36rem]">
               <s className="decoration-blocked"><Marked text={sentence} find={inSentence} className="font-bold text-blocked" /></s>
             </p>
           ) : (
-            <p className="mt-1 max-w-[44ch] text-plain font-medium text-pretty">{sentence}</p>
+            <p className="sentence mt-0.5 max-w-[38rem]">{sentence}</p>
           )}
         </div>
       </div>

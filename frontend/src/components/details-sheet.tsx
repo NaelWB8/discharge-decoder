@@ -12,6 +12,8 @@ const STATUS = {
   skipped: { title: "Skipped by the AI", text: "The AI wrote nothing for this line, so there was nothing to check." },
 }
 
+const BLOCKED = "card-blocked rounded-panel"
+
 type Props = { entry: Entry | null; model: string; open: boolean; onClose: () => void }
 
 export function DetailsSheet({ entry, model, open, onClose }: Props) {
@@ -19,10 +21,8 @@ export function DetailsSheet({ entry, model, open, onClose }: Props) {
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       {entry && (
         <SheetContent>
-          <SheetTitle className={`pr-24 text-section ${entry.status === "passed" ? "" : "text-blocked"}`}>
-            {STATUS[entry.status].title}
-          </SheetTitle>
-          <SheetDescription className="mt-2">{STATUS[entry.status].text}</SheetDescription>
+          <SheetTitle className="pr-28 text-section">{STATUS[entry.status].title}</SheetTitle>
+          <SheetDescription className="mt-3 mb-6 text-pretty text-soft">{STATUS[entry.status].text}</SheetDescription>
           <Body entry={entry} model={model} />
         </SheetContent>
       )}
@@ -34,9 +34,9 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
   const { reasons, inNote, inSentence } = explainProblems(entry.problems)
   return (
     <>
-      <Part title="The note says">
+      <Part title="The note says" look="card-note rounded-panel">
         {entry.source ? (
-          <p className="rounded-box bg-note px-4 py-3 font-mono leading-[1.6]">
+          <p className="font-mono text-small leading-[1.6]">
             <Marked text={entry.source} find={inNote} className="mark" />
           </p>
         ) : (
@@ -45,7 +45,10 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
       </Part>
 
       {entry.plain && (
-        <Part title={entry.planted ? "Planted mistake, not written by the AI" : `Written by ${model}`}>
+        <Part
+          title={entry.planted ? "Planted mistake, not written by the AI" : `Written by ${model}`}
+          look={entry.status === "blocked" ? BLOCKED : undefined}
+        >
           {entry.status === "blocked" ? (
             <p>
               <s className="decoration-blocked">
@@ -53,17 +56,17 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
               </s>
             </p>
           ) : (
-            <p className="text-lg font-medium">{entry.plain}</p>
+            <p className="sentence">{entry.plain}</p>
           )}
         </Part>
       )}
 
       {entry.status === "blocked" && (
-        <Part title="Why it was blocked">
+        <Part title="Why it was blocked" look={BLOCKED}>
           <ul className="space-y-1">
             {reasons.map((r) => <li key={r}>{r}</li>)}
           </ul>
-          <p className="mt-3 text-soft">
+          <p className="mt-3 text-small text-soft">
             The app only reports what failed. It doesn't say whether the other checks passed.
           </p>
         </Part>
@@ -79,14 +82,14 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
             <li>The other words, apart from small ones such as "the" and "your"</li>
             {entry.kind === "medicines" && <li>The medicine's name, and whether to take or stop it</li>}
           </ul>
-          <p className="mt-3 text-soft">The same words in a different order can still get through. Read the note's line too.</p>
+          <p className="mt-3 text-small text-soft">The same words in a different order can still get through. Read the note's line too.</p>
         </Part>
       )}
 
       {entry.date && (
         <Part title="Date worked out by code">
-          <p>{formatDay(entry.date)}</p>
-          <p className="mt-1 text-soft">Counted from the discharge date. Confirm the day with your clinic.</p>
+          <p><span className="mark ml-0 tabular-nums">{formatDay(entry.date)}</span></p>
+          <p className="mt-1.5 text-small text-soft">Counted from the discharge date. Confirm the day with your clinic.</p>
         </Part>
       )}
 
@@ -99,10 +102,11 @@ function Body({ entry, model }: { entry: Entry; model: string }) {
   )
 }
 
-function Part({ title, children }: { title: string; children: ReactNode }) {
+/** The panel is drawn outside the page, so each card brings its own colours and fonts: mint for the note, pink for what was blocked. */
+function Part({ title, look = "card", children }: { title: string; look?: string; children: ReactNode }) {
   return (
-    <section className="mt-7">
-      <h3 className="mb-1.5 font-bold">{title}</h3>
+    <section className={`mt-3 px-5 py-4 text-pretty split:px-6 split:py-5 ${look}`}>
+      <h3 className="mb-1 text-small font-bold">{title}</h3>
       {children}
     </section>
   )

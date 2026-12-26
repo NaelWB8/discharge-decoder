@@ -10,7 +10,7 @@ const LINKS = [
   ["limits", "Limits"],
 ]
 
-/** Stays at the top while scrolling and underlines the section being read. On phones the links scroll sideways. */
+/** The links stay at the top while scrolling, and the section being read is underlined. On phones they scroll sideways. */
 export function TopBar() {
   const [current, setCurrent] = useState("")
 
@@ -34,10 +34,12 @@ export function TopBar() {
   }, [])
 
   return (
-    <nav aria-label="Page" className="sticky top-0 z-20 flex items-center justify-between gap-8 overflow-x-auto border-b-2 border-foreground bg-paper px-side whitespace-nowrap">
-      {/* No element has this id on purpose: browsers then go to the very top. */}
-      <a href="#top" className="bar-link text-lg font-bold max-[80rem]:hidden">Discharge Decoder</a>
-      <div className="flex gap-6 font-semibold split:gap-5 min-[64rem]:gap-6">
+    <>
+    {/* On smaller screens the name scrolls away and only the links stay. */}
+    <header className="bg-background px-side min-[80rem]:hidden">{NAME}</header>
+    <nav aria-label="Page" className="top-strip flex items-center justify-between gap-8 overflow-x-auto px-side whitespace-nowrap">
+      <div className="max-[80rem]:hidden">{NAME}</div>
+      <div className="flex gap-6 text-small font-semibold">
         {LINKS.map(([id, label]) => (
           <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined} className="bar-link">
             {label}
@@ -45,5 +47,9 @@ export function TopBar() {
         ))}
       </div>
     </nav>
+    </>
   )
 }
+
+/** No element has this id on purpose: browsers then go to the very top. */
+const NAME = <a href="#top" className="bar-link inline-flex text-[1.375rem] font-bold tracking-[-0.01em] no-underline">Discharge Decoder</a>

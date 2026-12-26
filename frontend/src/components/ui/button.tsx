@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "inline-flex min-h-12 items-center justify-center gap-2.5 pill border-2 border-primary px-[min(1.5rem,7vw)] py-2 wrap-anywhere text-base font-semibold data-disabled:cursor-default data-disabled:text-soft",
+  "relative inline-flex min-h-12 items-center justify-center gap-2.5 pill px-[min(1.5rem,7vw)] py-2 wrap-anywhere text-[1.125rem] leading-[1.4] font-semibold data-disabled:cursor-default",
   {
     variants: {
       variant: {
-        default: "bg-action text-primary transition-[background-color,scale] duration-150 not-data-disabled:hover:bg-action-hover data-disabled:text-primary",
-        plain: "fill-hover bg-paper text-primary",
-        text: "border-transparent px-3 underline decoration-1 underline-offset-4 not-data-disabled:hover:decoration-[3px]",
+        default: "lift lift-main glint",
+        plain: "lift lift-plain glint",
+        text: "px-3 underline decoration-1 underline-offset-4 not-data-disabled:hover:decoration-[3px] data-disabled:text-soft",
       },
     },
     defaultVariants: { variant: "default" },

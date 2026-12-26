@@ -1,60 +1,60 @@
 import { Arrow } from "@/components/arrow"
-import { Columns } from "@/components/sweep"
 import { buttonVariants } from "@/components/ui/button"
 import { explainProblems } from "@/lib/evidence"
 import { DECODED, PLANTED } from "@/lib/examples"
 
 const LIMIT = PLANTED[1]
 
-/** The title page. It stays where it is while the demo slides up over it. */
+/** The title page: what this is, one button, and an example beside it. */
 export function Intro() {
   return (
-    <header className="intro flex min-h-svh flex-col">
-      <aside aria-label="Notice" className="bg-foreground px-side py-3 text-paper">
-        Reading demo with invented notes. Not medical advice. Ask your doctor or pharmacist about your own care.
-      </aside>
-      <div className="relative flex flex-1 flex-col justify-between gap-12 bg-note px-side pt-6 pb-5 split:pt-9">
-        <div className="grid grid-cols-1 gap-x-12 min-[72rem]:grid-cols-2">
-          <div>
-            <p className="max-w-[17ch] text-section text-balance">Hospital discharge notes in plain language</p>
-            <p className="mt-4 max-w-[46ch] text-lg text-pretty">
-              When you leave hospital, you may get a note about your medicines, your next visit and when to get help. It can
-              be hard to read. This demo turns three invented notes into everyday words and checks every sentence.
-            </p>
-            <a
-              href="/demo?guide=1"
-              className={buttonVariants({ className: "mt-5" })}
-              // Tabbing back here when the demo is on top would leave the focus hidden underneath it.
-              onFocus={() => scrollY > 0 && scrollTo({ top: 0, behavior: "instant" })}
-            >
-              Start the live demo
-              <Arrow />
-            </a>
-          </div>
-          <Proof />
+    <div className="glow px-side pt-16 pb-20 [--at:0_2%_0_20%] max-[80rem]:[--at:34%_-40%_0_-10%] split:pt-16 split:pb-28 min-[80rem]:flex min-[80rem]:min-h-[min(100svh-6.5rem,52rem)] min-[80rem]:flex-col min-[80rem]:justify-center">
+      <Dots />
+      <div className="grid grid-cols-1 items-center gap-x-16 gap-y-14 min-[80rem]:grid-cols-[40.5rem_minmax(0,1fr)]">
+        <div>
+          <h1 className="text-title">Hospital discharge notes in <em className="key-phrase">plain language</em></h1>
+          <p className="mt-6 max-w-[36rem] text-intro text-pretty text-soft">
+            When you leave hospital, you may get a note about your medicines, your next visit and when to get help. It can
+            be hard to read. This demo turns three invented notes into everyday words and checks every sentence.
+          </p>
+          <a href="/demo?guide=1" className={buttonVariants({ className: "mt-8 min-h-14 px-7 text-[1.25rem]" })}>
+            Start the live demo
+            <Arrow />
+          </a>
         </div>
-        <h1 className="-ml-[0.06em] text-title whitespace-nowrap">Discharge <br /><span className="block split:text-right">Decoder</span></h1>
-        <Columns className="title-column" />
+        <Proof />
       </div>
-    </header>
+    </div>
   )
 }
 
-/** One decoded line and one blocked one. Fixed words, never from the AI. Smaller screens go straight to the demo instead. */
+/** One decoded line and one blocked one. Fixed words, never from the AI. */
 function Proof() {
   return (
-    <figure className="w-full max-w-[40rem] self-start justify-self-end rounded-panel bg-paper p-2 max-[72rem]:hidden">
-      <div className="pt-2 pr-4 pb-3 pl-9">
-        <p className="font-mono text-soft">{DECODED.note}</p>
-        <p className="mt-1 text-[1.375rem] leading-[1.3] font-medium text-pretty">{DECODED.plain}</p>
+    <figure className="lean w-full max-w-[34rem] card p-5 split:p-6 min-[80rem]:justify-self-end">
+      <div className="px-1">
+        <p className="font-mono text-small text-soft">{DECODED.note}</p>
+        <p className="sentence mt-1.5">{DECODED.plain}</p>
       </div>
-      <div className="relative rounded-box bg-blocked-bg py-3 pr-4 pl-9">
-        <span aria-hidden className="absolute inset-y-3 left-3 w-2.5 rounded-full bg-blocked" />
-        <p className="font-mono leading-[1.4]">{LIMIT.note}</p>
-        <p className="mt-1 leading-[1.4]"><b className="font-extrabold text-blocked">Blocked.</b> {explainProblems(LIMIT.problems).reasons.join(" ")}</p>
-        <p className="mt-1 leading-[1.4] text-soft">Planted mistake: <s className="decoration-blocked">{LIMIT.wrong}</s></p>
+      <div className="mt-5 card-blocked px-5 py-4">
+        <p className="font-mono text-small leading-[1.5]">{LIMIT.note}</p>
+        <p className="mt-2 text-small"><b className="font-bold text-blocked">Blocked.</b> {explainProblems(LIMIT.problems).reasons.join(" ")}</p>
+        <p className="mt-2 text-small text-soft">Planted mistake: <s className="decoration-blocked">{LIMIT.wrong}</s></p>
       </div>
-      <figcaption className="pt-2.5 pr-4 pb-1 pl-9 text-soft">Two lines from an invented note</figcaption>
+      <figcaption className="mt-4 px-1 text-small text-soft">Two lines from an invented note</figcaption>
     </figure>
   )
 }
+
+/** From the left and the top of the title page. They stay in the empty strips above and below everything. */
+const DOTS = [
+  [7, "2.2rem"], [22, "1.2rem"], [31, "2.1rem"], [46, "1.6rem"], [63, "2rem"], [78, "1.1rem"], [91, "2rem"],
+  [5, "calc(100% - 2.4rem)"], [17, "calc(100% - 1.3rem)"], [36, "calc(100% - 2.8rem)"], [44, "calc(100% - 1.5rem)"],
+  [69, "calc(100% - 1.8rem)"], [83, "calc(100% - 2.7rem)"], [95, "calc(100% - 1.4rem)"],
+]
+
+const Dots = () => (
+  <div aria-hidden className="print:hidden">
+    {DOTS.map(([left, top], i) => <span key={i} className="dot" style={{ left: `${left}%`, top, "--turn": i } as React.CSSProperties} />)}
+  </div>
+)

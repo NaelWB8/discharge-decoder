@@ -3,7 +3,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Licence: public/OFL.txt */
+/* Licences: public/OFL.txt for Geist, public/FUNNEL-OFL.txt for Funnel. */
 @font-face {
   font-family: "Geist";
   font-weight: 100 900;
@@ -16,110 +16,122 @@
   font-display: swap;
   src: url("./assets/geist-mono.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Funnel Display";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/funnel-display.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Funnel Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/funnel-sans.woff2") format("woff2");
+}
+/* Only the digits, from Geist. Funnel has no slashed zero, so in a dose its 0 looks like an O. */
+@font-face {
+  font-family: "Digits";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/geist.woff2") format("woff2");
+  unicode-range: U+30-39;
+}
 
 /* Every value here comes from DESIGN.md. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+
+  /* The colours. */
   --ink: #10231b;
-  --soft: #3f5249;
-  --page: #fbfcf8;
+  --light: #fbfcf8;
+  --deep: #0c1b15;
+  --glow: #2b6a4f;
   --note: #c9e9d6;
-  --paper: #fbfcf8;
+  --note-edge: #8fc2a6;
+  --card-top: #f4faf6;
+  --card-end: #e3f2e9;
+  --card-flat: #ecf6f0;
+  --card-edge: #f9fdfa;
   --action: #ffb930;
-  --action-hover: #ffc95c;
-  --focus: #1c4a94;
   --marker: #ffe27a;
   --blocked: #a3271c;
   --blocked-bg: #fcebe8;
-  --line: #b5cdbf;
   --join: #4c7d66;
-  --linked: #eef7f1;
 
-  /* Names shadcn/ui parts expect. */
-  --background: var(--page);
-  --foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --muted: var(--note);
-  --muted-foreground: var(--soft);
-  --destructive: var(--blocked);
-  --border: var(--line);
-  --input: var(--soft);
-  --ring: var(--focus);
+  /* These change on a light card. "on-light" sets the other values, so a card never inherits the page's. */
+  --background: var(--ink);
+  --foreground: var(--light);
+  --soft: var(--note);
+  --line: #35594a;
+  --track: #26392f;
+  --control: #8fc4a9;
+  --field: var(--deep);
+  --pill: #183227;
+  --pill-text: var(--light);
+  --picked: var(--card-flat);
+  --picked-text: var(--ink);
+  --band: rgb(255 255 255 / 0.18);
+  --shade: rgb(0 0 0 / 0.55);
+  --under-action: rgb(255 185 48 / 0.6);
 
-  /* Page edge, then the note, the margin and the plain version, about 4:1:6. */
+  /* These change inside a soft green or pink box. "funnel" sets the other values. */
+  --body: "Geist", system-ui, sans-serif;
+  --head: var(--body);
+  --head-weight: 650;
+
+  /* The page edge that every section lines up with. */
   --side: max(clamp(1.25rem, 4vw, 4rem), 50vw - 44rem);
-  --wide: calc(100% - 2 * var(--side));
-  /* How far a panel reaches past the text inside it, so its text still lines up with the page edge. */
-  --out: min(1.75rem, var(--side) - 0.5rem);
-  --wide-px: (100vw - 2 * var(--side));
-  --shorthand: min(18vw, 7rem);
-  --title: min(var(--wide-px) * 0.216, 36svh);
-  /* The same columns, for something already inside the page edge. */
-  --inner: 36% max(8rem, 9%) minmax(0, 1fr);
-  --copy: calc(var(--side) + var(--wide) * 0.36) max(8rem, var(--wide) * 0.09) minmax(0, 1fr);
-}
-
-@variant split {
-  :root {
-    --shorthand: min(7.3vw, 7rem);
-    /* 31.5rem is everything above and below the title, and its two lines are 1.76 times its size. */
-    --title: min(var(--wide-px) * 0.216, max(6rem, (100svh - 31.5rem) / 1.76));
-  }
 }
 
 @theme inline {
-  --font-sans: "Geist", system-ui, sans-serif;
+  --font-sans: var(--body);
   --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
 
+  --color-light: var(--light);
   --color-soft: var(--soft);
   --color-note: var(--note);
-  --color-paper: var(--paper);
   --color-marker: var(--marker);
   --color-action: var(--action);
-  --color-action-hover: var(--action-hover);
-  --color-linked: var(--linked);
   --color-join: var(--join);
+  --color-control: var(--control);
+  --color-field: var(--field);
+  --color-picked: var(--picked);
   --color-blocked: var(--blocked);
   --color-blocked-bg: var(--blocked-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-border: var(--line);
 
   /* Nothing may be smaller than 18px, so the smaller sizes don't exist. */
   --text-xs: initial;
   --text-sm: initial;
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.55;
+  --text-small: 1.125rem;
+  --text-small--line-height: 1.5;
+  --text-base: 1.25rem;
+  --text-base--line-height: 1.5;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.4;
-  --text-plain: clamp(1.5rem, 1.9vw, 1.75rem);
-  --text-plain--line-height: 1.3;
-  --text-section: clamp(2rem, 3.4vw, 3rem);
-  --text-section--line-height: 1.05;
+  --text-lg--line-height: 1.5;
+  --text-intro: clamp(1.25rem, 1.17rem + 0.35vw, 1.4375rem);
+  --text-intro--line-height: 1.5;
+  --text-section: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+  --text-section--line-height: 1.1;
   --text-section--letter-spacing: -0.03em;
-  --text-section--font-weight: 500;
-  --text-headline: min(14vw, clamp(2.5rem, 3.7vw, 4.5rem));
-  --text-headline--line-height: 1.05;
-  --text-headline--letter-spacing: -0.03em;
-
-  /* The title page. Limited by both sides of the screen, so both words always fit. */
-  --text-title: var(--title);
-  --text-title--line-height: 0.88;
-  --text-title--letter-spacing: -0.045em;
-  --text-title--font-weight: 500;
-
-  /* The largest words after the title page. Tied to the width so that a word never breaks. */
-  --text-shorthand: var(--shorthand);
-  --text-shorthand--line-height: 1;
+  --text-section--font-weight: 650;
+  --text-title: clamp(2.6rem, 1.45rem + 5.1vw, 5.25rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 650;
+  --text-figure: clamp(4.5rem, 2.9rem + 6.8vw, 7rem);
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.04em;
+  --text-figure--font-weight: 650;
+  --text-shorthand: clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem);
+  --text-shorthand--line-height: 1.1;
   --text-shorthand--letter-spacing: -0.03em;
+  --text-shorthand--font-weight: 600;
+
+  /* The longest line of running text: about 65 characters in an intro, 75 in the body. */
+  --container-copy: 46rem;
 
   --radius-md: 0px;
   --radius-panel: 1.75rem;
@@ -134,54 +146,170 @@
   }
   body {
     @apply bg-background font-sans text-base text-foreground;
-    /* A capital I with bars and a slashed zero. Without them Geist's 0 and O look alike, which matters in a dose. */
+    /* A capital I with bars and a slashed zero. Without them Geist's 0 and O look alike, which matters in a dose.
+       Never use the "font" shorthand: it switches these off. */
     font-feature-settings: "ss05", "ss09";
     overflow-wrap: break-word;
   }
   html {
+    background: var(--ink);
     /* Room for the bar that stays at the top, for links and for keyboard focus. */
     scroll-padding-top: 4.5rem;
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
   }
+  /* Two bands, because no single colour shows on dark green, on a light card and on a marigold button. */
   :focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid var(--light);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+}
+
+/* Space above and below every section: 64px on phones, 104px on wide screens. */
+@utility py-section {
+  padding-block: clamp(4rem, 2.96rem + 4.42vw, 6.5rem);
+}
+
+@utility pb-section {
+  padding-bottom: clamp(4rem, 2.96rem + 4.42vw, 6.5rem);
+}
+
+/* The one marigold phrase in a section. Only ever on dark green. */
+@utility key-phrase {
+  font-style: normal;
+  color: var(--action);
+}
+
+/* One soft light in a section. It fades to nothing inside its own box, so no edge ever shows. "--at" is that box. */
+@utility glow {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--at, 0);
+    pointer-events: none;
+    /* Never brighter than 75%, or small marigold text on it would drop below 4.5:1. */
+    background: radial-gradient(
+      closest-side,
+      rgb(from var(--glow) r g b / 0.75),
+      rgb(from var(--glow) r g b / 0.6) 25%,
+      rgb(from var(--glow) r g b / 0.36) 50%,
+      rgb(from var(--glow) r g b / 0.14) 75%,
+      rgb(from var(--glow) r g b / 0)
+    );
+  }
+}
+
+/* Cards. A card sets the text colour, the controls and the fonts for everything inside it, so put one of these on
+   every light surface instead of a background colour. */
+@utility on-light {
+  color-scheme: light;
+  --background: var(--card-flat);
+  --foreground: var(--ink);
+  --soft: #3f5249;
+  --line: #b5cdbf;
+  --control: var(--join);
+  --field: var(--card-edge);
+  --pill: var(--card-edge);
+  --pill-text: var(--ink);
+  --picked: var(--ink);
+  --picked-text: var(--light);
+  --band: rgb(201 233 214 / 0.75);
+  --shade: rgb(16 35 27 / 0.35);
+  --under-action: rgb(255 185 48 / 0.8);
+  color: var(--foreground);
+}
+@utility funnel {
+  --body: "Digits", "Funnel Sans", "Geist", system-ui, sans-serif;
+  --head: "Digits", "Funnel Display", "Geist", system-ui, sans-serif;
+  --head-weight: 600;
+  font-family: var(--body);
+  line-height: 1.55;
+}
+/* Soft green: plain-language results and forms. */
+@utility card {
+  @apply on-light funnel;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, var(--card-top), var(--card-end));
+  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.75);
+}
+/* Mint: the note's own words. It keeps the font around it, and the note itself is always "font-mono". */
+@utility card-note {
+  @apply on-light;
+  border: 1px solid var(--note-edge);
+  border-radius: var(--radius-box);
+  background: var(--note);
+}
+/* Pink: blocked sentences and mistakes. */
+@utility card-blocked {
+  @apply on-light funnel;
+  border-radius: var(--radius-box);
+  background: var(--blocked-bg);
+}
+/* Dark, with a thin edge: steps and explanations. The solid fill keeps the glow away from the words. */
+@utility card-outline {
+  border: 1px solid var(--join);
+  border-radius: var(--radius-panel);
+  background: var(--deep);
+}
+
+/* A card's heading, and the plain-language sentence. */
+@utility card-title {
+  font-family: var(--head);
+  font-size: clamp(1.375rem, 1.25rem + 0.47vw, 1.625rem);
+  font-weight: var(--head-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+@utility sentence {
+  font-family: var(--head);
+  font-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.6875rem);
+  font-weight: var(--head-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+/* A small name above something, such as "Original note". */
+@utility label {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+/* A line of the demo: the note, code's verdict and the plain version. Stacked on small screens. */
+@utility line-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  @variant split {
+    grid-template-columns: 36% 8rem minmax(0, 1fr);
+  }
+}
+/* Looking at one line makes the others a little quieter. Never on touch, where a tapped line would stay picked. */
+@utility quiet-others {
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-line] {
+      transition: opacity 200ms;
+    }
+  }
+  @media (hover: hover) {
+    &:has([data-line]:hover) [data-line]:not(:hover) {
+      opacity: 0.85;
+    }
+  }
+  &:has([data-line] :focus-visible) [data-line]:not(:has(:focus-visible)) {
+    opacity: 0.85;
   }
 }
 
 @utility px-side {
   padding-inline: var(--side);
-}
-
-/* A rounded panel that reaches a little past its text on both sides. */
-@utility panel {
-  margin-inline: calc(var(--side) - var(--out));
-  padding-inline: var(--out);
-}
-
-/* A round-ended bar down the left of some text. */
-@utility bar-left {
-  position: relative;
-  padding-left: calc(var(--bar, 4px) + 1rem);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--bar, 4px);
-    border-radius: 99px;
-    background: var(--bar-color, var(--ink));
-  }
-}
-
-/* The three columns every section lines up with. */
-@utility copy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  @variant split {
-    grid-template-columns: var(--copy);
-  }
 }
 
 /* Source highlights and dates worked out by code. Yellow is used for nothing else, and is always bold or underlined. */
@@ -239,41 +367,9 @@
 @utility picked-word {
   border-radius: 0.25em;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--light);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-}
-
-/* Joins the shorthand to its meaning. A dark stretch runs down it once. The line itself never goes away. */
-@utility join {
-  display: block;
-  position: relative;
-  overflow: clip; /* "hidden" would make this the scroller that view() follows */
-  width: 4px;
-  border-radius: 99px;
-  height: 1.75rem;
-  margin: -0.5rem 0 0 0.25rem;
-  background: var(--join);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--ink);
-    transform: translateY(-101%);
-    @media (prefers-reduced-motion: no-preference) {
-      animation: join 600ms calc(500ms + var(--turn) * 350ms) ease-in-out both;
-      @supports (animation-timeline: view()) {
-        animation: join ease-in-out both;
-        animation-timeline: view();
-        animation-range: cover calc(30% + var(--turn) * 9%) cover calc(52% + var(--turn) * 9%);
-      }
-    }
-  }
-}
-@keyframes join {
-  to {
-    transform: translateY(101%);
-  }
 }
 
 /* Motion. One rule for all of it: shapes and lines move, words don't. */
@@ -296,29 +392,6 @@
   }
 }
 
-/* The join between a line and its sentence darkens from the note towards the plain side. */
-@utility run {
-  clip-path: inset(-8px 100% -8px 0);
-  @media (prefers-reduced-motion: no-preference) {
-    transition: clip-path 300ms var(--ease-sweep);
-  }
-}
-@utility run-lit {
-  clip-path: inset(-8px 0 -8px 0);
-}
-
-/* The same join, drawn once when a sentence is checked. In the demo each line waits for the one above it. */
-@utility draw {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: draw 450ms var(--wait, 0ms) var(--ease-sweep) both;
-  }
-}
-/* The red bar that stops a line. It comes down after every line has been drawn. */
-@utility land {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: draw-down 250ms var(--land, 450ms) var(--ease-sweep) both;
-  }
-}
 @keyframes draw {
   from {
     clip-path: inset(0 100% 0 0);
@@ -373,41 +446,137 @@
   }
 }
 
-/* Buttons fill from the left, like the columns. */
-@utility fill-hover {
-  background-image: linear-gradient(var(--ink), var(--ink));
-  background-repeat: no-repeat;
-  background-size: 0% 100%;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: background-size 300ms var(--ease-sweep), color 200ms, background-color 150ms, scale 100ms;
-  }
-  @media (hover: hover) {
-    &:hover:not([data-disabled]) {
-      background-size: 100% 100%;
-      color: var(--paper);
-    }
-  }
+/* The bar that stays at the top. A soft edge in the page's own colour, so no line shows when a glow or a card slides under it. */
+@utility top-strip {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--background);
+  box-shadow: 0 0.5rem 0.75rem var(--background);
 }
 
-/* Every button. Its label stays where it is. Only the arrow slides, and pressing makes the whole button a little smaller. */
+/* Buttons. The effect is built once here and used through components/ui. It isn't "shine", which belongs to the live steps.
+   The label never moves by itself: a band of light passes behind it, and pressing makes the whole button smaller. */
 @utility pill {
   border-radius: 999px;
   cursor: pointer;
+}
+@utility lift {
+  --halo: 0 0 #0000;
+  --drop: 12px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* cuts the band off at the edge, but not the focus ring */
+  border: 1px solid var(--edge);
+  background: var(--face);
+  color: var(--label);
+  box-shadow: var(--halo), var(--gloss), 0 var(--drop) 24px -12px var(--under);
+  &:focus-visible {
+    --halo: 0 0 0 3px var(--ink);
+  }
+  &[data-disabled] {
+    --gloss: 0 0 #0000;
+    --under: transparent;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    transition: scale 380ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* The focus ring is part of the shadow, and it has to be there at once. */
+    &:focus-visible {
+      transition-property: scale;
+    }
     &:active:not([data-disabled]) {
-      scale: 0.97;
+      scale: 0.965;
+      transition-duration: 120ms, 240ms;
+    }
+  }
+  @media (hover: hover) {
+    &:hover:not([data-disabled]) {
+      --drop: 16px;
     }
   }
 }
-/* The sample note that was just picked. Never on a button with a dose in its label. */
-@utility pop {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: pop 260ms ease-out;
+@utility lift-main {
+  --label: var(--ink);
+  --edge: color-mix(in srgb, var(--action) 70%, #fff);
+  --face: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--action) 78%, #fff) 0%,
+    var(--action) 55%,
+    color-mix(in srgb, var(--action) 88%, #000) 100%
+  );
+  --gloss: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 6px rgb(0 0 0 / 0.12);
+  --under: var(--under-action);
+  --light-band: rgb(255 255 255 / 0.75);
+  &[data-disabled] {
+    --face: var(--action);
   }
 }
-@keyframes pop {
-  45% {
-    scale: 1.05;
+@utility lift-plain {
+  --label: var(--pill-text);
+  --edge: var(--control);
+  --face: var(--pill);
+  --gloss: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --under: var(--shade);
+  --light-band: var(--band);
+  &[data-disabled] {
+    border-style: dashed;
+    --label: var(--soft);
+  }
+}
+/* One of several choices. The picked one is filled, and "tick" adds a tick. */
+@utility lift-choice {
+  &[aria-pressed="true"],
+  &[aria-current="step"] {
+    --label: var(--picked-text);
+    --face: var(--picked);
+    --edge: var(--picked);
+  }
+}
+@utility tick {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0.5rem;
+    width: 0.8rem;
+    opacity: 0;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M1.5 7.5L5.5 11.5L12.5 3'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+  }
+  &[aria-pressed="true"]::after {
+    opacity: 1;
+  }
+}
+/* The band of light: once for each hover, behind the label. */
+@utility glint {
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 -60%;
+    width: 45%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, var(--light-band), transparent);
+    transform: skewX(-18deg);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover:not([data-disabled])::before {
+      animation: glint 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+}
+@keyframes glint {
+  from {
+    opacity: 0;
+    transform: translateX(0) skewX(-18deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(380%) skewX(-18deg);
   }
 }
 @utility arrow {
@@ -448,7 +617,7 @@
     inset: auto 0 0;
     height: 6px;
     border-radius: 6px 6px 0 0;
-    background: var(--ink);
+    background: var(--foreground);
     transform: scaleY(0);
     transform-origin: bottom;
     @media (prefers-reduced-motion: no-preference) {
@@ -461,140 +630,74 @@
   }
 }
 
-/* Tied to the scroll position, so nothing plays by itself. Browsers without support show the finished state. */
-@utility band-edge {
-  display: none;
+/* The title page. The example leans a little on wide screens, and a few dots drift around the words, never behind them. */
+@utility lean {
+  @media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+    rotate: 3deg;
+  }
 }
-@supports (animation-timeline: view()) {
+@utility dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--note);
+  opacity: 0.45;
   @media (prefers-reduced-motion: no-preference) {
-    .rail {
-      animation: rail linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-    .band-edge {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      position: absolute;
-      inset: -1px 0 auto;
-      height: 3.5rem;
-      view-timeline: --band;
-      pointer-events: none;
-      & span {
-        background: var(--paper);
-        &:not(:last-child) {
-          margin-right: -1px;
-        }
-        transform-origin: top;
-        animation: lift linear both;
-        animation-timeline: --band;
-        animation-range: cover calc(5% + var(--turn) * 2%) cover calc(30% + var(--turn) * 2%);
-      }
-    }
+    animation: drift 16s calc(var(--turn) * -2.7s) ease-in-out infinite alternate;
   }
 }
-@keyframes rail {
+@keyframes drift {
   from {
-    clip-path: inset(0 -3px 100% -3px);
+    transform: translate(-7px, 5px);
   }
   to {
-    clip-path: inset(0 -3px 0 -3px);
-  }
-}
-@keyframes lift {
-  to {
-    transform: scaleY(0);
+    transform: translate(7px, -5px);
   }
 }
 
-/* The title page is held in place, so the demo covers it. On short screens it scrolls away, so none of it is cut off. */
-@utility intro {
-  @media (min-height: 47rem) or ((min-width: 22rem) and (min-height: 42rem)) {
-    position: sticky;
-    top: 0;
-  }
-}
-/* Plays once when the page opens. The title is underneath from the start. */
-@utility title-column {
-  background: var(--ink);
-  transform: scaleX(0);
-  @media (prefers-reduced-motion: no-preference) {
-    animation: open 700ms calc(150ms + var(--turn) * 45ms) var(--ease-sweep) backwards;
-  }
-}
-@keyframes open {
-  from {
-    transform: scaleX(1.03);
-    transform-origin: right;
-  }
-  to {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-}
-@utility rise-edge {
-  display: none;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and ((min-height: 47rem) or ((min-width: 22rem) and (min-height: 42rem))) {
-    .rise-edge {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      position: absolute;
-      inset: auto 0 calc(100% - 1px);
-      height: 20svh;
-      pointer-events: none;
-      & span {
-        background: var(--paper);
-        clip-path: inset(100% 0 0 round 1.5rem 1.5rem 0 0);
-        animation: rise linear both;
-        animation-timeline: scroll(root);
-        animation-range: calc(var(--turn) * 3svh) calc(35svh + var(--turn) * 5svh);
-        &:not(:last-child) {
-          margin-right: -1px;
-        }
-      }
-    }
-  }
-}
-@keyframes rise {
-  to {
-    clip-path: inset(0 0 0 round 1.5rem 1.5rem 0 0);
-  }
-}
-
-/* The guide puts this ring around the part it describes. On phones a blocked line is one box, so the ring goes around all of it. */
+/* The guide puts this ring around the part it describes. It is marigold with a dark band inside it, so it shows on a light
+   card too and can't be taken for keyboard focus. On phones a blocked line is one box, so the ring goes around all of it. */
 [data-guiding="notes"] [data-guide="notes"],
-[data-guiding="decode"] [data-guide="decode"],
+[data-guiding="decode"] [data-guide="decode"]:not(:focus-visible),
 [data-guiding="steps"] [data-guide="steps"],
 [data-guiding="ask"] [data-guide="ask"] {
-  outline: 4px solid var(--focus);
+  outline: 4px solid var(--action);
   outline-offset: 6px;
+}
+[data-guiding="decode"] [data-guide="decode"]:not(:focus-visible) {
+  --halo: 0 0 0 6px var(--ink);
 }
 [data-guiding="problem"] [data-guide-panel]:not(.invisible) {
   @variant split {
-    outline: 4px solid var(--focus);
-    outline-offset: 3px;
+    outline: 4px solid var(--action);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--ink);
   }
 }
 [data-guiding="problem"] [data-guide="problem"]:not(:has(.invisible)) {
   @variant max-split {
-    outline: 4px solid var(--focus);
-    outline-offset: 1px;
+    outline: 4px solid var(--action);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--ink);
   }
 }
 
-/* A printed page keeps its red bars and highlights, and shows every line even if they were still appearing. */
+/* Paper is white, so a printed page uses the light card's colours and leaves out the glow, the shadows and the soft green. */
 @media print {
   @page {
     margin: 14mm;
   }
   :root {
+    @apply on-light;
+    --background: #fff;
+    --action: var(--ink); /* marigold words would vanish on white */
     --side: 1.75rem;
     print-color-adjust: exact;
   }
   html {
-    font-size: 88.9%; /* 18px becomes 12 points */
+    font-size: 80%; /* 20px becomes 12 points */
+    background: none;
   }
   *,
   *::before,
@@ -602,7 +705,19 @@
     animation: none !important;
     transition: none !important;
   }
-  .copy .invisible {
+  .glow::before {
+    content: none;
+  }
+  [data-guiding] * {
+    box-shadow: none !important;
+  }
+  .card,
+  .card-outline {
+    background: none;
+    border-color: var(--line);
+    box-shadow: none;
+  }
+  [data-line] .invisible {
     visibility: visible;
   }
   body {

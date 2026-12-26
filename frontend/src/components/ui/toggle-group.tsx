@@ -17,7 +17,8 @@ function ToggleGroupItem({ className, ...props }: TogglePrimitive.Props) {
     <TogglePrimitive
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex min-h-12 items-center pill border-2 border-primary bg-paper px-5 py-2 text-base font-semibold text-primary fill-hover aria-pressed:bg-primary aria-pressed:text-primary-foreground",
+        // Room for the tick is always there, so picking one moves nothing.
+        "relative inline-flex min-h-12 items-center pill lift lift-plain lift-choice tick px-6 py-2 text-left text-[1.125rem] leading-[1.4] font-semibold split:px-7",
         className
       )}
       {...props}

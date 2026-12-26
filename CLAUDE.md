@@ -26,26 +26,28 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 
 ## UI stack
-- Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. `design/sample.html` is the sample for the earlier look, kept for the record.
+- Vite, React, TypeScript and Tailwind in `frontend/`. Look and rules: `DESIGN.md`. `design/sample.html` is the sample for an earlier look, kept for the record.
 - Base: shadcn/ui on Base UI, only button, switch, toggle group and sheet, restyled (`checkbox.tsx` is no longer used). Add a part only when a screen needs it.
 - No other UI libraries except NumberFlow, for the passed and blocked counts only. Never use it for doses or dates, because rolling digits would briefly show wrong ones. All motion and all the marks are CSS and hand-written SVG. Don't add `motion`, GSAP or a smooth-scroll library.
-- Text sizes under 18px are removed from the theme. `cn()` drops `text-plain` or `text-headline` when a text colour is passed with it, so don't merge those.
+- Text sizes under 18px are removed from the theme. `cn()` can drop one of the project's own text sizes when a text colour is passed with it, so inside `components/ui` write sizes as `text-[1.125rem]`.
+- The page is dark green. Every light surface uses `card`, `card-note` or `card-blocked` from `index.css`, which set the colours, the controls and the fonts for everything inside. Never give something a light background on its own, or its text keeps the page's light colour.
+- Never use the CSS `font` shorthand or name a font in a component. The shorthand switches off the slashed zero in doses, and the card picks the font.
 - Develop: run `app.py`, then `npm run dev` in `frontend/`. Before committing: `npm test`, `npm run lint` and `npm run build`. `frontend/dist` is committed so judges need only Python.
 - `app.py` serves the build at `/` and `/demo`, and the old page (`index.html`) at `/classic`. The old page also takes over if the build is missing.
 - `src/lib/evidence.ts` turns the checker's messages into plain words and finds them in the note. Update it if messages or key words in `checker.py` change; unknown ones are shown as written.
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
-- `components/check-result.tsx` shows the result for "Try to fool the checker". Buttons use the `pill` and `arrow` styles in `index.css`; their states are listed in `DESIGN.md`.
+- `components/check-result.tsx` shows the result for "Try to fool the checker". Buttons use the `pill`, `lift`, `glint` and `arrow` styles in `index.css`; their states are listed in `DESIGN.md`. `glint` is for buttons and `shine` is for the live steps: keep them apart.
 - Two pages and no router: `main.tsx` picks `App.tsx` (home) or `LiveDemo.tsx` (`/demo`) by address, and `app.py` sends the same file for both. Only the live demo asks Gemini anything. Its address takes `?guide=1` and `?note=own`, never what was typed.
 - `LiveDemo.tsx` holds everything the four steps share: the choice, the last run, and which step is open. The steps are `choose.tsx` (with `own-note.tsx`), `live-steps.tsx`, `result.tsx` (with `demo.tsx`) and `timeline.tsx`. A run counts only while its choice matches what is picked now. "Decode this note" always asks Gemini afresh.
 - `guide.tsx` is the pop-up guide. A card names its target by `data-guide`, and `index.css` draws the ring from `data-guiding`. Add both for a new card.
 - `toAsk()` in `entries.ts` makes the "To ask about" list. It holds the note's own words and what `timeline.py` says is missing, never the AI's sentence.
 - Print rules are at the end of `index.css`. Add `print:hidden` to anything that only makes sense on screen.
 - Motion rules are in `DESIGN.md`: shapes move, words don't.
-- `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with, and `panel` is a rounded panel whose text keeps to it. Radii are `rounded-panel` and `rounded-box`.
+- `components/mark.tsx` is code's verdict for a line, in one word. It is red when blocked, so use it only on a light card. `line-grid` in `index.css` is the note, margin and plain language grid. Every section uses `px-side` and `py-section`, and at most one `glow`. Radii are `rounded-panel` and `rounded-box`.
 - `components/live-steps.tsx` draws the five steps. The `shine` in `index.css` plays once, when a step is done.
 - `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
-- `src/lib/examples.ts` holds the opening phrase, the decoded line on the title page, the two lines in the live demo panel (`test_app.py` runs the checker on the one marked "Passed") and the planted mistakes. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
+- `src/lib/examples.ts` holds the opening phrase, the decoded line on the title page, the two lines beside the live demo buttons (`test_app.py` runs the checker on the one marked "Passed") and the planted mistakes. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers. The README uses the same ones, so keep the study details in both, and never suggest those studies tested this app.
 - `src/lib/calendar.ts` makes the Google Calendar links. They are plain links: no sign-in, no Google library, and nothing is sent until someone follows one. Every event starts with "Demo note", because the notes are invented.
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.

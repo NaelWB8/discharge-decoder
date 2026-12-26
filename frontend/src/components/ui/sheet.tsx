@@ -14,14 +14,14 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
     <SheetPrimitive.Portal>
       <SheetPrimitive.Backdrop
         data-slot="sheet-overlay"
-        className="fixed inset-0 z-50 bg-foreground/25 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+        className="fixed inset-0 z-50 bg-(--deep)/75 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
       />
       <SheetPrimitive.Popup
         ref={popup}
         initialFocus={popup}
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto overscroll-contain rounded-t-panel border-t-2 border-foreground bg-paper px-5 pt-5 pb-8 text-base uncover outline-none split:inset-y-3 split:right-3 split:left-auto split:max-h-none split:w-[min(36rem,60vw)] split:rounded-panel split:border-2 split:px-8 split:pt-7",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto overscroll-contain rounded-t-panel border-t border-control bg-background px-5 pt-5 pb-8 text-base uncover outline-none split:inset-y-3 split:right-3 split:left-auto split:max-h-none split:w-[min(36rem,60vw)] split:rounded-panel split:border split:px-7 split:pt-7",
           className
         )}
         {...props}

@@ -7,7 +7,7 @@ import type { Entry } from "@/lib/entries"
 
 function GoogleLink({ href, children }: { href: string; children: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain" })}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
       <Arrow />
@@ -33,14 +33,14 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
   if (!reminder) return null
   if ("why" in reminder) {
     const why = noReminder(reminder.why)
-    return why && <p className="mt-2 text-soft">{why}</p>
+    return why && <p className="mt-2 text-small text-soft">{why}</p>
   }
 
   const slots = Array.from({ length: reminder.times }, (_, n) => times[n] ?? "")
   const filled = slots.every(Boolean) && Boolean(first)
   const repeated = new Set(slots.filter(Boolean)).size < slots.filter(Boolean).length
   const ready = filled && !repeated ? [...slots].sort() : null
-  const field = "mt-1 block min-h-12 max-w-full border-2 rounded-full border-foreground bg-paper px-5 text-lg"
+  const field = "mt-1.5 block min-h-12 max-w-full rounded-full border-2 border-control bg-field px-5 text-small font-normal tabular-nums"
 
   return (
     <div className="mt-4">
@@ -49,23 +49,23 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className={buttonVariants({ variant: "plain" })}
+        className={buttonVariants({ variant: open ? "plain" : "default" })}
       >
         {open ? "Close calendar reminders" : "Add reminders to Google Calendar"}
         <span className="sr-only"> for {entry.name}</span>
       </button>
-      <div id={id} hidden={!open} className="mt-4 bar-left max-w-[62ch]">
+      <div id={id} hidden={!open} className="mt-6 max-w-[38rem] border-t border-(--note-edge) pt-5">
         <p>
           The note doesn't give clock times. Choose {reminder.times === 1 ? "one that fits" : `${reminder.times} that fit`} the
           instruction above, or ask your pharmacist.
         </p>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-4">
-          <label className="font-semibold">
+          <label className="text-small font-semibold">
             First day
             <input type="date" value={first} onChange={(e) => setFirst(e.target.value)} className={field} />
           </label>
           {slots.map((time, n) => (
-            <label key={n} className="font-semibold">
+            <label key={n} className="text-small font-semibold">
               {reminder.times === 1 ? "Time each day" : `Time ${n + 1}`}
               <input
                 type="time"
@@ -76,8 +76,8 @@ export function AddMedicine({ entry, discharged }: { entry: Entry; discharged: s
             </label>
           ))}
         </div>
-        {discharged && <p className="mt-2 text-soft">The first day starts as the discharge date in the note. Change it if yours is different.</p>}
-        <p className="mt-2 text-soft">
+        {discharged && <p className="mt-3 text-small text-soft">The first day starts as the discharge date in the note. Change it if yours is different.</p>}
+        <p className="mt-2 text-small text-soft">
           {reminder.days
             ? `Each reminder repeats for ${reminder.days} ${reminder.days === 1 ? "day" : "days"}, as the note says.`
             : "The note gives no end date, so each reminder repeats every day until you delete it. Ask your doctor or pharmacist when to stop."}

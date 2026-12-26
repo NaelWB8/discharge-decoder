@@ -7,8 +7,9 @@ import { getExample, type Example } from "@/lib/api"
 import { explainProblems } from "@/lib/evidence"
 
 /**
- * Shape: one line followed through four steps, joined by arrows. The line, both sentences and the verdict come from
- * how_it_works.py, which runs the real checker each time. Nothing here is sent to the AI.
+ * Shape: one line followed through four cards, joined by arrows. The one that decides has a marigold edge.
+ * The line, both sentences and the verdict come from how_it_works.py, which runs the real checker each time.
+ * Nothing here is sent to the AI.
  */
 export function HowItWorks() {
   const [pick, setPick] = useState(0)
@@ -32,35 +33,35 @@ export function HowItWorks() {
   }, [pick, tries])
 
   return (
-    <section id="how" className="scroll-mt-0 border-t-2 border-foreground px-side py-14 split:py-20">
+    <section id="how" className="glow px-side py-section [--at:4%_-8%_10%_38%] max-[72rem]:[--at:30%_-50%_20%_10%]">
       <h2 className="text-section text-balance">How it works</h2>
-      <p className="mt-3 max-w-[62ch] text-lg text-pretty">
+      <p className="mt-5 max-w-copy text-intro text-pretty text-soft">
         Follow one line from the note to the verdict. Python code makes the verdict, not the AI.
       </p>
 
       {example && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <ToggleGroup aria-label="Sentence to follow" value={[String(pick)]} onValueChange={([n]) => n && setPick(Number(n))}>
             {example.labels.map((label, n) => (
               <ToggleGroupItem key={label} value={String(n)}>{label}</ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <p className="text-soft">Both sentences were prepared for this example. Nothing here is sent to Gemini.</p>
+          <p className="max-w-[30rem] text-small text-pretty text-soft">Both sentences were prepared for this example. Nothing here is sent to Gemini.</p>
         </div>
       )}
       {error && (
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-box bg-blocked-bg px-5 py-4">
-          <p role="alert" className="text-lg font-bold text-blocked">{error}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 card-blocked px-6 py-5">
+          <p role="alert" className="font-bold text-blocked">{error}</p>
           <Button variant="plain" onClick={() => setTries(tries + 1)}>Try again</Button>
         </div>
       )}
       {example && !error && <Steps example={example} />}
 
-      <div className="mt-8 max-w-[80ch] space-y-2">
-        <p className="font-semibold">
+      <div className="mt-10 max-w-copy space-y-3 text-pretty">
+        <p>
           If a sentence is blocked, Gemini gets one second try. It is used only if it passes the same check.
         </p>
-        <p>"Passed" means the numbers and words matched. It doesn't mean the sentence is safe to follow.</p>
+        <p className="text-small text-soft">"Passed" means the numbers and words matched. It doesn't mean the sentence is safe to follow.</p>
       </div>
     </section>
   )
@@ -76,25 +77,24 @@ function Steps({ example: { line, sentence, planted, problems } }: { example: Ex
         {passed ? "Passed. This doesn't mean the sentence is safe to follow." : `Blocked. ${reasons.join(" ")}`}
       </p>
       {/* The key draws the arrows again for each sentence. The words are there from the start. */}
-      <ol key={sentence} className="mt-8 grid grid-cols-1 min-[72rem]:grid-cols-4 min-[72rem]:gap-x-3">
-        <Step label="The note" turn={0} className="bg-note">
-          <p className="font-mono leading-[1.6]">{line}</p>
+      <ol key={sentence} className="mt-8 grid grid-cols-1 min-[72rem]:grid-cols-4 min-[72rem]:gap-x-10">
+        <Step label="The note" turn={0} className="card-outline">
+          <p className="font-mono text-small leading-[1.6]">{line}</p>
         </Step>
 
-        <Step label="Gemini rewrites it" turn={1} className="border-2 border-foreground">
-          {planted && <p className="text-soft">Planted mistake, not written by the AI:</p>}
-          <p className="text-lg font-medium text-pretty">
-            {passed ? sentence : (
-              <s className="decoration-blocked"><Marked text={sentence} find={inSentence} className="font-bold text-blocked" /></s>
-            )}
+        <Step label="Gemini rewrites it" turn={1} className="card-outline">
+          {planted && <p className="text-small text-soft">Planted mistake, not written by the AI:</p>}
+          <p className="text-pretty">
+            {/* Red is too dark for this card, so the wrong words are bold as well as crossed out. */}
+            {passed ? sentence : <s className="decoration-soft decoration-[1.5px]"><Marked text={sentence} find={inSentence} className="font-bold" /></s>}
           </p>
-          <p className="mt-3">Gemini also points to the words in the note that its sentence came from.</p>
+          <p className="mt-3 text-small text-soft">Gemini also points to the words in the note that its sentence came from.</p>
         </Step>
 
-        <Step label="Python checks it" turn={2} className="bg-foreground text-paper">
-          <p className="text-lg font-bold">No AI in this step.</p>
-          <p className="mt-2">Code compares the sentence with the note:</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
+        <Step label="Python checks it" turn={2} className="card-outline border-2 border-action">
+          <p className="font-bold">No AI in this step.</p>
+          <p className="mt-2 text-small">Code compares the sentence with the note:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-small marker:text-soft">
             <li>numbers and units</li>
             <li>dates</li>
             <li>key words, such as "only if needed"</li>
@@ -104,16 +104,16 @@ function Steps({ example: { line, sentence, planted, problems } }: { example: Ex
 
         <Step
           label="The verdict"
-          className={passed ? "border-2 border-foreground" : "border-2 border-blocked bg-blocked-bg"}
+          className={passed ? "card" : "card-blocked rounded-panel"}
         >
-          <p className={`text-plain font-extrabold ${passed ? "" : "text-blocked"}`}>{passed ? "Passed" : "Blocked"}</p>
+          <p className={`text-[1.875rem] leading-[1.2] font-bold ${passed ? "" : "text-blocked"}`}>{passed ? "Passed" : "Blocked"}</p>
           {passed ? (
             <p className="mt-2">Code found nothing missing and nothing added.</p>
           ) : (
             <>
-              <p className="mt-2">{reasons.join(" ")}</p>
-              <p className="mt-3 font-bold">The note's own words:</p>
-              <p className="font-mono leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
+              <p className="mt-2 text-small">{reasons.join(" ")}</p>
+              <p className="mt-3 text-small font-bold">The note's own words:</p>
+              <p className="font-mono text-small leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
             </>
           )}
         </Step>
@@ -122,27 +122,24 @@ function Steps({ example: { line, sentence, planted, problems } }: { example: Ex
   )
 }
 
-/** A short label, then an arrow to the next step: across on wide screens, down on small ones. */
+/** A card, then an arrow to the next one: across in the gap on wide screens, down on small ones. */
 function Step({ label, turn, className, children }: { label: string; turn?: number; className: string; children: ReactNode }) {
   const style = { "--turn": turn } as React.CSSProperties
   return (
-    <li className="flex flex-col">
-      <div className="flex min-h-10 items-center gap-3">
-        <h3 className="text-lg font-bold min-[72rem]:whitespace-nowrap">{label}</h3>
-        {turn !== undefined && (
-          <span aria-hidden style={style} className="step-arrow mr-3 flex min-w-6 flex-1 items-center max-[71.99rem]:hidden">
-            <span className="h-0.5 flex-1 bg-foreground" />
-            <svg viewBox="0 0 10 16" fill="none" className="-ml-2.5 h-4 w-2.5 stroke-foreground" strokeWidth={2}>
-              <path d="M1.5 1.5L8.5 8L1.5 14.5" />
-            </svg>
-          </span>
-        )}
+    <li className="relative flex flex-col">
+      <div className={`flex-1 px-6 py-6 ${className}`}>
+        <h3 className="card-title mb-3">{label}</h3>
+        {children}
       </div>
-      <div className={`flex-1 rounded-panel px-5 py-5 ${className}`}>{children}</div>
       {turn !== undefined && (
-        <svg aria-hidden style={style} viewBox="0 0 16 36" fill="none" className="step-arrow-down mt-2 ml-5 h-9 w-4 stroke-foreground min-[72rem]:hidden" strokeWidth={2}>
-          <path d="M8 0V34M1.5 27.5L8 34.5L14.5 27.5" />
-        </svg>
+        <>
+          <svg aria-hidden style={style} viewBox="0 0 28 16" fill="none" className="step-arrow absolute top-7 -right-[2.125rem] h-4 w-7 stroke-foreground max-[71.99rem]:hidden" strokeWidth={2}>
+            <path d="M0 8H26M19.5 1.5L26 8L19.5 14.5" />
+          </svg>
+          <svg aria-hidden style={style} viewBox="0 0 16 36" fill="none" className="step-arrow-down my-2 ml-7 h-9 w-4 stroke-foreground min-[72rem]:hidden" strokeWidth={2}>
+            <path d="M8 0V34M1.5 27.5L8 34.5L14.5 27.5" />
+          </svg>
+        </>
       )}
     </li>
   )

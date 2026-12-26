@@ -33,15 +33,15 @@ export function OwnNote({ text, onWrite, refused, box, button }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-6 split:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-      <div id="own-warning" className="bar-left max-w-[66ch] space-y-2 self-start text-lg text-pretty">
-        <p><strong>Use a made-up note.</strong> Don't enter real patient details.</p>
-        <p>The text is sent to <strong>Google Gemini</strong>, and people at Google may read it. This app doesn't save it.</p>
+    <div className="space-y-5">
+      <div id="own-warning" className="card-outline border-2 border-action px-6 py-5 text-pretty split:px-8 split:py-6">
+        <p className="card-title"><strong className="font-[inherit]">Use a made-up note.</strong> Don't enter real patient details.</p>
+        <p className="mt-2">The text is sent to <strong>Google Gemini</strong>, and people at Google may read it. This app doesn't save it.</p>
         <p>This is not medical advice.</p>
       </div>
 
-      <div>
-        <label htmlFor="own-note" className="block text-lg font-bold">Your made-up note</label>
+      <div className="card p-5 split:p-8">
+        <label htmlFor="own-note" className="card-title block">Your made-up note</label>
         <textarea
           id="own-note"
           ref={box}
@@ -56,18 +56,18 @@ export function OwnNote({ text, onWrite, refused, box, button }: Props) {
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          className={`mt-2 block w-full resize-y rounded-box border-2 bg-note px-5 py-3 font-mono leading-[1.6] split:py-4 ${refused || over ? "border-blocked" : "border-foreground"}`}
+          className={`mt-3 block w-full resize-y rounded-box border-2 bg-field px-5 py-3 font-mono text-small leading-[1.6] split:py-4 ${refused || over ? "border-blocked" : "border-control"}`}
         />
-        <p id="own-hint" className="mt-1.5 flex flex-wrap justify-between gap-x-6 text-soft">
+        <p id="own-hint" className="mt-2 flex flex-wrap justify-between gap-x-6 text-small text-soft">
           <span>In English, one instruction on each line</span>
           <span className={`whitespace-nowrap ${over ? "font-bold text-blocked" : ""}`}>
             {text.length.toLocaleString("en-GB")} of {LIMIT.toLocaleString("en-GB")}
             <span className="sr-only"> characters used</span>
           </span>
         </p>
-        {refused && <p id="own-refused" className="mt-2 text-lg font-bold text-blocked">{refused}</p>}
+        {refused && <p id="own-refused" className="mt-3 font-bold text-blocked">{refused}</p>}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {button}
           <Button variant="plain" onClick={() => write(EXAMPLE, "The box now holds a made-up example.")}>Fill in an example</Button>
           <Button

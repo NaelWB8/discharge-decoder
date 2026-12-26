@@ -177,20 +177,20 @@ export default function LiveDemo() {
 
   return (
     <div data-guiding={ringed}>
-      <aside aria-label="Notice" className="bg-foreground px-side py-2.5 text-paper print:bg-transparent print:px-0 print:text-foreground">
+      <aside aria-label="Notice" className="bg-(--deep) px-side py-2.5 text-center text-small max-split:text-left print:bg-transparent print:px-0 print:text-left">
         Reading demo with invented notes. Not medical advice.
       </aside>
-      <nav aria-label="Page" className="sticky top-0 z-20 flex flex-wrap items-center gap-x-6 border-b-2 border-foreground bg-paper px-side print:hidden">
-        <p className="mr-auto text-lg font-bold">Live demo</p>
+      <nav aria-label="Page" className="top-strip flex flex-wrap items-center gap-x-6 px-side text-small print:hidden">
+        <p className="mr-auto text-[1.375rem] font-bold tracking-[-0.01em]">Live demo</p>
         <button type="button" ref={guideButton} aria-expanded={card !== null} onClick={() => (card === null ? setCard(CARDS.findIndex((c) => c.step === step)) : closeGuide())} className="bar-link cursor-pointer font-semibold">
           Guide
         </button>
         <a href="/" className="bar-link font-semibold"><span className="max-split:sr-only">Back to&nbsp;</span><span className="split:lowercase">Home</span></a>
       </nav>
 
-      <main className={card === null ? "pb-16" : "pb-[22rem] print:pb-0"}>
+      <main className={`glow [--at:0_-20%_auto_50%] before:h-[44rem] ${card === null ? "pb-section" : "pb-[22rem]"} print:pb-0`}>
         <Steps at={step} reached={reached} onGo={go} />
-        <h1 ref={title} tabIndex={-1} className="px-side pt-5 text-section text-balance outline-none split:pt-8 print:px-0">
+        <h1 ref={title} tabIndex={-1} className="px-side pt-8 text-section text-balance outline-none split:pt-12 print:px-0 print:pt-4">
           {step === 2 && run?.reading ? <Title key={run.n} reading={run.reading} still={run.seen} /> : STEPS[step]}
         </h1>
 
@@ -209,11 +209,11 @@ export default function LiveDemo() {
 
         {step === 1 && run && (
           <div className="px-side">
-            <p role="status" className="mt-3 text-lg font-semibold text-pretty">
+            <p role="status" className="mt-5 max-w-copy text-intro text-pretty">
               {run.reading && !run.old ? `Finished. ${isEmpty(run.reading) ? "Gemini found no instructions in this text." : summary(run.reading)}` : say(run.progress)}
             </p>
-            {busy && <p className="mt-1 max-w-[62ch] text-soft">This can take over a minute when Gemini is busy. The app tries up to three models.</p>}
-            <div className="mt-4 mb-7 flex flex-wrap gap-3">
+            {busy && <p className="mt-2 max-w-copy text-small text-soft">This can take over a minute when Gemini is busy. The app tries up to three models.</p>}
+            <div className="mt-6 mb-10 flex flex-wrap gap-3">
               {busy && <Button key="main" variant="plain" onClick={stop}>Stop</Button>}
               {run.reading && <Button key="main" onClick={() => go(2)}>{run.old ? "See the last answer" : "See the result"}<Arrow /></Button>}
               {!busy && !run.reading && (
@@ -247,7 +247,7 @@ export default function LiveDemo() {
 /** Where you are. Wide screens can go back to any step that has been reached. Phones use the buttons on each step. */
 function Steps({ at, reached, onGo }: { at: number; reached: number; onGo: (step: number) => void }) {
   return (
-    <nav aria-label="Steps of the demo" className="px-side pt-4 print:hidden split:pt-5">
+    <nav aria-label="Steps of the demo" className="px-side pt-4 print:hidden split:pt-6">
       <ol className="grid grid-cols-4 gap-2.5 max-split:hidden">
         {STEPS.map((name, i) => (
           <li key={name}>
@@ -257,7 +257,7 @@ function Steps({ at, reached, onGo }: { at: number; reached: number; onGo: (step
               disabled={i > reached}
               focusableWhenDisabled
               onClick={() => onGo(i)}
-              className={`w-full ${i === at ? "bg-foreground text-paper" : i > reached ? "border-dashed border-join" : "bg-note"}`}
+              className="w-full lift-choice"
             >
               {name}
             </Button>
@@ -265,9 +265,9 @@ function Steps({ at, reached, onGo }: { at: number; reached: number; onGo: (step
         ))}
       </ol>
       <div className="split:hidden">
-        <p className="font-semibold text-soft">Step {at + 1} of {STEPS.length}</p>
+        <p className="text-small font-semibold text-soft">Step {at + 1} of {STEPS.length}</p>
         <div aria-hidden className="mt-2 grid grid-cols-4 gap-1.5">
-          {STEPS.map((name, i) => <span key={name} className={`h-2 rounded-full ${i <= at ? "bg-foreground" : "bg-note"}`} />)}
+          {STEPS.map((name, i) => <span key={name} className={`h-2 rounded-full ${i <= at ? "bg-foreground" : "bg-join"}`} />)}
         </div>
       </div>
     </nav>

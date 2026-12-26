@@ -57,11 +57,11 @@ export function Guide({ card, step, reached, problems, onTurn, onClose }: Props)
       tabIndex={-1}
       role="dialog"
       aria-label="Guide"
-      className={`fixed inset-x-0 bottom-0 z-30 max-h-[60svh] overflow-y-auto rounded-t-panel bg-foreground px-5 pt-4 pb-5 text-paper outline-none [--ring:var(--paper)] print:hidden split:bottom-6 split:w-[29rem] split:rounded-panel split:px-7 split:pt-5 split:pb-6 ${target === "problem" ? "split:right-auto split:left-6" : "split:right-6 split:left-auto"}`}
+      className={`fixed inset-x-0 bottom-0 z-30 max-h-[60svh] overflow-y-auto rounded-t-panel border-t border-control bg-(--deep) px-5 pt-4 pb-5 shadow-2xl shadow-black/70 outline-none print:hidden split:bottom-6 split:w-[29rem] split:rounded-panel split:border split:px-7 split:pt-6 split:pb-7 ${target === "problem" ? "split:right-auto split:left-6" : "split:right-6 split:left-auto"}`}
     >
       <div aria-live="polite">
-        <p className="text-note">Guide, {card + 1} of {CARDS.length}</p>
-        <h2 className="mt-0.5 text-2xl leading-[1.3] font-bold">{title}</h2>
+        <p className="text-small text-soft">Guide, {card + 1} of {CARDS.length}</p>
+        <h2 className="card-title mt-0.5">{title}</h2>
         <p className="mt-1.5 text-pretty">{text}</p>
         {later && <p className="mt-1.5 font-semibold text-pretty">{later}</p>}
       </div>
@@ -70,7 +70,6 @@ export function Guide({ card, step, reached, problems, onTurn, onClose }: Props)
         {card > 0 && (
           <Button
             variant="plain"
-            className="border-paper"
             onClick={() => {
               if (card === 1) popup.current?.focus() // this button is about to go
               onTurn(card - 1)
@@ -79,7 +78,7 @@ export function Guide({ card, step, reached, problems, onTurn, onClose }: Props)
             Back
           </Button>
         )}
-        {!last && <Button variant="text" className="ml-auto text-paper" onClick={onClose}>Skip guide</Button>}
+        {!last && <Button variant="text" className="ml-auto" onClick={onClose}>Skip guide</Button>}
       </div>
     </section>
   )

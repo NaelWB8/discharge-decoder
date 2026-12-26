@@ -170,5 +170,5 @@ Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadc
 
 ## Credits
 
-- The typefaces are Geist and Geist Mono, under the [SIL Open Font License](frontend/public/OFL.txt). The older page at `/classic` uses Public Sans, under the [same licence](OFL.txt).
+- The typefaces are Geist and Geist Mono, under the [SIL Open Font License](frontend/public/OFL.txt), and Funnel Display and Funnel Sans, under the [same licence](frontend/public/FUNNEL-OFL.txt). The older page at `/classic` uses Public Sans, also under the [same licence](OFL.txt).
 - Licences for the bundled libraries are in [`LICENSES.txt`](frontend/dist/LICENSES.txt). The one for code adapted from shadcn/ui is in [`UI-LICENSES.txt`](frontend/public/UI-LICENSES.txt).

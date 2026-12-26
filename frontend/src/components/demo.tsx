@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 
 import { DetailsSheet } from "@/components/details-sheet"
 import { Linked } from "@/components/linked"
@@ -18,11 +18,7 @@ type Props = {
   problemsOnly?: boolean
 }
 
-/** The first line is drawn as the columns open, and each one after it starts a little later. */
-const FIRST_MS = 300
-const NEXT_MS = 80
-
-/** The note on the left, plain language on the right, and code's mark for each line in the margin between them. */
+/** One light card: the note on the left, plain language on the right, and code's verdict for each line between them. */
 export function Demo({ note, reading, shown = Infinity, problemsOnly = false }: Props) {
   const [linked, setLinked] = useState<string | null>(null)
   const [selected, setSelected] = useState<Entry | null>(null)
@@ -39,62 +35,53 @@ export function Demo({ note, reading, shown = Infinity, problemsOnly = false }: 
   const unlink = (key: string) => setLinked((now) => (now === key ? null : now))
 
   return (
-    <div className="pb-4 split:pb-6">
-      {groups.map((group, g) => (
-        <section key={group.title} aria-labelledby={`group-${g}`}>
-          {/* The note is one unbroken sheet, so our own headings go on the plain side. */}
-          <div className="copy print:break-after-avoid">
-            <div className={`${NOTE} pt-5 text-soft max-split:hidden ${g === 0 ? "split:rounded-t-panel" : ""}`}>{g === 0 && "Original note"}</div>
-            <div className="max-split:hidden" />
-            <h2
-              id={`group-${g}`}
-              className={`border-t-2 border-foreground px-side py-3 text-2xl leading-[1.3] font-bold split:mr-(--side) split:ml-8 split:px-0 split:pb-2 ${g === 0 ? "split:border-t-0" : ""} ${group.help ? "text-blocked" : ""}`}
-            >
-              {group.title}
-            </h2>
-          </div>
+    <div className="px-side print:px-0">
+      <div className="card quiet-others px-4 py-6 split:px-8 split:py-9 print:border-0 print:p-0">
+        {groups.map((group, g) => (
+          <section key={group.title} aria-labelledby={`group-${g}`} className={g ? "mt-10 split:mt-12" : ""}>
+            <div className="line-grid items-end print:break-after-avoid">
+              <p className="label max-split:hidden">{g === 0 && "Original note"}</p>
+              <h2 id={`group-${g}`} className={`card-title max-split:px-1 split:col-start-3 split:pl-2 ${group.help ? "text-blocked" : ""}`}>{group.title}</h2>
+            </div>
 
-          {group.entries.map((entry, i) => (
-            <Line
-              key={entry.key}
-              id={`line-${entry.key}`}
-              first={entry.key === problem}
-              entry={entry}
-              veiled={order.indexOf(entry.key) >= shown}
-              // A line that appears by itself is drawn at once.
-              draw={shown !== Infinity ? { wait: 0, land: 450 } : { wait: FIRST_MS + order.indexOf(entry.key) * NEXT_MS, land: FIRST_MS + order.length * NEXT_MS + 400 }}
-              lit={lit === entry.key}
-              // One follow-up: say what it's missing right there.
-              missing={group.entries.length === 1 && i === 0 ? group.missing : []}
-              onLink={() => setLinked(entry.key)}
-              onUnlink={() => unlink(entry.key)}
-              onSelect={() => {
-                setSelected(entry)
-                setOpen(true)
-              }}
-            />
-          ))}
-          {group.entries.length !== 1 && group.missing.length > 0 && (
-            <Row note={null} plain={<Missing items={group.missing} />} />
-          )}
-        </section>
-      ))}
+            {group.entries.map((entry, i) => (
+              <Line
+                key={entry.key}
+                id={`line-${entry.key}`}
+                first={entry.key === problem}
+                entry={entry}
+                veiled={order.indexOf(entry.key) >= shown}
+                lit={lit === entry.key}
+                // One follow-up: say what it's missing right there.
+                missing={group.entries.length === 1 && i === 0 ? group.missing : []}
+                onLink={() => setLinked(entry.key)}
+                onUnlink={() => unlink(entry.key)}
+                onSelect={() => {
+                  setSelected(entry)
+                  setOpen(true)
+                }}
+              />
+            ))}
+            {group.entries.length !== 1 && group.missing.length > 0 && (
+              <div className="line-grid"><div className="max-split:px-1 split:col-start-3 split:pl-2"><Missing items={group.missing} /></div></div>
+            )}
+          </section>
+        ))}
 
-        <div className="copy">
-          <div className={`${NOTE} py-4 split:rounded-b-panel split:py-6`}>{!problemsOnly && <NoteLines lines={demo.rest} />}</div>
-          <div className="max-split:hidden" />
-          <div className="max-split:order-first max-split:border-t-2 max-split:border-foreground max-split:px-side max-split:py-3 split:mr-(--side) split:ml-8 split:pt-6">
-            <div className="split:border-t-2 split:border-foreground split:pt-3">
-              <h2 className="text-2xl leading-[1.3] font-bold">{problemsOnly ? "Hidden" : "The rest of the note"}</h2>
-              <p className="mt-1 max-w-[58ch] text-soft text-pretty">
+        <section className="mt-10 split:mt-12">
+          <div className="line-grid items-start gap-y-3">
+            {problemsOnly ? <div className="max-split:hidden" /> : <div className="card-note px-5 py-4 max-split:order-last"><NoteLines lines={demo.rest} /></div>}
+            <div className="max-split:px-1 split:col-start-3 split:pl-2">
+              <h2 className="card-title">{problemsOnly ? "Hidden" : "The rest of the note"}</h2>
+              <p className="mt-1 max-w-[36rem] text-small text-pretty text-soft">
                 {problemsOnly
                   ? `${passed} ${passed === 1 ? "line" : "lines"} that passed, and the rest of the note. Choose "All lines" to see everything.`
                   : "The AI explains medicines, follow-ups and warning signs. It doesn't explain these lines."}
               </p>
             </div>
           </div>
-        </div>
-
+        </section>
+      </div>
 
       <DetailsSheet entry={selected} model={reading.model} open={open} onClose={() => setOpen(false)} />
     </div>
@@ -105,32 +92,15 @@ const problems = (groups: Group[]) =>
   groups.map((g) => ({ ...g, entries: g.entries.filter((e) => e.status !== "passed"), missing: [] })).filter((g) => g.entries.length)
 
 export const NoteLines = ({ lines }: { lines: string[] }) =>
-  lines.map((line, i) => <p key={i} className="font-mono leading-[1.6] text-soft">{line}</p>)
+  lines.map((line, i) => <p key={i} className="font-mono text-small leading-[1.6] text-soft">{line}</p>)
 
-/** Behind the note's words: one panel per line on phones, one unbroken sheet on wide screens. */
-const NOTE = "panel bg-note max-split:rounded-box split:mr-0 split:pr-8"
-
-type RowProps = { note: ReactNode; mark?: ReactNode; plain: ReactNode; tone?: string; veiled?: boolean; guide?: boolean }
-
-function Row({ note, mark, plain, tone = "", veiled = false, guide }: RowProps) {
-  return (
-    <div className="copy">
-      <div className={`${NOTE} py-4 empty:max-split:hidden split:py-6`}>{note}</div>
-      {/* The key starts the drawing when the verdict appears, not before. */}
-      {mark ? <div key={String(veiled)} className={veiled ? "invisible" : "contents"}>{mark}</div> : <div className="max-split:hidden" />}
-      <div data-guide-panel={guide || undefined} className={`px-side py-4 split:panel split:my-2 split:ml-0 split:rounded-panel split:py-5 split:pl-8 ${tone} ${veiled ? "invisible" : ""}`}>{plain}</div>
-    </div>
-  )
-}
-
-const Missing = ({ items }: { items: string[] }) => items.map((m) => <p key={m} className="mt-2 max-w-[58ch] text-soft">{m}</p>)
+const Missing = ({ items }: { items: string[] }) => items.map((m) => <p key={m} className="mt-2 max-w-[36rem] text-small text-soft">{m}</p>)
 
 type LineProps = {
   id: string
   first: boolean
   entry: Entry
   veiled: boolean
-  draw: { wait: number; land: number }
   lit: boolean
   missing: string[]
   onLink: () => void
@@ -138,18 +108,19 @@ type LineProps = {
   onSelect: () => void
 }
 
-function Line({ id, first, entry, veiled, draw, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
+function Line({ id, first, entry, veiled, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
   const passed = entry.status === "passed"
   const why = explainProblems(entry.problems)
   const words = passed && entry.plain ? linkWords(entry.source, entry.plain, entry.name) : null
   // One pair of words picked out inside the line. It goes when the line is left.
   const [picked, setPicked] = useState<number | null>(null)
   const word = lit ? picked : null
-  const tone = passed ? (lit ? "bg-linked" : "") : "bg-blocked-bg"
+  const hidden = veiled ? "invisible" : ""
 
   return (
     // Hover is for a mouse. A tap on either side links the two as well, and the button does it for the keyboard.
     <div
+      data-line
       onPointerEnter={(e) => e.pointerType === "mouse" && onLink()}
       onPointerLeave={(e) => {
         if (e.pointerType !== "mouse") return
@@ -159,99 +130,97 @@ function Line({ id, first, entry, veiled, draw, lit, missing, onLink, onUnlink, 
       onClick={onLink}
       data-linked={lit || undefined}
       data-guide={first ? "problem" : undefined}
-      // On small screens the tint covers the status word too, and the bar runs down the edge.
-      className={`print:break-inside-avoid ${passed ? "" : `max-split:mx-2 max-split:my-3 max-split:overflow-clip max-split:rounded-panel max-split:pt-2 ${veiled ? "max-split:border-transparent" : "max-split:border-blocked max-split:bg-blocked-bg"} ${entry.status === "blocked" ? "max-split:border-l-[12px]" : ""}`}`}
+      className="line-grid mt-7 rounded-box split:mt-4 print:break-inside-avoid"
     >
-      <Row
-        tone={tone}
-        veiled={veiled}
-        guide={first}
-        mark={<Mark status={entry.status} joined={Boolean(entry.source)} lit={lit} draw={draw} />}
-        note={
-          entry.source && (
-            <p className="font-mono leading-[1.6]">
-              <span className={lit && word === null ? "mark-line" : ""}>
-                {words ? (
-                  <Linked pieces={words.note} picked={word} onPick={setPicked} side="note" />
-                ) : (
-                  <Marked text={entry.source} find={veiled ? [] : why.inNote} className={lit ? "mark-key" : "mark"} />
-                )}
+      {entry.source ? (
+        <div className={`card-note px-5 py-4 ${lit ? "border-join" : ""}`}>
+          <p className="font-mono text-small leading-[1.6]">
+            <span className={lit && word === null ? "mark-line" : ""}>
+              {words ? (
+                <Linked pieces={words.note} picked={word} onPick={setPicked} side="note" />
+              ) : (
+                <Marked text={entry.source} find={veiled ? [] : why.inNote} className={lit ? "mark-key" : "mark"} />
+              )}
+            </span>
+          </p>
+        </div>
+      ) : (
+        <div className="max-split:hidden" />
+      )}
+
+      <Mark status={entry.status} className={`max-split:mt-3 max-split:px-1 split:self-center split:text-center ${hidden}`} />
+
+      <div
+        data-guide-panel={first || undefined}
+        className={`grid grid-cols-1 content-center gap-x-6 min-[72rem]:grid-cols-[minmax(0,1fr)_auto] ${passed ? "max-split:px-1 split:py-3 split:pl-2" : "card-blocked px-5 py-4 max-split:mt-2 split:px-6 split:py-5"} ${hidden}`}
+      >
+        {/* The sentence opens the panel too. "Details" does the same for the keyboard, so the text stays plain text. */}
+        <div id={id} onClick={onSelect} className="cursor-pointer">
+          {passed ? (
+            <p className="sentence max-w-[38rem]">
+              {entry.planted && <span className="block text-small font-normal tracking-normal">Planted mistake, not written by the AI:</span>}
+              {words && (
+                <Linked
+                  pieces={words.plain}
+                  picked={word}
+                  onPick={(link) => {
+                    setPicked(link)
+                    if (link !== null) onLink()
+                  }}
+                  side="plain"
+                />
+              )}
+            </p>
+          ) : (
+            <>
+              <p className="font-bold">
+                {entry.status === "skipped" && "The AI wrote nothing for this line. "}
+                {/* The planted label stays with the wrong sentence, so it can't be read as describing these words. */}
+                {entry.source ? "The note's own words:" : `${noSource(entry)} Check the original note.`}
+              </p>
+              <p className="mt-1 max-w-[38rem] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-describedby={id}
+          onFocus={onLink}
+          onBlur={onUnlink}
+          onClick={onSelect}
+          className={`flex min-h-11 cursor-pointer items-center justify-self-start rounded-md text-small font-semibold underline underline-offset-4 hover:decoration-[3px] max-[72rem]:order-last max-[72rem]:mt-1 min-[72rem]:min-h-9 min-[72rem]:self-start print:hidden ${lit ? "decoration-[3px]" : ""}`}
+        >
+          Details
+        </button>
+
+        <div className="min-[72rem]:col-span-2">
+          {passed && !entry.source && <p className="mt-2 max-w-[36rem]">{noSource(entry)}</p>}
+          {entry.date && (
+            <p className="mt-2">
+              <span className="mark tabular-nums">{formatDay(entry.date)}</span>
+              <span className="mt-1.5 block max-w-[36rem] text-small text-soft">
+                Counted by code from the discharge date. Confirm the day with your clinic.
               </span>
             </p>
-          )
-        }
-        plain={
-          <div className="grid grid-cols-1 gap-x-6 min-[72rem]:grid-cols-[minmax(0,1fr)_auto]">
-            {/* The sentence opens the panel too. "Details" does the same for the keyboard, so the text stays plain text. */}
-            <div id={id} onClick={onSelect} className="cursor-pointer">
-              {passed ? (
-                <p className="max-w-[36ch] text-plain font-medium text-pretty">
-                  {entry.planted && <span className="block text-base">Planted mistake, not written by the AI:</span>}
-                  {words && (
-                    <Linked
-                      pieces={words.plain}
-                      picked={word}
-                      onPick={(link) => {
-                        setPicked(link)
-                        if (link !== null) onLink()
-                      }}
-                      side="plain"
-                    />
-                  )}
-                </p>
-              ) : (
-                <>
-                  <p className="font-bold">
-                    {entry.status === "skipped" && "The AI wrote nothing for this line. "}
-                    {/* The planted label stays with the wrong sentence, so it can't be read as describing these words. */}
-                    {entry.source ? "The note's own words:" : `${noSource(entry)} Check the original note.`}
-                  </p>
-                  <p className="mt-1 max-w-[46ch] font-mono text-[1.375rem] leading-[1.45]">{entry.source}</p>
-                </>
-              )}
-            </div>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-describedby={id}
-              onFocus={onLink}
-              onBlur={onUnlink}
-              onClick={onSelect}
-              className={`flex min-h-11 cursor-pointer print:hidden items-center justify-self-start font-semibold underline underline-offset-4 outline-offset-4 hover:decoration-[3px] max-[72rem]:order-last max-[72rem]:mt-1 min-[72rem]:min-h-9 min-[72rem]:self-start ${lit ? "decoration-[3px]" : ""}`}
-            >
-              Details
-            </button>
-
-            <div className="min-[72rem]:col-span-2">
-              {passed && <Mark key={String(veiled)} status="passed" joined={Boolean(entry.source)} lit={lit} draw={draw} inline />}
-              {passed && !entry.source && <p className="mt-2 max-w-[58ch]">{noSource(entry)}</p>}
-            {entry.date && (
-              <p className="mt-2">
-                <span className="mark font-bold">{formatDay(entry.date)}</span>
-                <span className="mt-1 block max-w-[58ch] text-soft">
-                  Counted by code from the discharge date. Confirm the day with your clinic.
-                </span>
+          )}
+          {entry.timing === "unclear" && (
+            <p className="mt-2 max-w-[36rem] text-small text-soft">
+              Check the timing in the original note. The app can't turn it into one date.
+            </p>
+          )}
+          {entry.status === "blocked" && (
+            <>
+              <p className="mt-2 max-w-[36rem]">{why.reasons.join(" ")}</p>
+              <p className="mt-2 max-w-[36rem] text-small text-soft">
+                {entry.planted ? "Planted mistake, not written by the AI: " : "The AI wrote: "}
+                <s className="decoration-blocked">{entry.plain}</s>
               </p>
-            )}
-            {entry.timing === "unclear" && (
-              <p className="mt-2 max-w-[58ch] text-soft">
-                Check the timing in the original note. The app can't turn it into one date.
-              </p>
-            )}
-            {entry.status === "blocked" && (
-              <>
-                <p className="mt-2 max-w-[58ch]">{why.reasons.join(" ")}</p>
-                <p className="mt-2 max-w-[58ch] text-soft">
-                  {entry.planted ? "Planted mistake, not written by the AI: " : "The AI wrote: "}
-                  <s className="decoration-blocked">{entry.plain}</s>
-                </p>
-              </>
-            )}
-            <Missing items={missing} />
-            </div>
-          </div>
-        }
-      />
+            </>
+          )}
+          <Missing items={missing} />
+        </div>
+      </div>
     </div>
   )
 }
