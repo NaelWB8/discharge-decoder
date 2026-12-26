@@ -85,6 +85,17 @@ def read_note(note_id, fresh=False, plant=False):
     }
 
 
+def why_it_failed(error):
+    """What the page says when there is no answer. Waiting only helps when the AI is busy."""
+    if isinstance(error, ModuleNotFoundError):
+        return "A Python package is missing. Follow the install steps in the README, then start app.py again."
+    if isinstance(error, ValueError) and "api key" in str(error).lower():
+        return "There is no Gemini key. Add GEMINI_API_KEY to the .env file, then start app.py again."
+    if getattr(error, "code", None) in (400, 401, 403):
+        return "Gemini refused the request. Check the key in the .env file, then start app.py again."
+    return "The AI did not answer. Wait a minute, then try again."
+
+
 def built_file(url_path):
     """The built file for this address, or None.
 
@@ -116,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply_json(200, read_note(note_id, "fresh" in query, "plant" in query))
             except Exception as e:
                 print("Reading failed:", type(e).__name__, e)
-                self.reply_json(502, {"error": "The AI did not answer. Wait a minute, then try again."})
+                self.reply_json(502, {"error": why_it_failed(e)})
         elif url.path == "/api/try":
             pick = parse(query.get("pick", ["0,0,0,0"])[0])
             if pick is None:

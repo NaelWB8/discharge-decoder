@@ -72,8 +72,10 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - A blocked or skipped line shows the note's own words on the plain side too, in monospace.
 
 ## Waiting and errors
-- While waiting, show the real note and still, empty bars, and say the bars don't show how many sentences there will be.
-  No shimmer, progress bar or percentage, because nothing is measured. Bars appear only after 250ms.
+- While waiting, show the real note, and say in words that the plain version will appear beside it and there is nothing to
+  type. No empty bars: they looked like boxes to type in. No shimmer, progress bar or percentage, because nothing is
+  measured. The words appear only after 250ms.
+- If the key is missing or refused, or a package isn't installed, the error says so. Waiting wouldn't help.
 - Old counts are hidden while waiting. An error replaces them, says what is still on screen, and offers "Try again".
 
 ## Colour

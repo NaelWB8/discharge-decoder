@@ -15,8 +15,6 @@ type Props = {
   ref?: Ref<HTMLDivElement>
 }
 
-const SECTIONS = ["Now", "Follow-up", "Get help if"]
-
 /** What is happening: waiting, failed, or how many sentences passed. One strip above the note. */
 export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
   const n = !error && last ? count(last) : null
@@ -33,7 +31,7 @@ export function Status({ last, loading, error, hasNote, onRetry, ref }: Props) {
       <p role="status" className={waiting ? "py-2 text-lg font-bold" : "sr-only"}>
         {error ||
           (waiting
-            ? "Reading the note. This can take up to a minute when the AI is busy."
+            ? "Reading the note. This can take over a minute when the AI is busy."
             : last && summary(last))}
       </p>
 
@@ -82,21 +80,12 @@ export function Waiting({ failed }: { failed: boolean }) {
       </p>
     )
   }
+  // Words only. Empty bars here looked like boxes to type in.
   return (
-    <>
-      <p className="max-w-[58ch] text-soft">
-        Until then, the note is shown as written. The empty bars are placeholders. They don't show how many sentences
-        there will be.
-      </p>
-      <ul aria-hidden className="placeholder mt-5 space-y-4">
-        {SECTIONS.map((s) => (
-          <li key={s}>
-            <span className="font-bold text-soft">{s}</span>
-            <span className="mt-1.5 block h-8 max-w-[32rem] bg-linked" />
-          </li>
-        ))}
-      </ul>
-    </>
+    <div className="placeholder max-w-[44ch]">
+      <p className="text-plain font-semibold">The plain version will appear here.</p>
+      <p className="mt-2 text-soft">Gemini is still reading the note. You don't need to type anything.</p>
+    </div>
   )
 }
 
