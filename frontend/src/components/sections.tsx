@@ -252,7 +252,6 @@ export function Footer() {
     <footer className="border-t-2 border-foreground px-side py-10">
       <p>Made for ForgeHacks December 2026. Plain language by Google Gemini.</p>
       <p className="mt-2 max-w-[65ch] text-soft">
-        The idea of letting code supply the figures comes from <a className={LINK} href="https://devpost.com/software/prakira">Prakira</a>.
         Built with React and shadcn/ui, and set in <a className={LINK} href="/OFL.txt">Geist</a>.{" "}
         <a className={LINK} href="/LICENSES.txt">Library licences</a> and{" "}
         <a className={LINK} href="/UI-LICENSES.txt">interface code licence</a>.
