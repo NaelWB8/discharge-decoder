@@ -32,7 +32,7 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
   scrolling. It leans 3 degrees. On smaller screens it comes after the button and is straight.
 - The words on the card are fixed in `examples.ts` and never come from the AI. The blocked line shows the note's own words, and
   the wrong sentence is labelled as planted and struck through.
-- A few small dots drift slowly in the empty strips above and below the words, never behind them.
+- A few small dots drift slowly in the empty strips above and below the words, never behind them or the logo.
 
 ## What is this website?
 - Comes straight after the title page, for someone who has never heard of a discharge note. It says what the note is, shows
@@ -76,7 +76,8 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
   - Limits: six outlined cards, two by two.
 
 ## Live demo page
-- The notice first, then a bar with "Live demo", "Guide" and "Back to home". It opens in the same tab.
+- The notice first, then a bar with the logo and name, "Live demo", "Guide" and "Back to home". On smaller screens the logo and
+  name have their own row, which scrolls away. It opens in the same tab.
 - Four steps: Choose a note, Decode, Result, Next steps. Wide screens show four pills: the current one is filled, reached ones
   are outlined and can be pressed, and the rest have a dashed outline. Phones show "Step 2 of 4" and a bar in four parts, and use
   the buttons on the page. The browser's Back button goes back one step.
@@ -204,6 +205,16 @@ A blocked sentence is never the largest text on its line. Wrong sentences are al
 - Cards have one soft shadow under them. The light edge does most of the work, because a shadow barely shows on dark green.
 - Only the notice and the bar at the top run from edge to edge.
 
+## Logo
+Uneven mint blocks, for the shorthand in a note, fit into one smooth marigold shape, for the plain sentence. It says that the two
+match. It doesn't say that a sentence is right, so it has no tick.
+- It stands to the left of the name in the bar of both pages, at 24px. Together they are one link to the top of the main page. On
+  the title page it is 48px, above the heading, and the button and example card must stay on the first screen of a laptop.
+- Draw it at 24px or a multiple of it, so the straight edges stay sharp. Don't tilt, stretch, animate or outline it.
+- The two colours are for dark green only. On a light surface it sits on a dark green rounded tile, as in the browser tab, and
+  in print it is one dark colour. Its marigold isn't counted as a section's marigold phrase.
+- Screen readers skip it, because the name is always written beside it or in the bar above.
+
 ## Buttons
 Main buttons are marigold with a soft gradient and a shadow under them. The others are outlined pills with a quieter version of
 the same. The effect is written once (`lift` and `glint` in `index.css`) and used through `components/ui`.
@@ -221,11 +232,16 @@ Every button does something. "Clear" is not available while the note box is empt
 
 ## Motion
 One rule for all of it: shapes and lines move, words don't. A dose or date is covered or uncovered, and never slides, fades,
-rolls or changes size. The one exception is a pressed button, which shrinks as a whole. Movement answers a click, a hover or a new
-answer. The dots on the title page are the only thing that moves by itself.
+rolls or changes size. The one exception is a pressed button, which shrinks as a whole. Movement answers a click, a hover, a new
+answer or, in one place, the scroll. The dots on the title page are the only thing that moves by itself.
 The pills, sliding arrows, tight headings and stepped title were inspired by verseatile.live. The code, colours and layout are
 this project's own.
 
+- From the title page into the first section, on the home page only: the title page stays where it is, and a plain mint shape with
+  a curved top rises over it. The first section follows with the same curve. The shape follows the scroll position, so it goes
+  backwards too. The scroll is never locked, snapped or slowed, and it adds about 40% of a screen (30% on phones, half on very large ones). On a
+  phone the title page stops only once its end has been seen. A browser without scroll-linked animation shows the shape at the
+  normal scroll speed. It is off with reduced motion and in print. This is `rise`. Don't repeat it between other sections.
 - A new result: the verdicts are all in before any is shown, and the page says so. They then appear one by one, each in the
   place already kept for it, so nothing moves. Going back to a result shows everything at once.
 - Details: the panel is uncovered from the right, or from the bottom on phones, in 0.42s.

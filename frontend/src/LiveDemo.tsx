@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Choose, OWN, type Choice } from "@/components/choose"
 import { Guide, CARDS } from "@/components/guide"
+import { Brand } from "@/components/logo"
 import { LiveSteps } from "@/components/live-steps"
 import { Result, Title } from "@/components/result"
 import { Timeline } from "@/components/timeline"
@@ -180,8 +181,11 @@ export default function LiveDemo() {
       <aside aria-label="Notice" className="bg-(--deep) px-side py-2.5 text-center text-small max-split:text-left print:bg-transparent print:px-0 print:text-left">
         Reading demo with invented notes. Not medical advice.
       </aside>
+      {/* On smaller screens the name scrolls away and only the bar stays, as on the main page. */}
+      <header className="bg-background px-side split:hidden print:hidden"><Brand href="/" /></header>
       <nav aria-label="Page" className="top-strip flex flex-wrap items-center gap-x-6 px-side text-small print:hidden">
-        <p className="mr-auto text-[1.375rem] font-bold tracking-[-0.01em]">Live demo</p>
+        <div className="max-split:hidden"><Brand href="/" /></div>
+        <p className="mr-auto text-[1.375rem] font-bold tracking-[-0.01em] split:font-medium split:text-soft">Live demo</p>
         <button type="button" ref={guideButton} aria-expanded={card !== null} onClick={() => (card === null ? setCard(CARDS.findIndex((c) => c.step === step)) : closeGuide())} className="bar-link cursor-pointer font-semibold">
           Guide
         </button>

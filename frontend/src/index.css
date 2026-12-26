@@ -656,6 +656,69 @@
   }
 }
 
+/* From the title page into the first section. The title page stops, and the first section comes up over it as usual, with a
+   mint shape ahead of it. The shape follows the scroll position, so it goes backwards too, and it holds no words.
+   "--gap" is all the scrolling this adds. "--curve" is how round the edges are. */
+@utility rise {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cover-title {
+    position: sticky;
+    top: min(var(--title-start, 0px), 100svh - var(--title-height, 100svh));
+    min-height: calc(100svh - var(--title-start, 0px));
+  }
+  .rise {
+    --gap: 40svh;
+    --curve: min(11vw, 14svh);
+    display: block;
+    position: relative;
+    height: var(--gap);
+    view-timeline: --rise;
+    pointer-events: none;
+    & > div {
+      position: absolute;
+      inset: 0 0 auto;
+      /* Longer than the gap. The rest is behind the first section until the shape has moved up. */
+      height: calc(var(--gap) + 60svh);
+      border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0;
+      background: var(--note);
+    }
+  }
+  .rise-next {
+    --curve: min(11vw, 14svh);
+    position: relative;
+    background: var(--background);
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 calc(100% - 1px);
+      height: var(--curve);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: var(--background);
+    }
+  }
+  @media (max-width: 40rem) {
+    .rise {
+      --gap: 30svh;
+    }
+  }
+  /* The shape gets ahead of the scroll, so it covers the whole title page before the first section arrives. Browsers without
+     this show it moving at the normal speed. */
+  @supports (animation-timeline: view()) {
+    .rise > div {
+      animation: rise linear both;
+      animation-timeline: --rise;
+      animation-range: cover 0% cover 45%;
+    }
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-55svh);
+  }
+}
+
 /* The guide puts this ring around the part it describes. It is marigold with a dark band inside it, so it shows on a light
    card too and can't be taken for keyboard focus. On phones a blocked line is one box, so the ring goes around all of it. */
 [data-guiding="notes"] [data-guide="notes"],

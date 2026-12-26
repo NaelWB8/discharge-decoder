@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Brand } from "@/components/logo"
 
 const LINKS = [
   ["about", "What this is"],
@@ -52,4 +53,4 @@ export function TopBar() {
 }
 
 /** No element has this id on purpose: browsers then go to the very top. */
-const NAME = <a href="#top" className="bar-link inline-flex text-[1.375rem] font-bold tracking-[-0.01em] no-underline">Discharge Decoder</a>
+const NAME = <Brand href="#top" />
