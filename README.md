@@ -86,10 +86,10 @@ The Python tests need no key:
 
 The last two measure the checker. They use invented lines, and none of this is the accuracy of the whole app, which also depends on the AI.
 
-- `test_accuracy.py`: 186 hand-written sentences, 97 wrong and 89 right.
+- `test_accuracy.py`: 186 invented sentences, 97 wrong and 89 right.
 - `test_generated.py`: 5,000 lines with exactly one thing changed in each, and the same 5,000 unchanged.
 
-The checker blocks every wrong sentence and passes every right one in both. The same people wrote the checker and these tests, so expect it to do worse on real notes.
+The checker blocks every wrong sentence and passes every right one in both. The checker and these tests were written together, so expect it to do worse on real notes.
 
 To change the page, use Node 22 or later:
 
@@ -110,7 +110,7 @@ npm run build
 
 ## Built with
 
-Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI and NumberFlow. Claude Code was used to help write the code.
+Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI and NumberFlow.
 
 ## Credits
 
