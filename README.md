@@ -43,7 +43,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 
 ## How it works
 
-![Diagram of the app: a sample note goes to Gemini, then code checks each sentence. Blocked or skipped lines get one second try. Passed, blocked and skipped lines then go to the date code and the page.](docs/architecture.png)
+![Diagram of the app: a sample or typed note goes to Gemini, then code checks each sentence. Blocked or skipped lines get one second try. Passed, blocked and skipped lines then go to the date code and the page.](docs/architecture.png)
 
 1. **Gemini reads the note** and returns medicines, follow-ups and warning signs. Each one comes with a quote from the note. ([`extract.py`](extract.py))
 2. **Code checks every sentence.** There is no AI in this step. ([`checker.py`](checker.py))

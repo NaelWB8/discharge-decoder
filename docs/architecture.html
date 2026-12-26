@@ -25,7 +25,7 @@
 <h1>How Discharge Decoder works</h1>
 <p class="lede">Gemini writes the sentences. The dark boxes are Python code, with no AI.</p>
 
-<div class="box note" style="left:40px;top:170px;width:320px;height:190px"><b>Sample note</b><span class="mono" style="font-size:18px">Amoxicillin 500 mg PO TID x 5 days.</span><span class="file">One of three invented notes</span></div>
+<div class="box note" style="left:40px;top:170px;width:320px;height:190px"><b>Typed note</b><span class="mono" style="font-size:18px">Amoxicillin 500 mg PO TID x 5 days.</span><span class="file">A sample, or one you make up</span></div>
 <div class="box" style="left:440px;top:170px;width:320px;height:190px"><b>Gemini rewrites it</b>A plain sentence for each line, with a quote from the note<span class="file">extract.py</span></div>
 <div class="box code" style="left:840px;top:170px;width:320px;height:190px"><b>Code checks it</b>Numbers, units, dates, key words and every other word<span class="file">checker.py, words.py</span></div>
 <p class="say" style="left:470px;top:414px;width:520px">Blocked or skipped: Gemini gets one second try, used only if it passes the same check (reader.py)</p>
@@ -37,7 +37,7 @@
 <div class="box code" style="left:40px;top:730px;width:540px;height:112px"><b>Code works out the dates and reminders</b><span class="file" style="margin-top:0">timeline.py, reminders.py</span></div>
 <div class="box" style="left:660px;top:730px;width:500px;height:112px"><b>The page shows every line</b><span class="file" style="margin-top:0">app.py, frontend/ (React)</span></div>
 
-<div class="box" style="left:40px;top:890px;width:1120px;height:84px;border-style:dashed;padding-top:14px"><strong>"Try to fool the checker", "Try your own text" and "How it works"</strong> call the same checker directly. Nothing typed there is sent to Gemini.</div>
+<div class="box" style="left:40px;top:890px;width:1120px;height:84px;border-style:dashed;padding-top:14px"><strong>"Try to fool the checker" and "How it works"</strong> call the same checker directly, with no AI. A note typed in <strong>"Decode your own note"</strong> is sent to Gemini, like the samples.</div>
 
 <svg viewBox="0 0 1200 1010" fill="none" stroke="#17211d" stroke-width="3">
   <defs><marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1l8 5-8 5" stroke="#17211d" stroke-width="2.2"/></marker></defs>
