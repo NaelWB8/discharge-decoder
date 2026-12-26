@@ -110,7 +110,7 @@ npm run build
 
 ## Built with
 
-Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI and NumberFlow.
+Python's standard library, Google Gemini, React, TypeScript, Tailwind CSS, shadcn/ui on Base UI and NumberFlow. Claude Code was used to help write the code and tests.
 
 ## Credits
 
