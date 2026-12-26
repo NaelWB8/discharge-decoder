@@ -13,6 +13,8 @@ export type Entry = {
   /** The note's own words, or "" when the quote isn't in the note. */
   source: string
   plain: string | null
+  /** The medicine's name, or "". */
+  name: string
   planted: boolean
   problems: string[]
   stop: boolean
@@ -51,6 +53,7 @@ export function toDemo(note: Note, reading: Reading) {
       kind,
       source,
       plain: item.plain,
+      name: item.name ?? "",
       planted: item.planted ?? false,
       problems: problems ?? [],
       stop: item.action === "stop",
@@ -76,7 +79,7 @@ export function toDemo(note: Note, reading: Reading) {
     const entries = reading.skipped.map((source, n): Entry => {
       const line = note.lines.findIndex((l, i) => tidy(l) === source && !used.has(i))
       if (line >= 0) used.add(line)
-      return { key: `skipped-${n}`, status: "skipped", kind: null, source, plain: null, planted: false,
+      return { key: `skipped-${n}`, status: "skipped", kind: null, source, plain: null, name: "", planted: false,
         problems: [], stop: false, date: null, timing: null }
     })
     // First, not last: a skipped "STOP" matters more than anything the AI did explain.

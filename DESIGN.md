@@ -46,6 +46,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
     before the line, in red.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
+  - Try to fool the checker: a form with set choices and no text box. The result underneath uses the same note, margin and
+    plain columns as the demo. A wrong sentence that gets through is struck out, and the page says it is wrong and why.
+    On small screens the result word stays at the bottom of the screen while choosing.
   - Planted mistakes: two by two. Each note line runs down into a red bar, with the wrong sentence struck through below.
   - The AI's own mistake: a dark band.
   - Dates: a calendar.
@@ -81,7 +84,11 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - While a sentence is hovered, tapped or focused, its whole source line turns yellow and is underlined. Words behind a
   block are then bold with a thicker underline, so they still stand out.
 - Yellow is never the only cue. Highlighted words are also bold or underlined.
-- Shorthand and the plain words replacing it share a thin grey-green underline. It is a quiet cue, never yellow.
+- Words that have a partner on the other side share a thin grey-green underline: solid where the words changed, such as
+  PO and "by mouth", and dotted where they are the same, such as 500 mg. It is a quiet cue, never yellow.
+- Pointing at, tapping or tabbing to one of those words picks out the pair, in place of the whole line. The note's words
+  turn yellow with a thick underline. The plain words turn white on ink. Neither changes the width, so nothing moves.
+  Pairs come from fixed lists in code. If a word could match two places, it isn't linked.
 - Never rely on colour alone. Blocked lines say "Blocked", and warning signs sit under "Get help if".
 - Text contrast is at least 4.5:1.
 

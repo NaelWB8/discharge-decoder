@@ -14,7 +14,7 @@ const KEYWORDS: Record<string, string> = {
   night: "night|bedtime",
   above: "above|over|higher than|more than",
   below: "below|under|lower than|less than",
-  daily: "(?:once )?daily|(?:[a-z]+ times? )?(?:a|per) day|every day|bid|tid|qid",
+  daily: "(?:once )?(?:daily|a day|per day)|(?:[a-z]+ times? )?(?:a|per) day|every day|bid|tid|qid",
 }
 
 /** How each unit in checker.py's UNITS can be written after a number. */
@@ -128,6 +128,63 @@ const SHORTHAND: [RegExp, RegExp][] = [
 export function matchShorthand(line: string, plain: string) {
   const pairs = SHORTHAND.filter(([short, long]) => short.test(line) && long.test(plain))
   return { inNote: pairs.map((p) => p[0]), inSentence: pairs.map((p) => p[1]) }
+}
+
+type Span = { start: number; end: number }
+
+/** The only place the words appear, or null. Two places would leave it unclear which one is meant. */
+function findOnce(text: string, pattern: RegExp): Span | null {
+  const found = [...text.matchAll(new RegExp(pattern.source, "gi"))]
+  return found.length === 1 ? { start: found[0].index, end: found[0].index + found[0][0].length } : null
+}
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/** The unit names above, plus those that are only ever written one way. */
+const ANY_UNIT = new RegExp(`(?<![\\w.])(\\d+(?:\\.\\d+)?)\\s*(${[...Object.values(UNITS), "mg", "mcg", "g", "ml"].join("|")})(?!\\w)`, "gi")
+
+function quantitiesIn(line: string) {
+  return [...line.matchAll(ANY_UNIT)].map(([, number, written]) => {
+    const unit = Object.keys(UNITS).find((u) => new RegExp(`^(?:${UNITS[u]})$`, "i").test(written))
+    return quantityPattern(`${number} ${unit ?? written.toLowerCase()}`)
+  })
+}
+
+export type LinkedPiece = { text: string; /** The same number on both sides. */ link: number | null; /** The words on the other side. */ other: string }
+
+/**
+ * Pairs up words in the note line and the plain sentence: shorthand, numbers with units, the checker's key words, and
+ * the medicine's name. Code finds the pairs from fixed lists. Anything it isn't sure of is left unpaired.
+ */
+export function linkWords(line: string, plain: string, name = "") {
+  const ways: [RegExp, RegExp][] = [
+    ...SHORTHAND,
+    ...quantitiesIn(line).map((p): [RegExp, RegExp] => [p, p]),
+    ...Object.values(KEYWORDS).map((k): [RegExp, RegExp] => [whole(k), whole(k)]),
+    ...(name ? [[whole(escape(name)), whole(escape(name))] as [RegExp, RegExp]] : []),
+  ]
+  const pairs: { note: Span; plain: Span }[] = []
+  const free = (side: "note" | "plain", s: Span) => pairs.every((p) => s.end <= p[side].start || s.start >= p[side].end)
+  for (const [inNote, inPlain] of ways) {
+    const a = findOnce(line, inNote)
+    const b = findOnce(plain, inPlain)
+    if (a && b && free("note", a) && free("plain", b)) pairs.push({ note: a, plain: b })
+  }
+  pairs.sort((a, b) => a.plain.start - b.plain.start)
+
+  const pieces = (text: string, side: "note" | "plain", otherText: string, otherSide: "note" | "plain") => {
+    const out: LinkedPiece[] = []
+    let at = 0
+    const spans = pairs.map((p, link) => ({ ...p[side], link, other: otherText.slice(p[otherSide].start, p[otherSide].end) }))
+    for (const { start, end, link, other } of spans.sort((a, b) => a.start - b.start)) {
+      if (start > at) out.push({ text: text.slice(at, start), link: null, other: "" })
+      out.push({ text: text.slice(start, end), link, other })
+      at = end
+    }
+    if (at < text.length) out.push({ text: text.slice(at), link: null, other: "" })
+    return out
+  }
+  return { note: pieces(line, "note", plain, "plain"), plain: pieces(plain, "plain", line, "note") }
 }
 
 /** Cut text into marked and unmarked pieces. Overlapping matches keep the earlier, longer one. */

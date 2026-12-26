@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react"
 
 import { DetailsSheet } from "@/components/details-sheet"
+import { Linked } from "@/components/linked"
 import { Mark } from "@/components/mark"
 import { Marked } from "@/components/marked"
 import type { Note, Reading } from "@/lib/api"
 import { noSource, toDemo, type Entry } from "@/lib/entries"
-import { explainProblems, matchShorthand } from "@/lib/evidence"
+import { explainProblems, linkWords } from "@/lib/evidence"
 import { formatDay } from "@/lib/format"
 
 type Props = {
@@ -125,14 +126,21 @@ type LineProps = {
 function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
   const passed = entry.status === "passed"
   const why = explainProblems(entry.problems)
-  const shorthand = passed && entry.plain ? matchShorthand(entry.source, entry.plain) : null
+  const words = passed && entry.plain ? linkWords(entry.source, entry.plain, entry.name) : null
+  // One pair of words picked out inside the line. It goes when the line is left.
+  const [picked, setPicked] = useState<number | null>(null)
+  const word = lit ? picked : null
   const tone = passed ? (lit ? "bg-linked" : "") : "bg-blocked-bg"
 
   return (
     // Hover is for a mouse. A tap on either side links the two as well, and the button does it for the keyboard.
     <div
       onPointerEnter={(e) => e.pointerType === "mouse" && onLink()}
-      onPointerLeave={(e) => e.pointerType === "mouse" && onUnlink()}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return
+        setPicked(null)
+        onUnlink()
+      }}
       onClick={onLink}
       data-linked={lit || undefined}
       // On small screens the tint covers the status word too, and the bar runs down the edge.
@@ -144,9 +152,9 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
         note={
           entry.source && (
             <p className="font-mono leading-[1.6]">
-              <span className={lit ? "mark-line" : ""}>
-                {shorthand ? (
-                  <Marked text={entry.source} find={shorthand.inNote} className="same" />
+              <span className={lit && word === null ? "mark-line" : ""}>
+                {words ? (
+                  <Linked pieces={words.note} picked={word} onPick={setPicked} side="note" />
                 ) : (
                   <Marked text={entry.source} find={why.inNote} className={lit ? "mark-key" : "mark"} />
                 )}
@@ -161,7 +169,17 @@ function Line({ entry, lit, missing, onLink, onUnlink, onSelect }: LineProps) {
               {passed ? (
                 <p className="max-w-[36ch] text-plain font-medium text-pretty">
                   {entry.planted && <span className="block text-base">Planted mistake, not written by the AI:</span>}
-                  <Marked text={entry.plain ?? ""} find={shorthand?.inSentence ?? []} className="same" />
+                  {words && (
+                    <Linked
+                      pieces={words.plain}
+                      picked={word}
+                      onPick={(link) => {
+                        setPicked(link)
+                        if (link !== null) onLink()
+                      }}
+                      side="plain"
+                    />
+                  )}
                 </p>
               ) : (
                 <>

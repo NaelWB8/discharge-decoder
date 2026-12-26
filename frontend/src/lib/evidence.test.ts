@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { cut, explainProblems, matchShorthand } from "./evidence.ts"
+import { cut, explainProblems, linkWords, matchShorthand } from "./evidence.ts"
 
 const marked = (text: string, patterns: RegExp[]) =>
   cut(text, patterns).filter((p) => p.marked).map((p) => p.text)
@@ -58,4 +58,48 @@ test("cutting never changes the text", () => {
   const { inNote } = matchShorthand(line, "Return to the emergency department if shortness of breath worsens or temperature is above 39 C.")
   assert.equal(cut(line, inNote).map((p) => p.text).join(""), line)
   assert.deepEqual(marked(line, inNote), ["ED", "SOB", "temp"])
+})
+
+const pairs = (line: string, plain: string, name?: string) => {
+  const both = linkWords(line, plain, name)
+  // Linking must never change a word on either side.
+  assert.equal(both.note.map((p) => p.text).join(""), line)
+  assert.equal(both.plain.map((p) => p.text).join(""), plain)
+  return both.plain.filter((p) => p.link !== null).map((p) => {
+    const note = both.note.filter((n) => n.link === p.link)
+    assert.equal(note.length, 1)
+    assert.equal(note[0].text, p.other)
+    return [p.other, p.text]
+  })
+}
+
+test("each piece of shorthand is linked to its own words", () => {
+  assert.deepEqual(
+    pairs("Paracetamol 500 mg PO q6h PRN fever, max 4 doses in 24 hours.",
+      "Take Paracetamol 500 mg by mouth every 6 hours only if needed for fever, no more than 4 doses in 24 hours.", "Paracetamol"),
+    [["Paracetamol", "Paracetamol"], ["500 mg", "500 mg"], ["PO", "by mouth"], ["q6h", "every 6 hours"], ["PRN", "only if needed"],
+      ["max", "no more than"], ["4 doses", "4 doses"], ["24 hours", "24 hours"]]
+  )
+})
+
+test("numbers and key words are linked without shorthand, whatever the order", () => {
+  assert.deepEqual(
+    pairs("Amlodipine 5 mg tablet. Take 1 pill in the morning.", "Take 1 pill of Amlodipine 5 mg in the morning.", "Amlodipine"),
+    [["1 pill", "1 pill"], ["Amlodipine", "Amlodipine"], ["5 mg", "5 mg"], ["morning", "morning"]]
+  )
+  assert.deepEqual(
+    pairs("Omeprazole 20 mg PO once daily before breakfast x 14 days.", "Take omeprazole 20 mg by mouth once a day before breakfast for 14 days.", "Omeprazole")
+      .filter(([a, b]) => a !== b),
+    [["Omeprazole", "omeprazole"], ["PO", "by mouth"], ["once daily", "once a day"], ["x 14 days", "for 14 days"]]
+  )
+})
+
+test("nothing is linked when it is unclear or missing", () => {
+  assert.deepEqual(pairs("Take 5 mg, then 5 mg.", "Take 5 mg."), [])
+  assert.deepEqual(pairs("Amoxicillin PO TID.", "Take it with water."), [])
+  assert.deepEqual(pairs("Take 25 mg.", "Take 5 mg."), [])
+})
+
+test("a name with odd characters is matched as written", () => {
+  assert.deepEqual(pairs("Co-codamol (30.500) tablet", "Take co-codamol (30.500)", "Co-codamol (30.500"), [["Co-codamol (30.500", "co-codamol (30.500"]])
 })

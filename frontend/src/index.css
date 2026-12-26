@@ -180,6 +180,26 @@
   text-underline-offset: 0.22em;
 }
 
+/* Words that are the same on both sides. */
+@utility same-copied {
+  text-decoration: underline dotted 2px var(--join);
+  text-underline-offset: 0.22em;
+}
+
+/* One picked pair. Neither changes the width of the text, so nothing moves. */
+@utility mark-word {
+  background: var(--marker);
+  color: var(--ink);
+  text-decoration: underline 3px;
+  text-underline-offset: 0.22em;
+}
+@utility picked-word {
+  background: var(--ink);
+  color: var(--paper);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 /* Joins the shorthand to its meaning. A dark stretch runs down it once. The line itself never goes away. */
 @utility join {
   display: block;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
+import { Challenge } from "@/components/challenge"
 import { Demo } from "@/components/demo"
 import { Opening } from "@/components/opening"
 import { Dates, Footer, Impact, Limits, Mistakes, RealMistake } from "@/components/sections"
@@ -60,6 +61,7 @@ export default function App() {
           <p className="text-lg font-bold">Discharge Decoder</p>
           <nav aria-label="Page" className="flex gap-6 font-semibold max-split:hidden">
             <a className="underline underline-offset-4" href="#next">Next steps</a>
+            <a className="underline underline-offset-4" href="#try">Fool the checker</a>
             <a className="underline underline-offset-4" href="#mistakes">Mistakes</a>
             <a className="underline underline-offset-4" href="#dates">Dates</a>
             <a className="underline underline-offset-4" href="#limits">Limits</a>
@@ -110,6 +112,7 @@ export default function App() {
         <div className={`copy border-t-2 border-foreground py-6 text-soft ${error ? "split:hidden" : ""}`}>
           <div className="px-side split:col-start-3 split:pl-8">
             {reading && note && <p>Plain language written by {reading.model}.</p>}
+            {!error && <p>Underlined words have a partner on the other side. Point at, tap or tab to one to see both.</p>}
             {!error && <p className="split:hidden">Code made the marks beside each line, not the AI.</p>}
             {!error && <p className="max-w-[60ch] text-pretty max-split:mt-2">
               "Passed" means the quotes, numbers and key words matched. Other changes in meaning can still get through,
@@ -123,6 +126,7 @@ export default function App() {
 
         <Timeline note={note} reading={reading} failed={Boolean(error)} />
         <Impact />
+        <Challenge />
         <Mistakes />
         <RealMistake />
         <Dates />

@@ -10,10 +10,11 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - Out of scope: database, logins, photo upload, handwriting, voice, real patient notes.
 
 ## Python
-- `extract.py` asks the model, `checker.py` checks each sentence, `timeline.py` sorts the steps and works out dates, `app.py` serves the page, `run.py` prints a live run of the three notes.
+- `extract.py` asks the model, `checker.py` checks each sentence, `timeline.py` sorts the steps and works out dates, `challenge.py` runs the checker on "Try to fool the checker" sentences, `app.py` serves the page, `run.py` prints a live run of the three notes.
 - Keep the model call in one function (`call_model()` in `extract.py`) so the provider can be swapped. It tries `gemini-3.8-flash`, then `gemini-3.1-flash-lite`, then `gemini-3.5-flash-lite`, because the first is sometimes overloaded.
 - The key goes in `.env` as `GEMINI_API_KEY`. Never print or commit it.
-- Use `.venv/bin/python`. Run `test_checker.py` and `test_timeline.py` after any change; neither needs a key.
+- Use `.venv/bin/python`. Run `test_checker.py`, `test_timeline.py` and `test_challenge.py` after any change; none needs a key.
+- `challenge.py` takes choice numbers only, never text. Keep it that way: it is not a paste box. The page and README say exactly one of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
 - `test_notes.json` has three synthetic notes with the expected result, and four wrong sentences the checker must reject. Matching numbers alone won't catch every omission (see note-2).
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 
@@ -28,6 +29,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - The API lists only what failed, so never show a blocked sentence's other checks as passed.
 - `frontend/public/UI-LICENSES.txt` covers code copied from shadcn/ui. The build writes `LICENSES.txt` for npm packages.
 - `components/mark.tsx` draws code's mark for each line. `copy` in `index.css` is the note, margin and plain language grid that every section lines up with.
+- `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
 - `src/lib/examples.ts` holds the opening phrase and the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers. The README uses the same ones, so keep the study details in both, and never suggest those studies tested this app.
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.

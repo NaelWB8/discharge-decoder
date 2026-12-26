@@ -18,10 +18,11 @@ These studies didn't test Discharge Decoder.
 
 For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days."
 
-- **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two.
+- **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two, down to single words: pick "3 times a day" and `TID` lights up.
 - **Blocked sentences stay visible:** you see the note's own words and the reason for the block.
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
+- **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. One of the 80 wrong sentences gets through, and the page says why.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
 
 ## How it works
@@ -73,6 +74,7 @@ The Python tests need no key:
 ```bash
 .venv/bin/python test_checker.py
 .venv/bin/python test_timeline.py
+.venv/bin/python test_challenge.py
 ```
 
 To change the page, use Node 22 or later:
@@ -86,7 +88,7 @@ npm run build
 
 ## Limits
 
-- **It can miss a change in meaning.** If the numbers and key words still match, a wrong sentence can pass. Always read the original line too.
+- **It can miss a change in meaning.** If the numbers and key words still match, a wrong sentence can pass, such as "for pain" where the note says fever. Always read the original line too.
 - **It has only been tested on three invented notes.** No clinician has reviewed them.
 - **It reads typed English notes.** It doesn't read handwriting.
 - **You can't paste your own note.** The demo uses Gemini's free tier, where reviewers may read what is sent.

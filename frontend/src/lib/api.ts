@@ -4,6 +4,8 @@ export type Note = { id: string; title: string; lines: string[] }
 export type Kind = "medicines" | "follow_ups" | "warnings"
 
 export type Item = {
+  /** Medicines only. */
+  name?: string
   plain: string
   quote: string
   /** Which lines of the note the quote is on, counted from 0. Empty if it isn't in the note. */
@@ -56,3 +58,16 @@ export function getReading(noteId: string, plant: boolean, fresh: boolean) {
   if (fresh) query.set("fresh", "1")
   return get<Reading>(`/api/read?${query}`)
 }
+
+/** What challenge.py sends. The page only ever sends choice numbers, never text. */
+export type Attempt = {
+  line: string
+  slots: { title: string; options: string[] }[]
+  pick: number[]
+  sentence: string
+  problems: string[]
+  /** How the chosen words differ from the note. Written by hand, not found by the checker. */
+  differences: string[]
+}
+
+export const getAttempt = (pick: number[]) => get<Attempt>(`/api/try?pick=${pick.join(",")}`)

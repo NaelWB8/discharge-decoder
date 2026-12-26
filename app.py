@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from challenge import attempt, parse
 from checker import check, squash
 from extract import extract
 from timeline import build, timing
@@ -113,6 +114,11 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print("Reading failed:", type(e).__name__, e)
                 self.reply_json(502, {"error": "The AI did not answer. Wait a minute, then try again."})
+        elif url.path == "/api/try":
+            pick = parse(query.get("pick", ["0,0,0,0"])[0])
+            if pick is None:
+                return self.reply_json(400, {"error": "Pick one of the set choices."})
+            self.reply_json(200, attempt(pick))
         else:
             self.reply_json(404, {"error": "Not found."})
 
