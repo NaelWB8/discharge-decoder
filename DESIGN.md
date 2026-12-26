@@ -32,7 +32,7 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
   scrolling. It leans 3 degrees. On smaller screens it comes after the button and is straight.
 - The words on the card are fixed in `examples.ts` and never come from the AI. The blocked line shows the note's own words, and
   the wrong sentence is labelled as planted and struck through.
-- A few small dots drift slowly in the empty strips above and below the words, never behind them or the logo.
+- A few small dots drift slowly in the empty strips above and below the words, never behind them.
 
 ## What is this website?
 - Comes straight after the title page, for someone who has never heard of a discharge note. It says what the note is, shows
@@ -208,12 +208,12 @@ A blocked sentence is never the largest text on its line. Wrong sentences are al
 ## Logo
 Uneven mint blocks, for the shorthand in a note, fit into one smooth marigold shape, for the plain sentence. It says that the two
 match. It doesn't say that a sentence is right, so it has no tick.
-- It stands to the left of the name in the bar of both pages, at 24px. Together they are one link to the top of the main page. On
-  the title page it is 48px, above the heading, and the button and example card must stay on the first screen of a laptop.
+- It stands to the left of the name in the bar of both pages, at 24px. Together they are one link to the top of the main page.
+  That is the only place it appears on a page: don't repeat it above the heading.
 - Draw it at 24px or a multiple of it, so the straight edges stay sharp. Don't tilt, stretch, animate or outline it.
 - The two colours are for dark green only. On a light surface it sits on a dark green rounded tile, as in the browser tab, and
   in print it is one dark colour. Its marigold isn't counted as a section's marigold phrase.
-- Screen readers skip it, because the name is always written beside it or in the bar above.
+- Screen readers skip it, because the name is always written beside it.
 
 ## Buttons
 Main buttons are marigold with a soft gradient and a shadow under them. The others are outlined pills with a quieter version of

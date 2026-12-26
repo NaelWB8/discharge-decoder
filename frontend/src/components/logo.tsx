@@ -1,12 +1,10 @@
-type LogoProps = { className?: string }
-
 /**
  * Uneven blocks from the note fit into one smooth shape. For dark green only: index.html has the version on a tile, for the tab.
  * Hidden from screen readers, because the name is always written out as text.
  */
-export function Logo({ className = "size-6" }: LogoProps) {
+function Logo() {
   return (
-    <svg aria-hidden data-logo viewBox="0 0 24 24" className={`shrink-0 ${className}`}>
+    <svg aria-hidden data-logo viewBox="0 0 24 24" className="size-6 shrink-0">
       <path d="M0 0h3v6H0zM0 9h9v6H0zM0 18h6v6H0z" className="fill-(--note) print:fill-foreground" />
       <path d="M6 0h6a12 12 0 0 1 0 24H9v-6h3V6H6z" className="fill-(--action) print:fill-foreground" />
     </svg>
