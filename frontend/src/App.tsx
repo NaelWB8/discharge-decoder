@@ -100,7 +100,7 @@ export default function App() {
         <main>
         <About />
         {/* The bar at the top is 3.25rem and scroll-padding leaves 4.5rem, so this closes the gap. */}
-        <div id="demo" className="scroll-mt-[-1.25rem] min-[84rem]:flex">
+        <div id="demo" className="scroll-mt-[-1.25rem] pt-3 min-[84rem]:flex">
           <Opening />
           <p className="max-w-[72ch] px-side text-lg text-pretty split:mt-5 min-[84rem]:mt-3 min-[84rem]:pl-10">
             AI rewrites the instructions. Code blocks a sentence if its numbers or words don't match the note.
@@ -113,7 +113,7 @@ export default function App() {
             onValueChange={([noteId]) => noteId && ask({ ...request, noteId, fresh: false })}
           >
             {notes.map((n) => (
-              <ToggleGroupItem key={n.id} value={n.id}>{n.title}</ToggleGroupItem>
+              <ToggleGroupItem key={n.id} value={n.id} className="aria-pressed:pop">{n.title}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 font-semibold">

@@ -34,17 +34,17 @@ export function CheckResult({ line, sentence, problems, differences = [], label,
       <p role="status" className="sr-only">{`${verdict}. ${fooled ? differences.join(" ") : passed ? passedSaid : reasons.join(" ")}`}</p>
       <p
         aria-hidden
-        className={`${sticky ? "sticky bottom-0 z-10" : ""} border-y-2 border-foreground px-side py-3 text-[1.375rem] leading-tight font-extrabold split:hidden ${bad ? "bg-blocked-bg text-blocked" : "bg-paper"}`}
+        className={`${sticky ? "sticky bottom-2 z-10" : ""} mx-2 mt-4 mb-2 rounded-full border-2 border-foreground px-5 py-3 text-[1.375rem] leading-tight font-extrabold split:hidden ${bad ? "bg-blocked-bg text-blocked" : "bg-paper"}`}
       >
         {verdict}
       </p>
       <div className="copy split:mt-10">
-        <div className="bg-note px-side py-4 split:py-6 split:pr-8">
+        <div className="panel rounded-panel bg-note py-4 split:my-2 split:mr-0 split:py-6 split:pr-8">
           <p className="text-soft">The note says</p>
           <p className="mt-1 font-mono leading-[1.6]"><Marked text={line} find={inNote} className="mark" /></p>
         </div>
-        <div className="max-split:hidden"><Mark key={sentence} status={passed ? "passed" : "blocked"} joined lit={false} draw /></div>
-        <div className={`px-side py-5 split:min-h-60 split:pl-8 ${bad ? "bg-blocked-bg" : ""}`}>
+        <div className="max-split:hidden"><Mark key={sentence} status={passed ? "passed" : "blocked"} joined lit={false} draw={{ wait: 0, land: 450 }} /></div>
+        <div className={`panel rounded-panel py-5 max-split:mt-2 split:my-2 split:ml-0 split:min-h-60 split:pl-8 ${bad ? "bg-blocked-bg" : ""}`}>
           {fooled && (
             <>
               <p className="text-plain font-bold text-blocked max-split:hidden">You fooled the checker</p>

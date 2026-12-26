@@ -9,18 +9,19 @@ type Props = {
   lit: boolean
   /** The small-screen copy of a pass, directly under its sentence. The one in the margin is hidden there. */
   inline?: boolean
-  /** Draw the line from the note when this appears. The word is there from the start. */
-  draw?: boolean
+  /** Draw the line from the note when this appears, then bring down the red bar. Milliseconds. The word is there from the start. */
+  draw?: { wait: number; land: number }
 }
 
 /**
  * What code found, drawn in the margin between the note and the plain version: a line that arrives, one that
  * stops at a red bar, or one with a red gap in it. The word is always there too, so the drawing is only decoration.
  */
-export function Mark({ status, joined, lit, inline = false, draw = false }: Props) {
+export function Mark({ status, joined, lit, inline = false, draw }: Props) {
   const passed = status === "passed"
   return (
     <div
+      style={draw && ({ "--wait": `${draw.wait}ms`, "--land": `${draw.land}ms` } as React.CSSProperties)}
       className={
         inline
           ? "mt-2 flex items-center gap-3 split:hidden"
@@ -34,7 +35,7 @@ export function Mark({ status, joined, lit, inline = false, draw = false }: Prop
           viewBox="0 0 100 16"
           preserveAspectRatio="none"
           fill="none"
-          className={`${draw ? "draw" : ""} h-4 w-10 shrink-0 split:absolute split:inset-x-0 split:top-8 split:w-full`}
+          className={`${draw ? "draw" : ""} h-4 w-10 shrink-0 split:absolute split:left-0 split:top-8 ${status === "blocked" ? "split:w-[calc(100%-1rem)]" : "split:w-full"}`}
         >
           {status === "passed" && (
             <>
@@ -44,7 +45,7 @@ export function Mark({ status, joined, lit, inline = false, draw = false }: Prop
           )}
           {status === "blocked" && (
             <>
-              <Stroke d="M0 8H98" className="stroke-foreground" width={3} />
+              <Stroke d="M0 8H99" className="stroke-foreground" width={3} />
               <Stroke d="M98 0V16" className="stroke-blocked split:hidden" width={6} />
             </>
           )}
@@ -56,7 +57,7 @@ export function Mark({ status, joined, lit, inline = false, draw = false }: Prop
           )}
         </svg>
       )}
-      {status === "blocked" && <span aria-hidden className="absolute inset-y-0 right-0 w-3 bg-blocked max-split:hidden" />}
+      {status === "blocked" && <span aria-hidden className={`${draw ? "land" : ""} absolute inset-y-2 right-1 w-3 rounded-full bg-blocked max-split:hidden`} />}
       <span className={passed ? "font-semibold text-soft" : "text-[1.375rem] leading-tight font-extrabold text-blocked split:pr-2"}>
         {WORD[status]}
       </span>

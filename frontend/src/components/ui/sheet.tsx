@@ -21,7 +21,7 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
         initialFocus={popup}
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto overscroll-contain border-t-2 border-foreground bg-paper px-5 pt-5 pb-8 text-base uncover outline-none split:inset-y-0 split:right-0 split:left-auto split:max-h-none split:w-[min(36rem,60vw)] split:border-t-0 split:border-l-2 split:px-8 split:pt-7",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto overscroll-contain rounded-t-panel border-t-2 border-foreground bg-paper px-5 pt-5 pb-8 text-base uncover outline-none split:inset-y-3 split:right-3 split:left-auto split:max-h-none split:w-[min(36rem,60vw)] split:rounded-panel split:border-2 split:px-8 split:pt-7",
           className
         )}
         {...props}

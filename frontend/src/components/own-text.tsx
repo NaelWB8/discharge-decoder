@@ -86,7 +86,7 @@ export function OwnText() {
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          className={`mt-2 w-full flex-1 resize-y border-2 px-4 py-3 text-lg leading-[1.5] ${wrong || over ? "border-blocked" : "border-foreground"} ${className}`}
+          className={`mt-2 w-full flex-1 resize-y rounded-box border-2 px-5 py-3 text-lg leading-[1.5] ${wrong || over ? "border-blocked" : "border-foreground"} ${className}`}
         />
         <p id={`own-${name}-hint`} className="mt-1.5 flex flex-wrap justify-between gap-x-4 text-soft">
           <span>{hint}</span>
@@ -111,11 +111,11 @@ export function OwnText() {
           void check()
         }}
       >
-        <h2 id="own-title" className="text-section font-bold text-balance">Try your own text</h2>
+        <h2 id="own-title" className="text-section text-balance">Try your own text</h2>
         <p className="mt-3 max-w-[62ch] text-lg text-pretty">
           Type one line from a discharge note and a plain version of it. The Python checker compares them. No AI is used.
         </p>
-        <div className="mt-6 max-w-[66ch] border-l-4 border-foreground pl-4">
+        <div className="mt-6 bar-left max-w-[66ch]">
           <p className="font-bold">Use made-up text. Leave out names and personal details.</p>
           <p>This is a reading demo, not medical advice. Your text isn't saved or sent to Gemini.</p>
         </div>
@@ -153,7 +153,7 @@ export function OwnText() {
         {/* Always mounted, so screen readers hear it change. */}
         <div role="alert">
           {problem && (
-            <p className={problem.box ? "sr-only" : "mt-6 bg-blocked-bg px-5 py-4 text-lg font-bold text-blocked"}>{problem.message}</p>
+            <p className={problem.box ? "sr-only" : "mt-6 rounded-box bg-blocked-bg px-5 py-4 text-lg font-bold text-blocked"}>{problem.message}</p>
           )}
         </div>
       </form>
