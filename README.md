@@ -50,7 +50,13 @@ During testing, Gemini 3.5 Flash-Lite wrote "Take 1 pill of Amoxicillin 500 mg b
 
 ## Run it
 
-You need Python 3 and a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
+You need Python 3.11 or newer and a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
+
+[Google's terms](https://ai.google.dev/gemini-api/terms) say you must be 18 or over to use the Gemini API. If you offer the app to people in the EEA, the UK or Switzerland, you must use the paid tier.
+
+**1. Get the code and install the two packages**
+
+On Mac or Linux:
 
 ```bash
 git clone https://github.com/NaelWB8/discharge-decoder.git
@@ -59,25 +65,46 @@ python3 -m venv .venv
 .venv/bin/python -m pip install google-genai python-dotenv
 ```
 
-Create a file called `.env` with your key:
+On Windows, in PowerShell:
+
+```powershell
+git clone https://github.com/NaelWB8/discharge-decoder.git
+cd discharge-decoder
+py -m venv .venv
+.venv\Scripts\python -m pip install google-genai python-dotenv
+```
+
+**2. Add your key**
+
+In the `discharge-decoder` folder, next to `app.py`, create a file called `.env` with this line:
 
 ```
 GEMINI_API_KEY=your-key-here
 ```
 
-Then start the app and open http://localhost:8765:
+On Windows, check that Notepad didn't save it as `.env.txt`.
+
+**3. Start the app**
+
+On Mac or Linux:
 
 ```bash
 .venv/bin/python app.py
 ```
 
-On Windows, use `py` instead of `python3`, and `.venv\Scripts\python` instead of `.venv/bin/python`.
+On Windows:
+
+```powershell
+.venv\Scripts\python app.py
+```
+
+Then open http://localhost:8765. To stop the app, press Ctrl+C in the same window.
 
 The built page is included, so you don't need Node. If the first Gemini model is busy, the app tries two others. The page names the model that answered.
 
 ### Tests
 
-The Python tests need no key:
+The Python tests need no key. On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`:
 
 ```bash
 .venv/bin/python test_checker.py
@@ -102,8 +129,9 @@ To change the page, use Node 22 or later:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm test
+npm run lint
 npm run build
 ```
 
