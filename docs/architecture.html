@@ -6,32 +6,37 @@
 <style>
   @font-face { font-family: Geist; src: url(../frontend/src/assets/geist.woff2); font-weight: 100 900; }
   @font-face { font-family: "Geist Mono"; src: url(../frontend/src/assets/geist-mono.woff2); font-weight: 100 900; }
+  @font-face { font-family: "Funnel Sans"; src: url(../frontend/src/assets/funnel-sans.woff2); font-weight: 400 700; }
   * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: 1200px; height: 1010px; background: #fbfcf8; color: #10231b; font: 20px/1.4 Geist, sans-serif; font-feature-settings: "ss09", "ss05"; }
-  h1 { position: absolute; left: 40px; top: 32px; font-size: 44px; line-height: 1.05; letter-spacing: -.03em; }
-  .lede { position: absolute; left: 40px; top: 88px; color: #3f5249; }
-  .box { position: absolute; padding: 18px 20px; border-radius: 24px; border: 2px solid #10231b; background: #fbfcf8; }
-  .box b { display: block; font-size: 24px; line-height: 1.25; margin-bottom: 4px; }
-  .file { display: block; margin-top: 8px; color: #3f5249; font-size: 18px; }
-  .note { background: #c9e9d6; border-color: #c9e9d6; }
+  body { position: relative; width: 1200px; height: 1010px; background: #10231b; color: #fbfcf8; font-family: Geist, sans-serif; font-size: 20px; line-height: 1.4; font-feature-settings: "ss09", "ss05"; }
+  .logo { position: absolute; inset: auto; left: 40px; top: 36px; width: 72px; height: 72px; }
+  h1 { position: absolute; left: 132px; top: 32px; font-size: 44px; font-weight: 650; line-height: 1.05; letter-spacing: -.035em; }
+  .lede { position: absolute; left: 132px; top: 86px; color: #c9e9d6; }
+  .box { position: absolute; padding: 18px 20px; border-radius: 28px; border: 2px solid #4a7f67; background: #0c1a15; }
+  .box b { display: block; font-size: 24px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 4px; }
+  .file { display: block; margin-top: 8px; color: #c9e9d6; font-size: 18px; }
+  .note { background: #c9e9d6; border-color: #c9e9d6; color: #10231b; }
+  .note .file { color: #3f5249; }
   .mono { font-family: "Geist Mono", monospace; }
-  .code { background: #10231b; color: #fbfcf8; }
-  .code .file { color: #c9e9d6; }
-  .bad { background: #fcebe8; border-color: #fcebe8; padding-left: 36px; }
-  .bad::before { content: ""; position: absolute; left: 12px; top: 18px; bottom: 18px; width: 10px; border-radius: 99px; background: #a3271c; }
+  .code { border-width: 3px; border-color: #ffb930; }
+  .pass { background: linear-gradient(#f4faf6, #e3f2e9); border-color: #e3f2e9; }
+  .bad { background: #fcebe8; border-color: #fcebe8; }
+  .pass, .bad { color: #10231b; font-family: "Funnel Sans", sans-serif; }
+  .pass b, .bad b { font-weight: 700; letter-spacing: -.01em; }
   .bad b { color: #a3271c; }
-  .say { position: absolute; font-size: 18px; line-height: 1.3; color: #3f5249; }
-  svg { position: absolute; inset: 0; }
+  .say { position: absolute; font-size: 18px; line-height: 1.3; color: #c9e9d6; }
+  .lines { position: absolute; inset: 0; }
 </style>
+<svg class="logo" viewBox="0 0 24 24"><path d="M0 0h3v6H0zM0 9h9v6H0zM0 18h6v6H0z" fill="#c9e9d6"/><path d="M6 0h6a12 12 0 0 1 0 24H9v-6h3V6H6z" fill="#ffb930"/></svg>
 <h1>How Discharge Decoder works</h1>
-<p class="lede">Gemini writes the sentences. The dark boxes are Python code, with no AI.</p>
+<p class="lede">Gemini writes the sentences. The boxes with a yellow edge are Python code, with no AI.</p>
 
 <div class="box note" style="left:40px;top:170px;width:320px;height:190px"><b>Typed note</b><span class="mono" style="font-size:18px">Amoxicillin 500 mg PO TID x 5 days.</span><span class="file">A sample, or one you make up</span></div>
 <div class="box" style="left:440px;top:170px;width:320px;height:190px"><b>Gemini rewrites it</b>A plain sentence for each line, with a quote from the note<span class="file">extract.py</span></div>
 <div class="box code" style="left:840px;top:170px;width:320px;height:190px"><b>Code checks it</b>Numbers, units, dates, key words and every other word<span class="file">checker.py, words.py</span></div>
 <p class="say" style="left:470px;top:414px;width:520px">Blocked or skipped: Gemini gets one second try, used only if it passes the same check (reader.py)</p>
 
-<div class="box" style="left:40px;top:520px;width:346px;height:150px"><b>Passed</b>The plain sentence is shown beside its line</div>
+<div class="box pass" style="left:40px;top:520px;width:346px;height:150px"><b>Passed</b>The plain sentence is shown beside its line</div>
 <div class="box bad" style="left:427px;top:520px;width:346px;height:150px"><b>Blocked</b>The note's own words are shown, with the reason</div>
 <div class="box bad" style="left:814px;top:520px;width:346px;height:150px"><b>Skipped</b>A line the AI left out is shown before the rest</div>
 
@@ -40,8 +45,8 @@
 
 <div class="box" style="left:40px;top:890px;width:1120px;height:84px;border-style:dashed;padding-top:14px"><strong>"Try to fool the checker" and "How it works"</strong> call the same checker directly, with no AI. A note typed in <strong>"Decode your own note"</strong> is sent to Gemini, like the samples.</div>
 
-<svg viewBox="0 0 1200 1010" fill="none" stroke="#10231b" stroke-width="3">
-  <defs><marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1l8 5-8 5" stroke="#10231b" stroke-width="2.2"/></marker></defs>
+<svg class="lines" viewBox="0 0 1200 1010" fill="none" stroke="#fbfcf8" stroke-width="3">
+  <defs><marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1l8 5-8 5" stroke="#fbfcf8" stroke-width="2.2"/></marker></defs>
   <g marker-end="url(#a)">
     <path d="M360 265H436"/><path d="M760 265H836"/>
     <path d="M940 360V396H600V364"/>

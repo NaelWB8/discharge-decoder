@@ -6,9 +6,7 @@ Made for ForgeHacks December 2026, in the AI for Social Good track.
 
 > **This is a reading demo with invented notes. It gives no medical advice.** Ask your doctor or pharmacist about your own care.
 
-![The invented chest infection note beside its plain version. The amoxicillin line passed. A planted paracetamol sentence is blocked because it leaves out "only if needed", the limit of 4 doses in 24 hours and "fever".](docs/demo.png)
-
-*The note is on the left and plain language is on the right. The blocked sentence is a planted mistake, not one the AI wrote.*
+![The title page: "Hospital discharge notes in plain language". A card beside it shows one line in plain language and one blocked sentence, labelled as a planted mistake.](docs/title-page.png)
 
 ## The problem
 
@@ -21,6 +19,10 @@ These studies didn't test Discharge Decoder.
 ## What it does
 
 For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days."
+
+![The invented chest infection note beside its plain version. The amoxicillin line passed. A planted paracetamol sentence is blocked because it leaves out "only if needed", the limit of 4 doses in 24 hours and "fever".](docs/demo.png)
+
+*The note is on the left and plain language is on the right. The blocked sentence is a planted mistake, not one the AI wrote.*
 
 - **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two, down to single words: pick "3 times a day" and `TID` lights up.
 - **Blocked sentences stay visible:** you see the note's own words and the reason for the block. "Blocked only" hides the lines that passed.
@@ -39,7 +41,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 |---|---|
 | [![How it works: a planted mistake goes from the note to Blocked](docs/how-it-works.png)](docs/how-it-works.png) | [![Choosing 1000 mg where the note says 500 mg gets the sentence blocked](docs/fool-the-checker.png)](docs/fool-the-checker.png) |
 
-[![Next steps: what to do now, then a GP visit on a date worked out by code, with Google Calendar buttons](docs/next-steps.png)](docs/next-steps.png)
+[![Next steps: what to do now, a GP visit on a date worked out by code, and when to get help, with Google Calendar buttons. A list beside them shows what to ask about.](docs/next-steps.png)](docs/next-steps.png)
 
 *Next steps, with a follow-up date worked out by code.*
 
