@@ -23,6 +23,7 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **How it works:** follow one line through four steps, from the note to the verdict. Switch between a matching sentence and a planted mistake, and the real checker decides each time.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
+- **Google Calendar:** add follow-up dates and regular medicines, such as "3 times a day for 5 days". You choose the clock times, because the note doesn't give them. Medicines taken only if needed can't be added.
 - **Try to fool the checker:** change a sentence using set choices, and the real checker tests it. It blocks all 80 wrong sentences you can make.
 - **Try your own text:** type one made-up note line and a plain version of it, and the same checker compares them. No AI is used, and the text isn't saved.
 - **Planted mistakes:** a switch adds known wrong sentences, labelled as planted, so you can watch the checker block them.
@@ -40,7 +41,8 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
    - Anything code can't account for blocks the sentence.
 3. **The AI gets one second try** at anything blocked or skipped. It is used only if it passes the same check. ([`reader.py`](reader.py))
 4. **Code works out the dates** by counting from the discharge date, and lists what is missing. ([`timeline.py`](timeline.py))
-5. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
+5. **Code decides which medicines can go in a calendar**, from the note's own line. ([`reminders.py`](reminders.py)) The page then makes a link that opens Google Calendar with the event filled in. There is no sign-in, and nothing is saved until you press Save there.
+6. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
 
 The checker compares the whole instruction that a quote comes from. If the AI trims "only if needed" off its quote, the sentence is still blocked.
 
@@ -50,7 +52,13 @@ During testing, Gemini 3.5 Flash-Lite wrote "Take 1 pill of Amoxicillin 500 mg b
 
 ## Run it
 
-You need Python 3 and a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
+You need Python 3.11 or newer and a [Gemini API key](https://aistudio.google.com/apikey). It was tested with Python 3.14.
+
+[Google's terms](https://ai.google.dev/gemini-api/terms) say you must be 18 or over to use the Gemini API. If you offer the app to people in the EEA, the UK or Switzerland, you must use the paid tier.
+
+**1. Get the code and install the two packages**
+
+On Mac or Linux:
 
 ```bash
 git clone https://github.com/NaelWB8/discharge-decoder.git
@@ -59,29 +67,51 @@ python3 -m venv .venv
 .venv/bin/python -m pip install google-genai python-dotenv
 ```
 
-Create a file called `.env` with your key:
+On Windows, in PowerShell:
+
+```powershell
+git clone https://github.com/NaelWB8/discharge-decoder.git
+cd discharge-decoder
+py -m venv .venv
+.venv\Scripts\python -m pip install google-genai python-dotenv
+```
+
+**2. Add your key**
+
+In the `discharge-decoder` folder, next to `app.py`, create a file called `.env` with this line:
 
 ```
 GEMINI_API_KEY=your-key-here
 ```
 
-Then start the app and open http://localhost:8765:
+On Windows, check that Notepad didn't save it as `.env.txt`.
+
+**3. Start the app**
+
+On Mac or Linux:
 
 ```bash
 .venv/bin/python app.py
 ```
 
-On Windows, use `py` instead of `python3`, and `.venv\Scripts\python` instead of `.venv/bin/python`.
+On Windows:
+
+```powershell
+.venv\Scripts\python app.py
+```
+
+Then open http://localhost:8765. To stop the app, press Ctrl+C in the same window.
 
 The built page is included, so you don't need Node. If the first Gemini model is busy, the app tries two others. The page names the model that answered.
 
 ### Tests
 
-The Python tests need no key:
+The Python tests need no key. On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`:
 
 ```bash
 .venv/bin/python test_checker.py
 .venv/bin/python test_timeline.py
+.venv/bin/python test_reminders.py
 .venv/bin/python test_challenge.py
 .venv/bin/python test_reader.py
 .venv/bin/python test_accuracy.py
@@ -102,8 +132,9 @@ To change the page, use Node 22 or later:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm test
+npm run lint
 npm run build
 ```
 

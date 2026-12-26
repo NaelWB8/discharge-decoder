@@ -10,7 +10,7 @@ from pathlib import Path
 from checker import check_item
 
 HERE = Path(__file__).parent
-CASES = {**json.loads((HERE / "accuracy_cases.json").read_text()), **json.loads((HERE / "accuracy_cases_more.json").read_text())}
+CASES = {**json.loads((HERE / "accuracy_cases.json").read_text(encoding="utf-8")), **json.loads((HERE / "accuracy_cases_more.json").read_text(encoding="utf-8"))}
 HEAD = "DISCHARGE SUMMARY (SYNTHETIC)\nDischarge date: 2026-12-20\n"
 
 

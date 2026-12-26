@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { AddFollowUp, AddMedicine } from "@/components/reminders"
 import type { Note, Reading } from "@/lib/api"
 import { toDemo, toTimeline, type Entry } from "@/lib/entries"
 import { formatDay } from "@/lib/format"
@@ -21,6 +22,13 @@ export function Timeline({ note, reading, failed }: Props) {
               ? "There are no steps to show, because the note couldn't be read. Go by the original note."
               : "The steps appear here once the note has been read."}
         </p>
+        {steps && (
+          <p className="mt-3 max-w-[62ch] text-lg text-pretty">
+            You can add follow-up dates and regular medicines to Google Calendar. It opens in a new tab with the event filled
+            in, including the note's own line. Nothing is saved until you press Save there. A medicine whose sentence was
+            blocked can't be added.
+          </p>
+        )}
       </div>
 
       {steps && (
@@ -42,8 +50,14 @@ export function Timeline({ note, reading, failed }: Props) {
           <ol className="mt-10 split:mt-12">
             <Stop title="Now" next={steps.dated.length ? (steps.dated[0].date ? "solid" : "dashed") : "none"} solid>
               {steps.now.length ? (
-                <ul className="space-y-5">
-                  {steps.now.map((e) => <li key={e.key}><Step entry={e} /></li>)}
+                <ul className="space-y-8">
+                  {steps.now.map((e) => (
+                    // The note's id starts the boxes afresh when another note is chosen.
+                    <li key={`${note?.id}-${e.key}`}>
+                      <Step entry={e} />
+                      <AddMedicine entry={e} discharged={reading?.discharged ?? null} />
+                    </li>
+                  ))}
                 </ul>
               ) : (
                 <p className="text-soft">No medicines found.</p>
@@ -63,6 +77,7 @@ export function Timeline({ note, reading, failed }: Props) {
                 >
                   <Step entry={e} />
                   {e.date && <p className="mt-2 text-soft">Counted by code. Confirm the day with your clinic.</p>}
+                  <AddFollowUp entry={e} />
                   {e.timing === "unclear" && <p className="mt-2 text-soft">Check the timing in the original note.</p>}
                 </Stop>
               )

@@ -10,7 +10,7 @@ const file = JSON.parse(readFileSync(new URL("../../../test_notes.json", import.
 const note = (n: number): Note => ({ id: file.notes[n].id, title: "", lines: file.notes[n].text.split("\n") })
 const item = (lines: number[], plain: string, more: Partial<Item> = {}): Item => ({ lines, plain, quote: "", ...more })
 const reading = (more: Partial<Reading>): Reading => ({
-  model: "test", accepted: { medicines: [], follow_ups: [], warnings: [] }, rejected: [],
+  model: "test", discharged: null, accepted: { medicines: [], follow_ups: [], warnings: [] }, rejected: [],
   timeline: { dated: [], missing: [] }, skipped: [], ...more,
 })
 
@@ -91,6 +91,7 @@ test("a new answer says whether the wording changed", () => {
   const item = (plain: string, planted = false) => ({ plain, quote: "", lines: [], planted })
   const reading = (accepted: string[], planted: string[] = []): Reading => ({
     model: "m",
+    discharged: null,
     accepted: { medicines: accepted.map((s) => item(s)), follow_ups: [], warnings: [] },
     rejected: planted.map((s) => ({ kind: "medicines", item: item(s, true), problems: ["x"] })),
     timeline: { dated: [], missing: [] },

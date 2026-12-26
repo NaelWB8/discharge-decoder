@@ -10,7 +10,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - Out of scope: database, logins, photo upload, handwriting, voice, real patient notes.
 
 ## Python
-- `extract.py` asks the model, `checker.py` checks each sentence, `words.py` holds the shorthand and words that count as the same, `reader.py` gives the AI one second try, `timeline.py` sorts the steps and works out dates, `challenge.py` runs the checker on "Try to fool the checker" sentences, `app.py` serves the page, `run.py` prints a live run of the three notes.
+- `extract.py` asks the model, `checker.py` checks each sentence, `words.py` holds the shorthand and words that count as the same, `reader.py` gives the AI one second try, `timeline.py` sorts the steps and works out dates, `reminders.py` decides which medicines can go in a calendar, `challenge.py` runs the checker on "Try to fool the checker" sentences, `app.py` serves the page, `run.py` prints a live run of the three notes.
 - Keep the model call in one function (`call_model()` in `extract.py`) so the provider can be swapped. It tries `gemini-3.8-flash`, then `gemini-3.1-flash-lite`, then `gemini-3.5-flash-lite`, because the first is sometimes overloaded.
 - The key goes in `.env` as `GEMINI_API_KEY`. Never print or commit it.
 - Use `.venv/bin/python`. Run every `test_*.py` except `test_key.py` after any change; none needs a key.
@@ -20,6 +20,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `challenge.py` takes choice numbers only, never text. Keep it that way: typed text belongs in `own_text.py`. The page and README say none of its 80 wrong sentences gets through, and `test_challenge.py` fails if that changes.
 - `how_it_works.py` runs the checker on the two prepared sentences in "How it works". The page sends a choice number and never holds the line, the sentences or the reasons. `test_how_it_works.py` checks that.
 - `own_text.py` is "Try your own text", the one place that takes typed text. It runs the checker only: never send that text to a model, save it, print it or put it in an address. It turns away what `checker.py` can't judge, such as two instructions, a heading, other alphabets or a very long word (which can hang the checker). Keep those limits before the checker. `test_own_text.py` covers them, the server route, and that the page's limits and examples match.
+- `reminders.py` must recognise every word of the note's line, or the medicine gets no reminder. Never add a clock time: the note gives none, so the person picks it. Medicines taken only if needed never get one. `test_reminders.py` checks this.
 - `test_notes.json` has three synthetic notes with the expected result, and four wrong sentences the checker must reject. Matching numbers alone won't catch every omission (see note-2).
 - `MISTAKES` in the old page, `index.html`, repeats the checker's reasons. Update it if the messages in `checker.py` change.
 
@@ -39,6 +40,7 @@ Notes for AI coding tools and anyone else working on this repo. Start with `READ
 - `linkWords()` in `evidence.ts` pairs words across a passed line, from its fixed lists. It skips anything that appears twice.
 - `src/lib/examples.ts` holds the opening phrase and the planted mistakes shown lower down. A test compares the sentences with `test_notes.json`; the reasons are copied from `checker.py` by hand.
 - The figures in `STUDIES` (`sections.tsx`) were checked against the papers. The README uses the same ones, so keep the study details in both, and never suggest those studies tested this app.
+- `src/lib/calendar.ts` makes the Google Calendar links. They are plain links: no sign-in, no Google library, and nothing is sent until someone follows one. Every event starts with "Demo note", because the notes are invented.
 - `toTimeline()` in `entries.ts` orders the demo's own entries for Next steps. Dates and gaps still come from `timeline.py`.
 
 ## Gemini terms that shape the design (https://ai.google.dev/gemini-api/terms)

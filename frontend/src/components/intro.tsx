@@ -11,7 +11,13 @@ export function Intro() {
       </aside>
       <div className="relative flex flex-1 flex-col justify-between gap-12 bg-note px-side pt-6 pb-5 split:pt-9">
         <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
-          <p className="max-w-[17ch] text-section font-semibold text-balance">Hospital discharge notes in plain language</p>
+          <div>
+            <p className="max-w-[17ch] text-section font-semibold text-balance">Hospital discharge notes in plain language</p>
+            <p className="mt-4 max-w-[46ch] text-lg text-pretty">
+              When you leave hospital, you may get a note about your medicines, your next visit and when to get help. It can
+              be hard to read. This demo turns three invented notes into everyday words and checks every sentence.
+            </p>
+          </div>
           <a
             href="#demo"
             className={buttonVariants()}

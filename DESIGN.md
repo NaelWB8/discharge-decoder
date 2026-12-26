@@ -24,13 +24,17 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
 - Marks never look like a person made them: no signatures, initials, handwriting, stamps or ticks.
 
 ## Title page
-- "Discharge Decoder" fills the first screen on the note green, with what it does, one button and the notice. It is the
+- "Discharge Decoder" fills the first screen on the note green, with what a discharge note is, what the site does with it, one button and the notice. It is the
   largest text on the site.
-- It stays in place while the demo slides up over it. On short screens it scrolls away as usual, so nothing is cut off.
+- It stays in place while the rest of the page slides up over it. On short screens it scrolls away as usual, so nothing is cut off.
+
+## What is this website?
+- Comes straight after the title page, for someone who has never heard of a discharge note. It says what the note is, shows
+  one line beside its plain version, and lists what to do here. The words are fixed and never come from the AI.
 
 ## Opening
 - PO, TID and x 5 days, each with its meaning directly underneath. After the title page this is the largest text. The words are fixed in `examples.ts` and never come from the AI.
-- At 1440 x 900 the first blocked line shows as soon as the demo has covered the title page.
+- At 1440 x 900 the first blocked line shows as soon as the button on the title page has been followed.
 
 ## Layout
 - The demo follows straight after the opening. The button on the title page goes to it.
@@ -51,7 +55,9 @@ Code makes every mark, and the page says so in plain words. Marks are CSS and ha
     one, because code makes the verdict. The verdict and reasons come from the checker each time, never from the page.
   - Next steps: one line running down the margin through time, with the day on the left and the step on the right. Solid
     leads to a date worked out by code. Dashed, with a hollow dot, means the note gives no clear date. Skipped lines come
-    before the line, in red.
+    before the line, in red. A follow-up with a date has a Google Calendar button. A regular medicine has one that opens a
+    small form under it. The time boxes start empty, because the note gives no clock times. A medicine taken only if needed
+    says why it has no button.
   - Why this matters: the claim and study details on the left, the study's figures as plain bars on the right.
   - Try your own text: a note box and a plain box, side by side as in the demo, with the result underneath in the same
     columns. The request to use made-up text comes before the boxes. Editing a box removes the old result, because it no
