@@ -98,6 +98,15 @@ export function Result({ run, note, reading, sending, onAgain, onAnother, onNext
               put {n.planted === 1 ? "it" : "them"} there. The AI didn't write {n.planted === 1 ? "it" : "them"}.
             </p>
           )}
+          {/* Planted mistakes are put in after the second try, so they never get one. The last sentence says so. */}
+          {n.blocked > 0 && (
+            <p>
+              <b>What happens to a blocked sentence?</b> Gemini gets one more try, and the new sentence must pass the same check.
+              If it doesn't, the sentence stays blocked and goes on your "To ask about" list in Next steps. The app never corrects
+              it, because a wrong guess about medicine could cause harm.
+              {n.planted > 0 && " Planted mistakes don't get another try."}
+            </p>
+          )}
           {!reading.discharged && (
             <p>{NO_DISCHARGE_DATE}{own && ' To get them, add a line such as "Discharge date: 2026-12-27".'}</p>
           )}
