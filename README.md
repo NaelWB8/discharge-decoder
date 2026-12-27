@@ -154,6 +154,7 @@ The Python tests need no key. On Windows, use `.venv\Scripts\python` instead of 
 .venv/bin/python test_own_note.py
 .venv/bin/python test_how_it_works.py
 .venv/bin/python test_app.py
+.venv/bin/python test_vercel.py
 ```
 
 `test_accuracy.py` and `test_generated.py` measure the checker. They use invented lines, and none of this is the accuracy of the whole app, which also depends on the AI.
