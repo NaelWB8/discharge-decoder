@@ -510,6 +510,20 @@ def _short_name(name):
     return re.sub(r"\b(?:tablets?|tabs?|capsules?|caps?)\b|[(),:]", " ", name).strip()
 
 
+def _and_or(kind, source, plain):
+    """ "With food or milk" is not "with food and milk", and "breakfast and dinner" is not "breakfast or dinner".
+
+    Both texts are in common form, so "1 or 2 tablets" is already "1-2" and "&" is already "and".
+    """
+    ours, theirs = ({w for w in ("and", "or") if re.search(rf"\b{w}\b", text)} for text in (source, plain))
+    if "or" in ours and theirs == {"and"}:
+        return ["The note says \"or\", not \"and\"."]
+    # A list of warning signs may join them with "or": any one of them is a reason to get help.
+    if kind != "warnings" and ours == {"and"} and "or" in theirs:
+        return ["The note says \"and\", not \"or\"."]
+    return []
+
+
 def _against(kind, item, line, part, plain_text):
     """Problems when the sentence is compared with this one instruction."""
     eye = bool(re.search(r"\b(?:eyes?|drops?|gtts?)\b", part, re.I))
@@ -536,10 +550,7 @@ def _against(kind, item, line, part, plain_text):
         if item.get("action") != expected and not ends:
             problems.append(f"The note says {expected}, not {item.get('action')}.")
     problems += compare(source, plain, _short_name(item["name"]), names)
-    if kind == "warnings" and re.search(r"\bor\b", part.lower()) and not re.search(r"\bor\b", plain_text.lower()) \
-            and re.search(r"\band\b", plain_text.lower()):
-        problems.append("The note says \"or\", not \"and\".")
-    return problems
+    return problems + _and_or(kind, source.text, plain.text)
 
 
 def assess(lines, kind, item):

@@ -95,6 +95,25 @@ for note_id, kind, index, plain in ALSO_GOOD:
     if problems:
         failures.append(f"good wording rejected: {plain} {problems}")
 
+# "And" and "or" are different instructions: (kind, name, the note's line, the sentence, should it pass?)
+AND_OR = [
+    ("medicines", "ibuprofen", "Ibuprofen 200 mg with food or milk.", "Take ibuprofen 200 mg with food and milk.", False),
+    ("medicines", "metformin", "Metformin 500 mg with breakfast and dinner.", "Take metformin 500 mg with breakfast or dinner.", False),
+    ("medicines", "paracetamol", "Paracetamol 500 mg PRN pain or fever.", "Take paracetamol 500 mg only if needed for pain and fever.", False),
+    ("follow_ups", "", "See GP or nurse in 1 week.", "See your GP and nurse in 1 week.", False),
+    ("follow_ups", "", "See GP and nurse in 1 week.", "See your GP or nurse in 1 week.", False),
+    ("warnings", "", "Return to ED if fever or rash.", "Return to the emergency department if you have a fever and rash.", False),
+    ("medicines", "ibuprofen", "Ibuprofen 200 mg with food or milk.", "Take ibuprofen 200 mg with food or milk.", True),
+    ("medicines", "metformin", "Metformin 500 mg with breakfast & dinner.", "Take metformin 500 mg with breakfast and dinner.", True),
+    ("medicines", "paracetamol", "Paracetamol 500 mg 1 or 2 tablets PRN pain and fever.", "Take 1 to 2 tablets of paracetamol 500 mg only if needed for pain and fever.", True),
+    ("warnings", "", "Return to ED if fever and rash.", "Return to the emergency department if you have a fever or rash.", True),
+]
+for kind, name, line, plain, good in AND_OR:
+    problems = check_item(line, kind, {"name": name, "action": "take", "quote": line, "plain": plain})
+    print(f"{'REJECTED' if problems else 'PASSED  '} {plain}  {problems}")
+    if bool(problems) == good:
+        failures.append(f"and/or: {line} -> {plain} {problems}")
+
 # A medicine the model skipped must show up as unexplained.
 text = NOTES["note-2-jargon"]["text"]
 partial = check(text, {"medicines": [item("note-2-jargon", "medicines", 0)]})
