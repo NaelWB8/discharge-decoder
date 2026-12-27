@@ -8,6 +8,8 @@ Gemini inputs may be read by Google's reviewers, so the page asks for made-up no
 is sent to Gemini and nowhere else: it is never saved, printed or put in an address.
 """
 import json
+import select
+import socket
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -214,6 +216,8 @@ class Handler(BaseHTTPRequestHandler):
         work(tell) returns what goes with "done". If the page stops listening, work stops too, unless finish is set.
         saved() says whether "failed" can offer the last answer to this note."""
         def tell(stage, **details):
+            if not finish and self.hung_up():
+                raise Gone
             try:
                 self.wfile.write(json.dumps({"stage": stage, **details}).encode() + b"\n")
             except OSError:
@@ -237,6 +241,14 @@ class Handler(BaseHTTPRequestHandler):
                 tell("failed", error=why_it_failed(e), saved=saved())
         except Gone:
             print("Stopped: the page is no longer waiting.")
+
+    def hung_up(self):
+        """Whether the page has closed the connection. Writing can't tell us in time: the first write after that still works."""
+        try:
+            waiting = select.select([self.connection], [], [], 0)[0]
+            return bool(waiting) and self.connection.recv(1, socket.MSG_PEEK) == b""
+        except OSError:
+            return True
 
     def reply_json(self, status, data):
         self.reply(status, json.dumps(data).encode(), "application/json")
