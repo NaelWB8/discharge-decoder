@@ -6,6 +6,8 @@ Made for ForgeHacks December 2026, in the AI for Social Good track.
 
 > **This is a reading demo with invented notes. It gives no medical advice.** Ask your doctor or pharmacist about your own care.
 
+**[Watch the 3-minute demo video](https://youtu.be/HLYXcI1OoJI)**
+
 ![The title page: "Hospital discharge notes in plain language". A card beside it shows one line in plain language and one blocked sentence, labelled as a planted mistake.](docs/title-page.png)
 
 ## The problem
@@ -24,12 +26,12 @@ It's for patients going home from hospital, and the family members helping them.
 
 For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicillin 500 mg by mouth 3 times a day for 5 days."
 
-![The invented chest infection note beside its plain version. The amoxicillin line passed. A planted paracetamol sentence is blocked because it leaves out "only if needed", the limit of 4 doses in 24 hours and "fever".](docs/demo.png)
+![The invented chest infection note beside its plain version. The amoxicillin line passed. A planted paracetamol sentence is blocked because it leaves out "only if needed", the limit of 4 doses in 24 hours and "fever". A paragraph above says what happens to a blocked sentence.](docs/demo.png)
 
 *The note is on the left and plain language is on the right. The blocked sentence is a planted mistake, not one the AI wrote.*
 
 - **Side by side:** each line of the note sits next to its plain version. Hover, tap or use the keyboard to link the two, down to single words: pick "3 times a day" and `TID` lights up.
-- **Blocked sentences stay visible:** you see the note's own words and the reason for the block. "Blocked only" hides the lines that passed.
+- **Blocked sentences stay visible:** you see the note's own words and the reason for the block, and the page says [what happens next](#when-a-sentence-is-blocked). "Blocked only" hides the lines that passed.
 - **Skipped lines stay visible:** if the AI leaves out an instruction, the app shows that line and says it was skipped.
 - **How it works:** follow one line through four steps, from the note to the verdict. Switch between a matching sentence and a planted mistake, and the real checker decides each time.
 - **Next steps:** what to do now, on which date, when to get help, and what the note doesn't say.
@@ -68,6 +70,14 @@ For the note line `Amoxicillin 500 mg PO TID x 5 days.`, it shows "Take Amoxicil
 6. **The page shows the result.** The app reports what failed, so the page never claims that a blocked sentence passed its other checks.
 
 The checker compares the whole instruction that a quote comes from. If the AI trims "only if needed" off its quote, the sentence is still blocked.
+
+### When a sentence is blocked
+
+1. **Gemini gets one second try.** The new sentence is used only if it passes the same check.
+2. **If it still doesn't match, it stays blocked.** You see the note's own words and the reason.
+3. **It goes on the "To ask about" list.** You can print the list and take it to your pharmacist or clinic.
+
+The app never corrects a sentence itself, because a wrong guess about medicine could cause harm. Planted mistakes are added after the second try, so they never get one.
 
 ### A real mistake it caught
 
