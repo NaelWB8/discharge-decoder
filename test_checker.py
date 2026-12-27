@@ -106,7 +106,9 @@ AND_OR = [
     ("medicines", "ibuprofen", "Ibuprofen 200 mg with food or milk.", "Take ibuprofen 200 mg with food or milk.", True),
     ("medicines", "metformin", "Metformin 500 mg with breakfast & dinner.", "Take metformin 500 mg with breakfast and dinner.", True),
     ("medicines", "paracetamol", "Paracetamol 500 mg 1 or 2 tablets PRN pain and fever.", "Take 1 to 2 tablets of paracetamol 500 mg only if needed for pain and fever.", True),
+    # The next two are the gaps listed under Limits in the README and on the page. If one is ever blocked, update both.
     ("warnings", "", "Return to ED if fever and rash.", "Return to the emergency department if you have a fever or rash.", True),
+    ("medicines", "ibuprofen", "Ibuprofen 200 mg with food or milk at breakfast and dinner.", "Take ibuprofen 200 mg with food or milk at breakfast or dinner.", True),
 ]
 for kind, name, line, plain, good in AND_OR:
     problems = check_item(line, kind, {"name": name, "action": "take", "quote": line, "plain": plain})

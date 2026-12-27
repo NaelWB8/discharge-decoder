@@ -185,6 +185,7 @@ npm run build
 ## Limits
 
 - **It can miss a change in meaning.** It compares words and doesn't understand them. If a note says swelling spreads "from foot to knee", a sentence saying "from knee to foot" still passes. Always read the original line too.
+- **It can miss a swapped "and" or "or".** For a warning sign, "fever and rash" in the note can become "fever or rash" and still pass. That is allowed on purpose, because it means getting help sooner, but it says more than the note does. If a line already has an "or" in it, a second swapped word can also slip through.
 - **It has only been tested on three invented notes and invented single lines.** No clinician has reviewed them.
 - **It can block a good sentence.** Shorthand or wording it doesn't know is blocked, and you see the note's own words.
 - **It reads typed English notes.** It doesn't read handwriting.
