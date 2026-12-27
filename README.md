@@ -1,14 +1,22 @@
 # Discharge Decoder
 
+![The title page: "Hospital discharge notes in plain language". A card beside it shows one line in plain language and one blocked sentence, labelled as a planted mistake.](docs/title-page.png)
+
+<p align="center">
+  <a href="https://discharge-decoder-eight.vercel.app"><img src="docs/badges/live-demo.svg" alt="Live demo: discharge-decoder-eight.vercel.app"></a>
+  <a href="https://youtu.be/HLYXcI1OoJI"><img src="docs/badges/video.svg" alt="Demo video: watch on YouTube"></a>
+  <img src="docs/badges/track.svg" alt="ForgeHacks December 2026: AI for Social Good">
+</p>
+
+**Demo video (3 minutes):** https://youtu.be/HLYXcI1OoJI
+
 Discharge Decoder turns a typed hospital discharge note into plain language. AI writes each sentence, then code compares it with the note and blocks the ones that don't match.
 
 Made for ForgeHacks December 2026, in the AI for Social Good track.
 
 > **This is a reading demo with invented notes. It gives no medical advice.** Ask your doctor or pharmacist about your own care.
 
-**[Watch the 3-minute demo video](https://youtu.be/HLYXcI1OoJI)**
-
-![The title page: "Hospital discharge notes in plain language". A card beside it shows one line in plain language and one blocked sentence, labelled as a planted mistake.](docs/title-page.png)
+On the live site, the AI demo is closed in the EEA, the UK and Switzerland, because Google's terms ask for a paid key there. The rest of the site is open everywhere.
 
 ## The problem
 
