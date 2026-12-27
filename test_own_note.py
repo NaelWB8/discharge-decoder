@@ -4,6 +4,7 @@ import http.client
 import io
 import json
 import re
+import select
 import socket
 import sys
 import threading
@@ -149,7 +150,13 @@ expect("and that is quick", time.perf_counter() - start < 3, True)
 
 # ---- the real server -------------------------------------------------------------------------------------------
 
-server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+class Server(app.ThreadingHTTPServer):
+    def get_request(self):
+        self.latest, address = super().get_request()  # the server's end of the newest connection
+        return self.latest, address
+
+
+server = Server(("127.0.0.1", 0), app.Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 port = server.server_port
 
@@ -319,19 +326,21 @@ with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
 
     # The page stops waiting: no more models are asked.
     sent.clear()
-    go, left = threading.Event(), threading.Event()
-    script[:] = [lambda: go.wait(10) and BUSY, lambda: left.set() or BUSY, lambda: BUSY]
+    go = threading.Event()
+    script[:] = [lambda: go.wait(10) and BUSY, BUSY, BUSY]
     link, reply = request(good)
-    reply.readline()
-    link.sock and link.sock.close()
+    expect("the first model is asked", [json.loads(reply.readline())["stage"] for _ in range(2)], ["received", "asking"])
     reply.close()
     link.close()
+    # These models answer at once, so let the first one answer only when the goodbye has reached the server.
+    expect("the goodbye arrives", bool(select.select([server.latest], [], [], 10)[0]), True)
     go.set()
     for _ in range(50):
         if "no longer waiting" in printed.getvalue():
             break
         time.sleep(0.1)
-    expect("stopped", "no longer waiting" in printed.getvalue() and len(sent) < 3, True)
+    expect("stopped", "no longer waiting" in printed.getvalue(), True)
+    expect("no more models are asked", len(sent), 1)
     updates(f"Take {SECRET} daily.", [answer(warnings=[(f"Take {SECRET} daily.", f"Take {SECRET}.")]), RuntimeError(SECRET)])
 server.shutdown()
 expect("the note is never printed", re.findall(f"{SECRET}|cetirizine", printed.getvalue(), re.I), [])
