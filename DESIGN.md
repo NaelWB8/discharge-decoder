@@ -64,7 +64,8 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
   - How it works: one line followed through four cards, The note, Gemini rewrites it, Python checks it and The verdict,
     with an arrow from each to the next. Side by side from 1152px, stacked below that. The first three are outlined. The Python
     card has a marigold edge, because code makes the verdict. The verdict card is soft green or pink. The verdict and reasons
-    come from the checker each time, never from the page.
+    come from the checker each time, never from the page. Under them, one outlined card says what happens when a sentence is
+    blocked, in three numbered steps.
   - Why this matters: each claim with its study details, then a large number beside a bar drawn to scale.
   - Try to fool the checker: a form with set choices and no text box, and the result on one card underneath. A wrong sentence
     that gets through is struck out, and the page says it is wrong and why. On small screens the result word stays at the
@@ -90,7 +91,8 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
   Verdict. Side by side from 1280px, stacked below that. What is happening now, "Stop" and "See the result" stay above them. The
   result never opens by itself.
 - Result: the title is the count, such as "3 passed, 1 blocked". "Blocked only" hides the lines that passed and says how many
-  it hid. It appears only if something was blocked or skipped.
+  it hid. It appears only if something was blocked or skipped. If something was blocked, a short paragraph above the lines says
+  what happens to it.
 - Next steps: when on the left, what to do on a card beside it, in order. A date worked out by code is marigold. Without one it
   says "No date given" or "Timing not clear". Blocked steps are pink, and skipped lines come first, in a pink card. A follow-up
   with a date has a Google Calendar button. A regular medicine has one that opens a small form under it. The time boxes start empty, because the note gives no

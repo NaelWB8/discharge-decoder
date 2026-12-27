@@ -57,12 +57,21 @@ export function HowItWorks() {
       )}
       {example && !error && <Steps example={example} />}
 
-      <div className="mt-10 max-w-copy space-y-3 text-pretty">
-        <p>
-          If a sentence is blocked, Gemini gets one second try. It is used only if it passes the same check.
+      <div className="mt-10 card-outline px-6 py-6 split:px-8 split:py-7">
+        <h3 className="card-title text-balance">What happens when a sentence is blocked?</h3>
+        <ol className="mt-4 grid list-decimal grid-cols-1 gap-x-12 gap-y-4 pl-6 text-pretty marker:font-bold min-[72rem]:grid-cols-3">
+          <li><b>Gemini tries once more.</b> The new sentence is used only if it passes the same check.</li>
+          <li><b>If it still doesn't match, it stays blocked.</b> You see the note's own words and the reason.</li>
+          <li><b>It goes on your "To ask about" list.</b> You can print the list and take it to your pharmacist or clinic.</li>
+        </ol>
+        <p className="mt-5 max-w-copy text-small text-pretty text-soft">
+          The app doesn't correct the sentence itself, because a wrong guess about medicine could cause harm. Planted mistakes
+          don't get a second try.
         </p>
-        <p className="text-small text-soft">"Passed" means the numbers and words matched. It doesn't mean the sentence is safe to follow.</p>
       </div>
+      <p className="mt-6 max-w-copy text-small text-pretty text-soft">
+        "Passed" means the numbers and words matched. It doesn't mean the sentence is safe to follow.
+      </p>
     </section>
   )
 }
