@@ -74,7 +74,7 @@ Code makes every verdict, and the page says so in plain words. A verdict is one 
     the rule it breaks.
   - The AI's own mistake: one line of the demo's card.
   - Dates: a calendar on a light card.
-  - Limits: six outlined cards, two by two.
+  - Limits: seven outlined cards, two by two. The last one fills its row.
 
 ## Live demo page
 - The notice first, then a bar with the logo and name, "Live demo", "Guide" and "Back to home". On smaller screens the logo and
